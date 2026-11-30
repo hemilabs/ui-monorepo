@@ -3,8 +3,13 @@ import { parseArgs } from 'node:util'
 import { isAddress, parseAbiItem, type Address, type Hex } from 'viem'
 
 import { scriptArgs } from './cli.ts'
-import { defaultDeployerPk, defaultForkUrl } from './constants.ts'
-import { buildClients } from './rpcClients.ts'
+import {
+  agentProd,
+  defaultDeployerPk,
+  defaultForkUrl,
+  routerProd,
+} from './constants.ts'
+import { anvilRpc, buildClients } from './rpcClients.ts'
 
 const defaultPollSecs = 1
 
@@ -29,13 +34,13 @@ const sleep = (ms: number) =>
 
 function printUsage() {
   console.error(
-    'Usage: pnpm --filter portal sandbox:hemi-earn -- relayer --router 0x… --agent 0x… [flags]',
+    'Usage: pnpm --filter portal sandbox:hemi-earn -- relayer [flags]',
   )
   console.error(
-    '  -r, --router ADDR       Router address printed by setup (required)',
+    `  [-r, --router ADDR]     Router address (default ${routerProd})`,
   )
   console.error(
-    '  -a, --agent ADDR        Agent address printed by setup (required)',
+    `  [-a, --agent ADDR]      Agent address (default ${agentProd})`,
   )
   console.error(
     '  [-f FORK_URL]           anvil RPC (default http://127.0.0.1:8545)',
@@ -45,15 +50,30 @@ function printUsage() {
     `  [--poll N]              poll interval in seconds (default ${defaultPollSecs})`,
   )
   console.error(
-    '  [--from-block N]        first block to scan for keeper events (default 0 — full backfill)',
+    '  [--from-block N]        first block to scan for keeper events (default: the first block after the fork)',
   )
   console.error(
     '  [--disable-autoclaim]   observe UnstakeRequested but skip claim (keeper-offline sim)',
   )
 }
 
-function parseFromBlock(raw: string | undefined): bigint {
-  if (raw === undefined) return 0n
+async function getForkBlockNumber(forkUrl: string) {
+  const nodeInfo = await anvilRpc<{
+    forkConfig?: { forkBlockNumber?: number | null }
+  }>({
+    forkUrl,
+    method: 'anvil_nodeInfo',
+    params: [],
+  })
+  const forkBlockNumber = nodeInfo?.forkConfig?.forkBlockNumber
+  if (typeof forkBlockNumber !== 'number') {
+    throw new Error(`${forkUrl} is not a fork; pass --from-block`)
+  }
+  return BigInt(forkBlockNumber)
+}
+
+function parseFromBlock(raw: string | undefined): bigint | undefined {
+  if (raw === undefined) return undefined
   try {
     const parsed = BigInt(raw)
     if (parsed < 0n) throw new Error('negative')
@@ -79,9 +99,9 @@ function parseRelayerArgs(argv: string[]) {
     strict: true,
   })
 
-  const router = values.router as Address | undefined
-  const agent = values.agent as Address | undefined
-  if (!router || !agent || !isAddress(router) || !isAddress(agent)) {
+  const router = (values.router as Address | undefined) ?? routerProd
+  const agent = (values.agent as Address | undefined) ?? agentProd
+  if (!isAddress(router) || !isAddress(agent)) {
     printUsage()
     process.exit(1)
   }
@@ -108,7 +128,7 @@ export async function runRelayer(argv: string[]) {
     deployerPk,
     disableAutoclaim,
     forkUrl,
-    fromBlock,
+    fromBlock: requestedFromBlock,
     pollMs,
     router,
   } = parseRelayerArgs(argv)
@@ -117,6 +137,9 @@ export async function runRelayer(argv: string[]) {
     forkUrl,
   })
   const account = walletClient.account!
+  // Before the fork, the production Router holds real cancellations.
+  const fromBlock =
+    requestedFromBlock ?? (await getForkBlockNumber(forkUrl)) + 1n
 
   log('relayer', `starting against ${forkUrl}`)
   log('relayer', `  router=${router}`)

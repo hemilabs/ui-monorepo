@@ -1,27 +1,53 @@
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { type Abi, type Address, type Hex } from 'viem'
+import { gunzipSync } from 'node:zlib'
+import {
+  type Abi,
+  type Address,
+  createWalletClient,
+  type Hex,
+  http,
+  isAddressEqual,
+  pad,
+  parseEther,
+  stringToHex,
+  toHex,
+} from 'viem'
 
 import { loadArtifact } from './artifacts.ts'
 import { scriptArgs } from './cli.ts'
 import {
+  agentProd,
   defaultDeployerPk,
   defaultForkUrl,
   gatewayProd,
+  hemiBtcProd,
+  hemiBtcRemoteProd,
+  routerProd,
+  sanctionsOracleProd,
   stakingProd,
+  usdGatewayProd,
   vetBtcProd,
 } from './constants.ts'
 import { anvilRpc, buildClients } from './rpcClients.ts'
 
 export type DeployedMocks = {
   agent: Address
-  cbBtc: Address
   gateway: Address
   hemiBTC: Address
   router: Address
   staking: Address
   vetBTC: Address
-  wbtc: Address
+}
+
+type DumpedState = {
+  accounts: Record<string, { code: Hex; storage: Record<string, Hex> }>
+}
+
+// Solidity stores a short string inline, with its length times two in the last byte.
+const shortStringSlot = function (value: string) {
+  const bytes = stringToHex(value, { size: 32 })
+  return `${bytes.slice(0, -2)}${toHex(value.length * 2, { size: 1 }).slice(2)}` as Hex
 }
 
 export async function deployMocks({
@@ -63,18 +89,45 @@ export async function deployMocks({
     abi: Abi
     address: Address
     args: readonly unknown[]
+    from?: Address
     functionName: string
     label: string
   }) {
-    const hash = await walletClient.writeContract({
+    const client = params.from
+      ? createWalletClient({
+          account: params.from,
+          chain: walletClient.chain,
+          transport: http(forkUrl),
+        })
+      : walletClient
+    if (params.from) {
+      await anvilRpc({
+        forkUrl,
+        method: 'anvil_impersonateAccount',
+        params: [params.from],
+      })
+      await anvilRpc({
+        forkUrl,
+        method: 'anvil_setBalance',
+        params: [params.from, toHex(parseEther('1'))],
+      })
+    }
+    const hash = await client.writeContract({
       abi: params.abi,
-      account,
+      account: params.from ?? account,
       address: params.address,
       args: params.args as never,
       chain: walletClient.chain,
       functionName: params.functionName as never,
     })
     const receipt = await publicClient.waitForTransactionReceipt({ hash })
+    if (params.from) {
+      await anvilRpc({
+        forkUrl,
+        method: 'anvil_stopImpersonatingAccount',
+        params: [params.from],
+      })
+    }
     if (receipt.status !== 'success') {
       throw new Error(`${params.label} reverted (tx ${hash})`)
     }
@@ -110,25 +163,71 @@ export async function deployMocks({
     console.log(`  ✓ setCode  ${params.label.padEnd(10)} @ ${params.prod}`)
   }
 
+  async function aliasCodeAndStorage(params: {
+    artifact: { abi: Abi; bytecode: Hex }
+    ctorArgs?: readonly unknown[]
+    label: string
+    prod: Address
+  }) {
+    const tempAddr = await deploy({
+      args: params.ctorArgs,
+      artifact: params.artifact,
+      label: `${params.label} (temp)`,
+    })
+    const dump = await anvilRpc<Hex>({
+      forkUrl,
+      method: 'anvil_dumpState',
+      params: [],
+    })
+    if (!dump) {
+      throw new Error('anvil_dumpState returned no state')
+    }
+    const state = JSON.parse(
+      gunzipSync(Buffer.from(dump.slice(2), 'hex')).toString(),
+    ) as DumpedState
+    const findAccount = (target: Address) =>
+      Object.entries(state.accounts).find(([address]) =>
+        isAddressEqual(address as Address, target),
+      )?.[1]
+    const temp = findAccount(tempAddr)
+    if (!temp) {
+      throw new Error(`No dumped state for ${params.label} at ${tempAddr}`)
+    }
+    const previousSlots = Object.keys(findAccount(params.prod)?.storage ?? {})
+    for (const slot of previousSlots) {
+      await anvilRpc({
+        forkUrl,
+        method: 'anvil_setStorageAt',
+        params: [params.prod, pad(slot as Hex), pad('0x0')],
+      })
+    }
+    await anvilRpc({
+      forkUrl,
+      method: 'anvil_setCode',
+      params: [params.prod, temp.code],
+    })
+    for (const [slot, value] of Object.entries(temp.storage)) {
+      await anvilRpc({
+        forkUrl,
+        method: 'anvil_setStorageAt',
+        params: [params.prod, pad(slot as Hex), pad(value)],
+      })
+    }
+    console.log(
+      `  ✓ setCode+storage ${params.label.padEnd(10)} @ ${params.prod}`,
+    )
+  }
+
   const erc20Mock = loadArtifact('LabeledERC20Mock')
   const peggedTokenMock = loadArtifact('PeggedTokenMock')
   const gatewayMock = loadArtifact('PreviewableGatewayMock')
   const stakingVaultMock = loadArtifact('CooldownAwareStakingVaultMock')
   const routerMock = loadArtifact('ToggleableRouter')
   const agentMock = loadArtifact('ToggleableAgent')
+  const treasuryMock = loadArtifact('TreasuryMock')
+  const aggregatorMock = loadArtifact('AggregatorV3Mock')
 
-  console.log('\nPhase 1 — Hemi-side asset:')
-  const hemiBTC = await deploy({ artifact: erc20Mock, label: 'hemiBTC' })
-  console.log(`  hemiBTC    ${hemiBTC}`)
-  await writeAndWait({
-    abi: erc20Mock.abi,
-    address: hemiBTC,
-    args: ['Hemi BTC', 'hemiBTC'],
-    functionName: 'setLabel',
-    label: 'hemiBTC.setLabel',
-  })
-
-  console.log('\nPhase 2 — anvil_setCode Vetro mocks at production addresses:')
+  console.log('\nPhase 1 — anvil_setCode Vetro mocks at production addresses:')
   await aliasCode({
     artifact: peggedTokenMock,
     label: 'vetBTC',
@@ -140,6 +239,12 @@ export async function deployMocks({
     label: 'Gateway',
     prod: gatewayProd,
   })
+  await aliasCode({
+    artifact: gatewayMock,
+    ctorArgs: [vetBtcProd],
+    label: 'USD Gateway',
+    prod: usdGatewayProd,
+  })
   // ERC4626Mock's constructor reads asset_.decimals(), so the pegged-token
   // alias must exist before the staking mock deploys.
   await aliasCode({
@@ -149,7 +254,15 @@ export async function deployMocks({
     prod: stakingProd,
   })
 
-  console.log('\nPhase 3 — wire state at aliased addresses:')
+  // Returns 32 zero bytes for any call, so no wallet is sanctioned.
+  await anvilRpc({
+    forkUrl,
+    method: 'anvil_setCode',
+    params: [sanctionsOracleProd, '0x60206000f3'],
+  })
+  console.log(`  ✓ setCode  Sanctions  @ ${sanctionsOracleProd}`)
+
+  console.log('\nPhase 2 — wire state at aliased addresses:')
   await writeAndWait({
     abi: peggedTokenMock.abi,
     address: vetBtcProd,
@@ -171,74 +284,135 @@ export async function deployMocks({
     functionName: 'setRedeemRateBps',
     label: 'Gateway.setRedeemRateBps(10000)',
   })
-
-  console.log('\nPhase 4 — Router + Agent (local, share=stakingProd):')
-  const agent = await deploy({
-    args: [hemiBTC, stakingProd],
-    artifact: agentMock,
-    label: 'Agent',
+  // The portal reads every gateway's treasury, so the USD one needs one too.
+  const btcTreasury = await deploy({
+    artifact: treasuryMock,
+    label: 'BTC treasury',
   })
-  console.log(`  Agent      ${agent}`)
-  const router = await deploy({
-    args: [hemiBTC, stakingProd],
-    artifact: routerMock,
-    label: 'Router',
+  // The portal reads this token's symbol, and the fork has no code there.
+  await aliasCode({
+    artifact: erc20Mock,
+    label: 'hemiBTC (Ethereum)',
+    prod: hemiBtcRemoteProd,
   })
-  console.log(`  Router     ${router}`)
-
-  console.log('\nWiring router ↔ agent peers:')
   await writeAndWait({
-    abi: routerMock.abi,
-    address: router,
-    args: [agent],
-    functionName: 'setPeer',
-    label: 'router.setPeer(agent)',
+    abi: erc20Mock.abi,
+    address: hemiBtcRemoteProd,
+    args: ['Hemi Bitcoin', 'hemiBTC'],
+    functionName: 'setLabel',
+    label: 'hemiBTC (Ethereum).setLabel',
+  })
+  const btcOracle = await deploy({
+    args: [100_000_000n, 8],
+    artifact: aggregatorMock,
+    label: 'hemiBTC oracle',
+  })
+  await writeAndWait({
+    abi: treasuryMock.abi,
+    address: btcTreasury,
+    args: [hemiBtcRemoteProd, stakingProd, btcOracle, 0n, true, true, 8],
+    functionName: 'setTokenConfig',
+    label: 'btcTreasury.setTokenConfig(hemiBTC)',
+  })
+  const usdTreasury = await deploy({
+    artifact: treasuryMock,
+    label: 'USD treasury',
+  })
+  for (const [label, gateway, treasury] of [
+    ['Gateway', gatewayProd, btcTreasury],
+    ['USD Gateway', usdGatewayProd, usdTreasury],
+  ] as const) {
+    await writeAndWait({
+      abi: gatewayMock.abi,
+      address: gateway,
+      args: [treasury],
+      functionName: 'setTreasury',
+      label: `${label}.setTreasury`,
+    })
+  }
+  // The share isn't in the token list, so the portal reads its symbol on-chain.
+  for (const [slot, value] of [
+    [3n, 'Staked Vetro BTC'],
+    [4n, 'svetBTC'],
+  ] as const) {
+    await anvilRpc({
+      forkUrl,
+      method: 'anvil_setStorageAt',
+      params: [stakingProd, toHex(slot, { size: 32 }), shortStringSlot(value)],
+    })
+  }
+  console.log('  ✓ staking name/symbol')
+
+  async function assertRouterWiring() {
+    const [peer, assetData] = await Promise.all([
+      publicClient.readContract({
+        abi: routerMock.abi,
+        address: routerProd,
+        functionName: 'peerAddress',
+      }) as Promise<Hex>,
+      publicClient.readContract({
+        abi: routerMock.abi,
+        address: routerProd,
+        args: [hemiBtcProd],
+        functionName: 'assetsData',
+      }) as Promise<{ share: Address }>,
+    ])
+    if (!isAddressEqual(`0x${peer.slice(-40)}`, agentProd)) {
+      throw new Error(
+        `Router peer is ${peer}, expected the Agent ${agentProd}. The production Router's storage layout may have changed.`,
+      )
+    }
+    if (!isAddressEqual(assetData.share, stakingProd)) {
+      throw new Error(
+        `Router assetsData(hemiBTC).share is ${assetData.share}, expected ${stakingProd}. The production Router's storage layout may have changed.`,
+      )
+    }
+    console.log('  ✓ router wiring checked')
+  }
+
+  console.log('\nPhase 3 — Router + Agent at production addresses:')
+  await aliasCode({
+    artifact: routerMock,
+    ctorArgs: [hemiBtcProd, stakingProd],
+    label: 'Router',
+    prod: routerProd,
+  })
+  await aliasCodeAndStorage({
+    artifact: agentMock,
+    ctorArgs: [hemiBtcProd, stakingProd],
+    label: 'Agent',
+    prod: agentProd,
   })
   await writeAndWait({
     abi: agentMock.abi,
-    address: agent,
-    args: [router],
+    address: agentProd,
+    args: [routerProd],
     functionName: 'setPeer',
     label: 'agent.setPeer(router)',
   })
-
-  console.log('\nPhase 5 — extra UI-only assets:')
-  const wbtc = await deploy({ artifact: erc20Mock, label: 'WBTC' })
-  console.log(`  WBTC       ${wbtc}`)
   await writeAndWait({
-    abi: erc20Mock.abi,
-    address: wbtc,
-    args: ['Wrapped BTC', 'WBTC'],
-    functionName: 'setLabel',
-    label: 'WBTC.setLabel',
+    abi: agentMock.abi,
+    address: agentProd,
+    args: [account.address],
+    functionName: 'addKeeper',
+    label: 'agent.addKeeper(deployer)',
   })
-  const cbBtc = await deploy({ artifact: erc20Mock, label: 'cbBTC' })
-  console.log(`  cbBTC      ${cbBtc}`)
+  const routerOwner = (await publicClient.readContract({
+    abi: routerMock.abi,
+    address: routerProd,
+    functionName: 'owner',
+  })) as Address
   await writeAndWait({
-    abi: erc20Mock.abi,
-    address: cbBtc,
-    args: ['Coinbase Wrapped BTC', 'cbBTC'],
-    functionName: 'setLabel',
-    label: 'cbBTC.setLabel',
+    abi: routerMock.abi,
+    address: routerProd,
+    args: [hemiBtcProd, stakingProd, hemiBtcProd, stakingProd, true],
+    from: routerOwner,
+    functionName: 'updateAssetData',
+    label: 'router.updateAssetData(hemiBTC)',
   })
+  await assertRouterWiring()
 
-  // Portal's dynamic asset registry reads AssetDataUpdated logs.
-  console.log('\nPhase 6 — register assets on router:')
-  for (const [name, addr] of [
-    ['hemiBTC', hemiBTC],
-    ['WBTC', wbtc],
-    ['cbBTC', cbBtc],
-  ] as const) {
-    await writeAndWait({
-      abi: routerMock.abi,
-      address: router,
-      args: [addr, stakingProd, addr, stakingProd, true],
-      functionName: 'updateAssetData',
-      label: `router.updateAssetData(${name})`,
-    })
-  }
-
-  console.log('\nPhase 7 — enable cooldown (1 day):')
+  console.log('\nPhase 4 — enable cooldown (1 day):')
   await writeAndWait({
     abi: stakingVaultMock.abi,
     address: stakingProd,
@@ -255,14 +429,12 @@ export async function deployMocks({
   })
 
   return {
-    agent,
-    cbBtc,
+    agent: agentProd,
     gateway: gatewayProd,
-    hemiBTC,
-    router,
+    hemiBTC: hemiBtcProd,
+    router: routerProd,
     staking: stakingProd,
     vetBTC: vetBtcProd,
-    wbtc,
   }
 }
 

@@ -67,14 +67,7 @@ export async function runSetup(argv: string[]) {
 
   const deployed = await deployMocks({ deployerPk, forkUrl })
 
-  await fundAccount({
-    address: userAddress,
-    cbBtc: deployed.cbBtc,
-    deployerPk,
-    forkUrl,
-    hemiBTC: deployed.hemiBTC,
-    wbtc: deployed.wbtc,
-  })
+  await fundAccount({ address: userAddress, forkUrl })
 
   const bar = '═'.repeat(boxWidth)
   console.log(`\n╔${bar}╗`)
@@ -86,12 +79,10 @@ export async function runSetup(argv: string[]) {
   }
   console.log(`╚${bar}╝`)
 
-  console.log(
-    '\nNote: source-level patches (constants, hooks, subgraph config, .env flags)',
-  )
-  console.log(
-    'remain a manual per-session step until subsequent PRs cover them.',
-  )
+  console.log('\nPoint the portal at the fork with these env vars:')
+  console.log(`  VITE_CUSTOM_RPC_URL_HEMI_MAINNET=${forkUrl}`)
+  console.log(`  VITE_CUSTOM_RPC_URL_MAINNET=${forkUrl}`)
+  console.log('  VITE_ENABLE_HEMI_EARN_PAGE=true')
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -154,7 +154,7 @@ export function ConnectWalletAccordion<T extends WalletItem>({
             className={`p-3 transition-transform duration-300 ${
               showDetailView ? '-translate-x-full' : 'translate-x-0'
             }`}
-            inert={!!showDetailView}
+            inert={isDetailViewOpen}
           >
             <h4 className="mb-3 mt-1 text-neutral-500">{t('wallets')}</h4>
             <div className="flex gap-2 overflow-x-auto p-1 md:grid md:grid-cols-3 md:overflow-x-visible md:p-0">

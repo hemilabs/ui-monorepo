@@ -343,7 +343,7 @@ export async function deployMocks({
   }
   console.log('  ✓ staking name/symbol')
 
-  async function assertRouterWiring() {
+  async function assertRouterWiring(field: 'remoteShare' | 'share') {
     const [peer, assetData] = await Promise.all([
       publicClient.readContract({
         abi: routerMock.abi,
@@ -355,19 +355,19 @@ export async function deployMocks({
         address: routerProd,
         args: [hemiBtcProd],
         functionName: 'assetsData',
-      }) as Promise<{ share: Address }>,
+      }) as Promise<Record<typeof field, Address>>,
     ])
     if (!isAddressEqual(`0x${peer.slice(-40)}`, agentProd)) {
       throw new Error(
         `Router peer is ${peer}, expected the Agent ${agentProd}. The production Router's storage layout may have changed.`,
       )
     }
-    if (!isAddressEqual(assetData.share, stakingProd)) {
+    if (!isAddressEqual(assetData[field], stakingProd)) {
       throw new Error(
-        `Router assetsData(hemiBTC).share is ${assetData.share}, expected ${stakingProd}. The production Router's storage layout may have changed.`,
+        `Router assetsData(hemiBTC).${field} is ${assetData[field]}, expected ${stakingProd}. The production Router's storage layout may have changed.`,
       )
     }
-    console.log('  ✓ router wiring checked')
+    console.log(`  ✓ router wiring checked (${field})`)
   }
 
   console.log('\nPhase 3 — Router + Agent at production addresses:')
@@ -377,6 +377,7 @@ export async function deployMocks({
     label: 'Router',
     prod: routerProd,
   })
+  await assertRouterWiring('remoteShare')
   await aliasCodeAndStorage({
     artifact: agentMock,
     ctorArgs: [hemiBtcProd, stakingProd],
@@ -410,7 +411,7 @@ export async function deployMocks({
     functionName: 'updateAssetData',
     label: 'router.updateAssetData(hemiBTC)',
   })
-  await assertRouterWiring()
+  await assertRouterWiring('share')
 
   console.log('\nPhase 4 — enable cooldown (1 day):')
   await writeAndWait({

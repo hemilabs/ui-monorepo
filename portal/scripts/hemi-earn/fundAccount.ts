@@ -47,6 +47,17 @@ export async function fundAccount({
     ['hemiBTC (gateway liquidity)', gatewayProd, parseUnits('100', 8)],
   ]
   for (const [label, holder, amount] of balances) {
+    const getBalance = () =>
+      publicClient.readContract({
+        abi: erc20Abi,
+        address: hemiBtcProd,
+        args: [holder],
+        functionName: 'balanceOf',
+      })
+    if ((await getBalance()) >= amount) {
+      console.log(`  ✓ ${label} (already funded)`)
+      continue
+    }
     await anvilRpc({
       forkUrl,
       method: 'anvil_setStorageAt',
@@ -61,12 +72,7 @@ export async function fundAccount({
         toHex(amount, { size: 32 }),
       ],
     })
-    const balance = await publicClient.readContract({
-      abi: erc20Abi,
-      address: hemiBtcProd,
-      args: [holder],
-      functionName: 'balanceOf',
-    })
+    const balance = await getBalance()
     if (balance !== amount) {
       throw new Error(
         `Setting ${label} left a balance of ${balance}, expected ${amount}. hemiBTC's balances may no longer be at slot ${hemiBtcBalancesSlot}.`,

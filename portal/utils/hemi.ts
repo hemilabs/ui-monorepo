@@ -48,14 +48,15 @@ export const hemiAddressToBitcoinOpReturn = (hemiAddress: Address) =>
 
 export const getBitcoinDepositVault = (
   hemiClient: PublicClient,
-  bitcoinAddress: string,
+  deposit: Pick<BtcDepositOperation, 'to' | 'vaultIndex'>,
 ) =>
-  getVaultIndexByBTCAddress(hemiClient, bitcoinAddress).then(
-    async vaultIndex => ({
-      vaultAddress: await getVaultAddressByIndex(hemiClient, vaultIndex),
-      vaultIndex,
-    }),
-  )
+  (deposit.vaultIndex === undefined
+    ? getVaultIndexByBTCAddress(hemiClient, deposit.to)
+    : Promise.resolve(deposit.vaultIndex)
+  ).then(async vaultIndex => ({
+    vaultAddress: await getVaultAddressByIndex(hemiClient, vaultIndex),
+    vaultIndex,
+  }))
 
 const BitcoinConfirmationsOnHemi = 6
 
@@ -306,22 +307,23 @@ export const initiateBtcDeposit = function ({
     )
   }
 
-  return (
-    getBitcoinDepositVaultIndex(hemiClient)
+  return getBitcoinDepositVaultIndex(hemiClient).then(
+    async function (vaultIndex) {
       // get vault address which will custody the btc
-      .then(vaultIndex => getVaultAddressByIndex(hemiClient, vaultIndex))
+      const vaultAddress = await getVaultAddressByIndex(hemiClient, vaultIndex)
       // get the bitcoin address which the vault uses
-      .then(vaultAddress => getBitcoinCustodyAddress(hemiClient, vaultAddress))
-      .then(bitcoinCustodyAddress =>
-        walletConnector
-          .sendBitcoin(bitcoinCustodyAddress, satoshis, {
-            memo,
-          })
-          .then(txHash => ({
-            bitcoinCustodyAddress,
-            txHash,
-          })),
+      const bitcoinCustodyAddress = await getBitcoinCustodyAddress(
+        hemiClient,
+        vaultAddress,
       )
+      const txHash = await walletConnector.sendBitcoin(
+        bitcoinCustodyAddress,
+        satoshis,
+        { memo },
+      )
+
+      return { bitcoinCustodyAddress, txHash, vaultIndex }
+    },
   )
 }
 
@@ -337,7 +339,7 @@ export const confirmBtcDeposit = ({
   hemiWalletClient: HemiWalletClient
 }) =>
   Promise.all([
-    getBitcoinDepositVault(hemiClient, deposit.to).then(
+    getBitcoinDepositVault(hemiClient, deposit).then(
       async ({ vaultAddress, vaultIndex }) => ({
         currentStatus: await getHemiStatusOfBtcDeposit({
           deposit,

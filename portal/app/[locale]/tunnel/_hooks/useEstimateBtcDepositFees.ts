@@ -17,7 +17,7 @@ async function getEncodedConfirmDeposit({
   deposit: BtcDepositOperation
   hemiClient: PublicClient
 }) {
-  const { vaultIndex } = await getBitcoinDepositVault(hemiClient, deposit.to)
+  const { vaultIndex } = await getBitcoinDepositVault(hemiClient, deposit)
 
   const btcApi = createBtcApi(mapBitcoinNetwork(deposit.l1ChainId))
   const receipt = await btcApi.getTransactionReceipt(deposit.transactionHash)

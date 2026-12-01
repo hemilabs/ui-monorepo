@@ -62,7 +62,7 @@ export const watchDepositOnHemi = async function (
   const hemiClient = getPublicClient(deposit.l2ChainId)
 
   const newStatus = isPendingOperation(deposit)
-    ? await getBitcoinDepositVault(hemiClient, deposit.to).then(
+    ? await getBitcoinDepositVault(hemiClient, deposit).then(
         ({ vaultAddress }) =>
           getHemiStatusOfBtcDeposit({
             deposit,

@@ -300,6 +300,7 @@ export const createBitcoinSync = function ({
                     : undefined,
                   to: bitcoinCustodyAddress,
                   transactionHash: bitcoinDeposit.txId,
+                  vaultIndex,
                 }
                 const status = bitcoinDeposit.status.confirmed
                   ? await getHemiStatusOfBtcDeposit({

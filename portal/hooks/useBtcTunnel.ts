@@ -182,7 +182,7 @@ export const useDepositBitcoin = function () {
     },
     mutationKey: [connector, hemiClient],
     onSuccess(
-      { bitcoinCustodyAddress, txHash, vaultFee },
+      { bitcoinCustodyAddress, txHash, vaultFee, vaultIndex },
       { l1ChainId, l2ChainId, satoshis },
     ) {
       const btc = getNativeToken(bitcoin.id)
@@ -202,6 +202,7 @@ export const useDepositBitcoin = function () {
         status: BtcDepositStatus.BTC_TX_PENDING,
         to: bitcoinCustodyAddress,
         transactionHash: txHash,
+        vaultIndex,
       })
       updateTxHash(txHash, { history: 'push' })
     },

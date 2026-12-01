@@ -93,21 +93,19 @@ describe('utils/hemi', function () {
       vi.setSystemTime(new Date('2026-01-01T00:00:00Z'))
       getVaultIndex.mockResolvedValueOnce(8).mockResolvedValueOnce(9)
 
-      const firstResult = await getBitcoinDepositVault(
-        hemiClient,
-        bitcoinAddress,
-      )
-      await getBitcoinDepositVault(hemiClient, bitcoinAddress)
+      const firstResult = await getBitcoinDepositVault(hemiClient, {
+        to: bitcoinAddress,
+      })
+      await getBitcoinDepositVault(hemiClient, { to: bitcoinAddress })
 
       expect(getVaultIndex).toHaveBeenCalledTimes(1)
       expect(firstResult.vaultIndex).toBe(8)
 
       vi.advanceTimersByTime(5 * 60 * 1000)
 
-      const refreshedResult = await getBitcoinDepositVault(
-        hemiClient,
-        bitcoinAddress,
-      )
+      const refreshedResult = await getBitcoinDepositVault(hemiClient, {
+        to: bitcoinAddress,
+      })
 
       expect(getVaultIndex).toHaveBeenCalledTimes(2)
       expect(refreshedResult.vaultIndex).toBe(9)

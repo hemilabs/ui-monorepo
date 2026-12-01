@@ -113,7 +113,7 @@ describe('utils/watch/bitcoinDeposits', function () {
       expect(updates).toEqual({})
       expect(getBitcoinDepositVault).toHaveBeenCalledWith(
         hemiClient,
-        depositOnHemi.to,
+        depositOnHemi,
       )
       expect(getHemiStatusOfBtcDeposit).toHaveBeenCalledWith({
         deposit: depositOnHemi,

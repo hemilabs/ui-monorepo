@@ -2,22 +2,31 @@ import { resolveRewardsPaused } from 'app/[locale]/hemi-stake/_utils/rewardsPaus
 import { describe, expect, it } from 'vitest'
 
 describe('resolveRewardsPaused', function () {
-  it('should return true when system state is missing', function () {
+  it('should block without reporting a pause when system state is missing', function () {
     expect(
       resolveRewardsPaused({
         isError: false,
         systemState: undefined,
       }),
-    ).toBe(true)
+    ).toEqual({ isBlocked: true, isPaused: false })
   })
 
-  it('should return true when the query is in error', function () {
+  it('should block without reporting a pause when the query is in error', function () {
     expect(
       resolveRewardsPaused({
         isError: true,
         systemState: { paused: false },
       }),
-    ).toBe(true)
+    ).toEqual({ isBlocked: true, isPaused: false })
+  })
+
+  it('should not report a cached pause when the query is in error', function () {
+    expect(
+      resolveRewardsPaused({
+        isError: true,
+        systemState: { paused: true },
+      }),
+    ).toEqual({ isBlocked: true, isPaused: false })
   })
 
   it('should allow claiming when the query succeeds and rewards are not paused', function () {
@@ -26,15 +35,15 @@ describe('resolveRewardsPaused', function () {
         isError: false,
         systemState: { paused: false },
       }),
-    ).toBe(false)
+    ).toEqual({ isBlocked: false, isPaused: false })
   })
 
-  it('should return the contract pause state when the query succeeds', function () {
+  it('should block and report a pause when the query succeeds and rewards are paused', function () {
     expect(
       resolveRewardsPaused({
         isError: false,
         systemState: { paused: true },
       }),
-    ).toBe(true)
+    ).toEqual({ isBlocked: true, isPaused: true })
   })
 })

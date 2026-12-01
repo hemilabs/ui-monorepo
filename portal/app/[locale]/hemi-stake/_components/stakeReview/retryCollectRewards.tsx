@@ -30,7 +30,7 @@ export const RetryCollectRewards = function () {
       step.status === CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED,
   )
 
-  const isPaused = useRewardsPaused()
+  const { isBlocked } = useRewardsPaused()
 
   const isCollecting = useIsCollectingRewards()
 
@@ -50,7 +50,7 @@ export const RetryCollectRewards = function () {
       <SubmitWhenConnectedToChain
         chainId={hemi.id}
         submitButton={
-          <Button disabled={isCollecting || isPaused} size="small">
+          <Button disabled={isCollecting || isBlocked} size="small">
             {t(
               isCollecting
                 ? 'hemi-stake.claim-rewards.heading'

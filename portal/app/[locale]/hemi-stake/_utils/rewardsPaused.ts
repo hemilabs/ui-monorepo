@@ -3,12 +3,10 @@ type RewardsPausedInput = {
   systemState: { paused: boolean } | undefined
 }
 
-export const resolveRewardsPaused = function ({
+export const resolveRewardsPaused = ({
   isError,
   systemState,
-}: RewardsPausedInput) {
-  if (isError) {
-    return true
-  }
-  return systemState?.paused !== false
-}
+}: RewardsPausedInput) => ({
+  isBlocked: isError || systemState?.paused !== false,
+  isPaused: !isError && systemState?.paused === true,
+})

@@ -2,6 +2,7 @@
 pragma solidity 0.8.29;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IPeggedToken} from "src/interfaces/vetro/IPeggedToken.sol";
 import {ERC20Mock} from "src/mocks/ERC20Mock.sol";
@@ -10,7 +11,7 @@ import {ERC20Mock} from "src/mocks/ERC20Mock.sol";
 /// @notice Drop-in replacement for `GatewayMock` that adds the
 ///         `previewWithdraw(tokenOut, amountOut)` view from the production
 ///         `IGateway` interface. The portal's `previewWithdraw` call
-///         (from `@vetro-protocol/gateway/actions`)
+///         (from the Vetro gateway package's actions)
 ///         calls it to compute the pegged-token input needed to receive
 ///         exactly `amountOut` of `tokenOut` on redeem — the canonical
 ///         inverse of `previewRedeem`.
@@ -67,6 +68,22 @@ contract PreviewableGatewayMock {
         peggedToken = ERC20Mock(peggedToken_);
     }
 
+    function _toPegged(address token_, uint256 amount_) private view returns (uint256) {
+        uint8 tokenDecimals = IERC20Metadata(token_).decimals();
+        uint8 peggedDecimals = IERC20Metadata(address(peggedToken)).decimals();
+        return tokenDecimals <= peggedDecimals
+            ? amount_ * 10 ** (peggedDecimals - tokenDecimals)
+            : amount_ / 10 ** (tokenDecimals - peggedDecimals);
+    }
+
+    function _fromPegged(address token_, uint256 amount_) private view returns (uint256) {
+        uint8 tokenDecimals = IERC20Metadata(token_).decimals();
+        uint8 peggedDecimals = IERC20Metadata(address(peggedToken)).decimals();
+        return tokenDecimals <= peggedDecimals
+            ? amount_ / 10 ** (peggedDecimals - tokenDecimals)
+            : amount_ * 10 ** (tokenDecimals - peggedDecimals);
+    }
+
     function treasury() external view returns (address) {
         return _treasury;
     }
@@ -95,7 +112,7 @@ contract PreviewableGatewayMock {
         }
         if (shouldFailDeposit) revert("GatewayMock: deposit failed");
         IERC20(tokenIn_).safeTransferFrom(msg.sender, address(this), amountIn_);
-        uint256 amountOut = (amountIn_ * depositRateBps) / 100_00;
+        uint256 amountOut = (_toPegged(tokenIn_, amountIn_) * depositRateBps) / 100_00;
         totalDepositedAssets += amountIn_;
         peggedToken.mint(receiver_, amountOut);
         return amountOut;
@@ -122,27 +139,27 @@ contract PreviewableGatewayMock {
         if (shouldFailRedeem) revert("GatewayMock: redeem failed");
         IERC20(address(peggedToken)).safeTransferFrom(msg.sender, address(this), peggedTokenIn_);
         peggedToken.burn(peggedTokenIn_);
-        uint256 amountOut = (peggedTokenIn_ * redeemRateBps) / 100_00;
+        uint256 amountOut = _fromPegged(tokenOut_, (peggedTokenIn_ * redeemRateBps) / 100_00);
         totalRedeemedAssets += amountOut;
         IERC20(tokenOut_).transfer(receiver_, amountOut);
         return amountOut;
     }
 
-    function previewDeposit(address /*tokenIn_*/, uint256 amountIn_) external view returns (uint256) {
-        return (amountIn_ * depositRateBps) / 100_00;
+    function previewDeposit(address tokenIn_, uint256 amountIn_) external view returns (uint256) {
+        return (_toPegged(tokenIn_, amountIn_) * depositRateBps) / 100_00;
     }
 
-    function previewRedeem(address /*tokenOut_*/, uint256 peggedTokenIn_) external view returns (uint256) {
-        return (peggedTokenIn_ * redeemRateBps) / 100_00;
+    function previewRedeem(address tokenOut_, uint256 peggedTokenIn_) external view returns (uint256) {
+        return _fromPegged(tokenOut_, (peggedTokenIn_ * redeemRateBps) / 100_00);
     }
 
     /// @notice Returns the minimum peggedToken input that yields at least
     ///         `amountOut_` of `tokenOut_` on `redeem`. Inverse of
     ///         `previewRedeem`, with ceiling division so the user is never
     ///         underpaid due to integer truncation.
-    function previewWithdraw(address /*tokenOut_*/, uint256 amountOut_) external view returns (uint256) {
+    function previewWithdraw(address tokenOut_, uint256 amountOut_) external view returns (uint256) {
         if (redeemRateBps == 0) revert("GatewayMock: zero redeemRate");
-        return (amountOut_ * 100_00 + redeemRateBps - 1) / redeemRateBps;
+        return (_toPegged(tokenOut_, amountOut_) * 100_00 + redeemRateBps - 1) / redeemRateBps;
     }
 
     function PEGGED_TOKEN() external view returns (IPeggedToken) {

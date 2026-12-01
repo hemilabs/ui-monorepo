@@ -90,7 +90,7 @@ export async function buildClients({
   return { chain, publicClient, walletClient }
 }
 
-export async function anvilRpc({
+export const anvilRpc = <T = unknown>({
   forkUrl,
   method,
   params,
@@ -98,6 +98,4 @@ export async function anvilRpc({
   forkUrl: string
   method: string
   params: unknown[]
-}) {
-  await jsonRpc({ forkUrl, method, params })
-}
+}) => jsonRpc<T>({ forkUrl, method, params })

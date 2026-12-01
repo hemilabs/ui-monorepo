@@ -13,13 +13,8 @@ export const RetryStake = function () {
   const [operationRunning, setOperationRunning] =
     useState<Exclude<StakingOperationRunning, 'staked'>>('idle')
 
-  const {
-    autoRelock,
-    input,
-    lockupDays,
-    resetStateAfterOperation,
-    updateStakingDashboardOperation,
-  } = useStakingDashboard()
+  const { autoRelock, input, lockupDays, resetStateAfterOperation } =
+    useStakingDashboard()
 
   const token = useHemiToken()
 
@@ -51,7 +46,6 @@ export const RetryStake = function () {
       })
     },
     token,
-    updateStakingDashboardOperation,
   })
 
   const isStaking = operationRunning === 'staking'

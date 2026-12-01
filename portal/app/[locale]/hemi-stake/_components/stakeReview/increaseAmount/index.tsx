@@ -255,7 +255,6 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
       },
       token,
       tokenId: tokenId!,
-      updateStakingDashboardOperation,
     })
 
   function handleInput(value: string) {

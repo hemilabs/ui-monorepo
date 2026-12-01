@@ -13,11 +13,8 @@ export const RetryIncreaseAmount = function () {
   const [operationRunning, setOperationRunning] =
     useState<StakingOperationRunning>('idle')
 
-  const {
-    resetStateAfterOperation,
-    stakingDashboardOperation,
-    updateStakingDashboardOperation,
-  } = useStakingDashboard()
+  const { resetStateAfterOperation, stakingDashboardOperation } =
+    useStakingDashboard()
 
   // stakingDashboardOperation and stakingPosition will always be defined here
   const { input, stakingPosition } = stakingDashboardOperation!
@@ -43,7 +40,6 @@ export const RetryIncreaseAmount = function () {
     },
     token,
     tokenId: tokenId!,
-    updateStakingDashboardOperation,
   })
 
   const isStaking = operationRunning === 'staking'

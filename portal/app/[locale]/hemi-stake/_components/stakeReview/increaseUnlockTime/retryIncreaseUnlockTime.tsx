@@ -13,11 +13,8 @@ export const RetryIncreaseUnlockTime = function () {
   const [operationRunning, setOperationRunning] =
     useState<StakingOperationRunning>('idle')
 
-  const {
-    resetStateAfterOperation,
-    stakingDashboardOperation,
-    updateStakingDashboardOperation,
-  } = useStakingDashboard()
+  const { resetStateAfterOperation, stakingDashboardOperation } =
+    useStakingDashboard()
 
   // stakingDashboardOperation and stakingPosition will always be defined here
   const { lockupDays, stakingPosition } = stakingDashboardOperation!
@@ -44,7 +41,6 @@ export const RetryIncreaseUnlockTime = function () {
     },
     token,
     tokenId: tokenId!,
-    updateStakingDashboardOperation,
   })
 
   const isStaking = operationRunning === 'staking'

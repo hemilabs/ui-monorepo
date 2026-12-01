@@ -29,11 +29,8 @@ type Props = {
 }
 
 export const ReviewAutoRelock = function ({ onClose }: Props) {
-  const {
-    resetStateAfterOperation,
-    stakingDashboardOperation,
-    updateStakingDashboardOperation,
-  } = useStakingDashboard()
+  const { resetStateAfterOperation, stakingDashboardOperation } =
+    useStakingDashboard()
 
   const [operationRunning, setOperationRunning] =
     useState<StakingOperationRunning>('idle')
@@ -122,7 +119,6 @@ export const ReviewAutoRelock = function ({ onClose }: Props) {
       },
       token,
       tokenId: tokenId!,
-      updateStakingDashboardOperation,
     })
 
   return (

@@ -7,7 +7,6 @@ import { EventEmitter } from 'events'
 import { useHemiWalletClient } from 'hooks/useHemiClient'
 import { useUmami } from 'hooks/useUmami'
 import {
-  StakingDashboardOperation,
   StakingDashboardStatus,
   StakingDashboardToken,
 } from 'types/stakingDashboard'
@@ -16,6 +15,7 @@ import { IncreaseUnlockTimeEvents, snapToEpoch } from 've-hemi-actions'
 import { increaseUnlockTime } from 've-hemi-actions/actions'
 import { useAccount } from 'wagmi'
 
+import { useStakingDashboard } from '../_context/stakingDashboardContext'
 import { daysToSeconds } from '../_utils/lockCreationTimes'
 import { updatePosition } from '../_utils/positionsCache'
 
@@ -31,7 +31,6 @@ type UseIncreaseUnlockTime = {
   on?: (emitter: EventEmitter<IncreaseUnlockTimeEvents>) => void
   token: StakingDashboardToken
   tokenId: bigint
-  updateStakingDashboardOperation: (payload?: StakingDashboardOperation) => void
 }
 
 export const useIncreaseUnlockTime = function ({
@@ -39,8 +38,8 @@ export const useIncreaseUnlockTime = function ({
   on,
   token,
   tokenId,
-  updateStakingDashboardOperation,
 }: UseIncreaseUnlockTime) {
+  const { bindStakingDashboardOperation } = useStakingDashboard()
   const { track } = useUmami()
   const { address } = useAccount()
   const queryClient = useQueryClient()
@@ -63,6 +62,7 @@ export const useIncreaseUnlockTime = function ({
 
   return useMutation({
     mutationFn: async function runIncreaseUnlockTime() {
+      const operation = bindStakingDashboardOperation()
       await ensureConnectedTo(token.chainId)
 
       if (!address) {
@@ -79,7 +79,7 @@ export const useIncreaseUnlockTime = function ({
       emitter.on(
         'user-signed-increase-unlock-time',
         function (transactionHash) {
-          updateStakingDashboardOperation({
+          operation.update({
             stakingPosition: { tokenId },
             status: StakingDashboardStatus.STAKE_TX_PENDING,
             transactionHash,
@@ -89,21 +89,21 @@ export const useIncreaseUnlockTime = function ({
         },
       )
       emitter.on('increase-unlock-time-failed-validation', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - increase unlock time failed validation')
       })
       emitter.on('user-signing-increase-unlock-time-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - signing increase unlock time error')
       })
       emitter.on('increase-unlock-time-failed', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
@@ -112,7 +112,7 @@ export const useIncreaseUnlockTime = function ({
       emitter.on(
         'increase-unlock-time-transaction-succeeded',
         function (receipt) {
-          updateStakingDashboardOperation({
+          operation.update({
             status: StakingDashboardStatus.STAKE_TX_CONFIRMED,
           })
 
@@ -178,7 +178,7 @@ export const useIncreaseUnlockTime = function ({
       emitter.on(
         'increase-unlock-time-transaction-reverted',
         function (receipt) {
-          updateStakingDashboardOperation({
+          operation.update({
             status: StakingDashboardStatus.STAKE_TX_FAILED,
           })
 
@@ -189,7 +189,7 @@ export const useIncreaseUnlockTime = function ({
         },
       )
       emitter.on('unexpected-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 

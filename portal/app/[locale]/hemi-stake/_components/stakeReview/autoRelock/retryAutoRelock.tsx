@@ -13,11 +13,8 @@ export const RetryAutoRelock = function () {
   const [operationRunning, setOperationRunning] =
     useState<StakingOperationRunning>('idle')
 
-  const {
-    resetStateAfterOperation,
-    stakingDashboardOperation,
-    updateStakingDashboardOperation,
-  } = useStakingDashboard()
+  const { resetStateAfterOperation, stakingDashboardOperation } =
+    useStakingDashboard()
 
   const { autoRelock = false, stakingPosition } = stakingDashboardOperation!
   const { tokenId } = stakingPosition!
@@ -38,7 +35,6 @@ export const RetryAutoRelock = function () {
     },
     token,
     tokenId: tokenId!,
-    updateStakingDashboardOperation,
   })
 
   const isRunning = operationRunning === 'staking'

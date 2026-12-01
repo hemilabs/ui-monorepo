@@ -164,7 +164,6 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
       },
       token,
       tokenId: tokenId!,
-      updateStakingDashboardOperation,
     })
 
   const getMinLocked = function () {

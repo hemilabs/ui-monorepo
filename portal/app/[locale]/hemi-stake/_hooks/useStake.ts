@@ -8,7 +8,6 @@ import { getTokenBalanceQueryKey } from 'hooks/useBalance'
 import { useHemiWalletClient } from 'hooks/useHemiClient'
 import { useUmami } from 'hooks/useUmami'
 import {
-  StakingDashboardOperation,
   StakingDashboardStatus,
   StakingDashboardToken,
   StakingPosition,
@@ -23,6 +22,7 @@ import {
 import { createLock } from 've-hemi-actions/actions'
 import { useAccount } from 'wagmi'
 
+import { useStakingDashboard } from '../_context/stakingDashboardContext'
 import { daysToSeconds } from '../_utils/lockCreationTimes'
 import { getLockEnd } from '../_utils/lockEpochs'
 import { prependPosition } from '../_utils/positionsCache'
@@ -39,7 +39,6 @@ type UseStake = {
   lockupDays: number
   on?: (emitter: EventEmitter<CreateLockEvents>) => void
   token: StakingDashboardToken
-  updateStakingDashboardOperation: (payload?: StakingDashboardOperation) => void
 }
 
 export const useStake = function ({
@@ -48,8 +47,8 @@ export const useStake = function ({
   lockupDays,
   on,
   token,
-  updateStakingDashboardOperation,
 }: UseStake) {
+  const { bindStakingDashboardOperation } = useStakingDashboard()
   const amount = parseTokenUnits(input, token)
   const withAutoRelock = featureFlags.enableHemiStakeAutoRelock && autoRelock
 
@@ -89,6 +88,13 @@ export const useStake = function ({
 
   return useMutation({
     mutationFn: async function runCreateLock() {
+      const operation = bindStakingDashboardOperation()
+      const reopenStakingDrawer = function () {
+        if (operation.isCurrent()) {
+          setDrawerQueryString('staking')
+        }
+      }
+
       if (!address) {
         throw new Error('No account connected')
       }
@@ -105,41 +111,41 @@ export const useStake = function ({
       })
 
       emitter.on('user-signed-approve', function (approvalTxHash) {
-        updateStakingDashboardOperation({
+        operation.update({
           approvalTxHash,
           status: StakingDashboardStatus.APPROVAL_TX_PENDING,
           transactionHash: undefined,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
       })
       emitter.on('approve-transaction-reverted', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.APPROVAL_TX_FAILED,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
 
         updateNativeBalanceAfterFees(receipt)
 
         track?.('hemi stake - approve reverted')
       })
       emitter.on('user-signing-approve-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.APPROVAL_TX_FAILED,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
 
         track?.('hemi stake - signing approve error')
       })
       emitter.on('approve-failed', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.APPROVAL_TX_FAILED,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
 
         track?.('hemi stake - approve failed')
       })
       emitter.on('approve-transaction-succeeded', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.APPROVAL_TX_COMPLETED,
         })
 
@@ -147,40 +153,40 @@ export const useStake = function ({
         queryClient.invalidateQueries({ queryKey: allowanceQueryKey })
       })
       emitter.on('user-signed-lock-creation', function (transactionHash) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_PENDING,
           transactionHash,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
 
         track?.('hemi stake - signed lock creation')
       })
       emitter.on('user-signing-lock-creation-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
 
         track?.('hemi stake - signing lock creation error')
       })
       emitter.on('lock-creation-failed-validation', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
 
         track?.('hemi stake - lock creation failed validation')
       })
       emitter.on('lock-creation-failed', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
 
         track?.('hemi stake - lock creation failed')
       })
       emitter.on('lock-creation-transaction-succeeded', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_CONFIRMED,
         })
 
@@ -245,10 +251,10 @@ export const useStake = function ({
         track?.('hemi stake - lock creation success')
       })
       emitter.on('lock-creation-transaction-reverted', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
 
         // Although the transaction was reverted, the gas was paid.
         updateNativeBalanceAfterFees(receipt)
@@ -256,10 +262,10 @@ export const useStake = function ({
         track?.('hemi stake - lock creation reverted')
       })
       emitter.on('unexpected-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
-        setDrawerQueryString('staking')
+        reopenStakingDrawer()
 
         track?.('hemi stake - unexpected error')
       })

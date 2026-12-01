@@ -61,4 +61,68 @@ describe('useStakingDashboardState', function () {
       stakingPosition,
     })
   })
+
+  describe('bound operation', function () {
+    it('updates the operation while it is the current one', async function () {
+      const { act, result } = await renderHook(() => useStakingDashboardState())
+
+      await act(() =>
+        result.current.startStakingDashboardOperation({ stakingPosition }),
+      )
+      const operation = result.current.bindStakingDashboardOperation()
+      await act(() =>
+        operation.update({ status: StakingDashboardStatus.STAKE_TX_PENDING }),
+      )
+
+      expect(operation.isCurrent()).toBe(true)
+      expect(result.current.stakingDashboardOperation).toEqual({
+        stakingPosition,
+        status: StakingDashboardStatus.STAKE_TX_PENDING,
+      })
+    })
+
+    it('ignores updates once another operation starts', async function () {
+      const { act, result } = await renderHook(() => useStakingDashboardState())
+      const nextPosition = { amount: BigInt(50), tokenId: BigInt(8) }
+
+      await act(() =>
+        result.current.startStakingDashboardOperation({ stakingPosition }),
+      )
+      const operation = result.current.bindStakingDashboardOperation()
+      await act(() =>
+        result.current.startStakingDashboardOperation({
+          stakingPosition: nextPosition,
+        }),
+      )
+      await act(() =>
+        operation.update({ status: StakingDashboardStatus.STAKE_TX_CONFIRMED }),
+      )
+
+      expect(operation.isCurrent()).toBe(false)
+      expect(result.current.stakingDashboardOperation).toEqual({
+        stakingPosition: nextPosition,
+      })
+    })
+
+    it('stays current when a start is ignored for an invalid input', async function () {
+      const { act, result } = await renderHook(() => useStakingDashboardState())
+
+      await act(() =>
+        result.current.startStakingDashboardOperation({ stakingPosition }),
+      )
+      const operation = result.current.bindStakingDashboardOperation()
+      await act(() =>
+        result.current.startStakingDashboardOperation({ input: 'abc' }),
+      )
+      await act(() =>
+        operation.update({ status: StakingDashboardStatus.STAKE_TX_PENDING }),
+      )
+
+      expect(operation.isCurrent()).toBe(true)
+      expect(result.current.stakingDashboardOperation).toEqual({
+        stakingPosition,
+        status: StakingDashboardStatus.STAKE_TX_PENDING,
+      })
+    })
+  })
 })

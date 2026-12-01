@@ -1,4 +1,4 @@
-import { useCallback, useReducer } from 'react'
+import { useCallback, useReducer, useRef } from 'react'
 import {
   type CollectAllRewardsDashboardOperation,
   type StakingDashboardOperation,
@@ -151,20 +151,29 @@ type StakingDashboardFunctionEvents = {
     : (payload: Extract<Actions, { type: K }>['payload']) => void
 }
 
+type BoundStakingDashboardOperation = {
+  isCurrent: () => boolean
+  update: (payload?: StakingDashboardOperation) => void
+}
+
 export const useStakingDashboardState = function (): StakingDashboardState &
-  StakingDashboardFunctionEvents {
+  StakingDashboardFunctionEvents & {
+    bindStakingDashboardOperation: () => BoundStakingDashboardOperation
+  } {
   const [state, dispatch] = useReducer(reducer, {
     autoRelock: false,
     input: '0',
     inputDays: twoYears.toString(),
     lockupDays: twoYears,
   } as StakingDashboardState)
+  const operationIdRef = useRef(0)
 
   const startStakingDashboardOperation = useCallback(function (
     payload: StartStakingDashboardOperation['payload'],
   ) {
     const sanitized = sanitizeOperation(payload)
     if (sanitized) {
+      operationIdRef.current += 1
       dispatch({
         payload: sanitized.payload,
         type: 'startStakingDashboardOperation',
@@ -215,6 +224,22 @@ export const useStakingDashboardState = function (): StakingDashboardState &
     }
   }, [])
 
+  const bindStakingDashboardOperation = useCallback(
+    function () {
+      const operationId = operationIdRef.current
+      const isCurrent = () => operationId === operationIdRef.current
+      return {
+        isCurrent,
+        update(payload?: StakingDashboardOperation) {
+          if (isCurrent()) {
+            updateStakingDashboardOperation(payload)
+          }
+        },
+      }
+    },
+    [updateStakingDashboardOperation],
+  )
+
   const updateUnlockingDashboardOperation = useCallback(function (
     payload: UpdateUnlockingDashboardOperation['payload'],
   ) {
@@ -223,6 +248,7 @@ export const useStakingDashboardState = function (): StakingDashboardState &
 
   return {
     ...state,
+    bindStakingDashboardOperation,
     resetStateAfterOperation: useCallback(
       () => dispatch({ type: 'resetStateAfterOperation' }),
       [],

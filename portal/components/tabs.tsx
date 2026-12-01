@@ -37,28 +37,27 @@ export const Tab = function ({
           : '*:duration-600 before:*:duration-600 *:bg-neutral-100 *:text-neutral-700 *:shadow-none *:transition-colors before:*:bg-neutral-100 before:*:transition-colors hover:*:text-neutral-950'
       } `}
     >
-      {(!isLink || disabled) && (
+      {!isLink || disabled ? (
         <Button
           disabled={disabled}
-          onClick={
-            !isLink && !disabled && !selected ? props.onClick : undefined
-          }
+          onClick={!isLink && !selected ? props.onClick : undefined}
           size={size}
           variant="secondary"
         >
           {children}
         </Button>
-      )}
-      {isLink && props.href && (
-        <ButtonLink
-          aria-current={ariaCurrent(selected)}
-          href={props.href}
-          onClick={selected ? undefined : props.onClick}
-          size={size}
-          variant="secondary"
-        >
-          {children}
-        </ButtonLink>
+      ) : (
+        props.href && (
+          <ButtonLink
+            aria-current={ariaCurrent(selected)}
+            href={props.href}
+            onClick={selected ? undefined : props.onClick}
+            size={size}
+            variant="secondary"
+          >
+            {children}
+          </ButtonLink>
+        )
       )}
     </li>
   )

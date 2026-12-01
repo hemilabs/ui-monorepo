@@ -30,6 +30,7 @@ import { prependPosition } from '../_utils/positionsCache'
 import { useDrawerStakingQueryString } from './useDrawerStakingQueryString'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { invalidateRewardsForecastInputs } from './useRewardsForecastInputs'
+import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
 import { getStakingPositionsQueryKey } from './useStakingPositions'
 import { getTotalVotingPowerQueryKey } from './useTotalVotingPower'
 
@@ -37,7 +38,10 @@ type UseStake = {
   autoRelock: boolean
   input: string
   lockupDays: number
-  on?: (emitter: EventEmitter<CreateLockEvents>) => void
+  on?: (
+    emitter: EventEmitter<CreateLockEvents>,
+    operation: BoundStakingDashboardOperation,
+  ) => void
   token: StakingDashboardToken
 }
 
@@ -86,9 +90,10 @@ export const useStake = function ({
     tokenAddress: token.address,
   })
 
-  return useMutation({
-    mutationFn: async function runCreateLock() {
-      const operation = bindStakingDashboardOperation()
+  const mutation = useMutation({
+    mutationFn: async function runCreateLock(
+      operation: BoundStakingDashboardOperation,
+    ) {
       const reopenStakingDrawer = function () {
         if (operation.isCurrent()) {
           setDrawerQueryString('staking')
@@ -270,7 +275,7 @@ export const useStake = function ({
         track?.('hemi stake - unexpected error')
       })
 
-      on?.(emitter)
+      on?.(emitter, operation)
 
       return promise
     },
@@ -304,4 +309,10 @@ export const useStake = function ({
       }
     },
   })
+
+  return {
+    ...mutation,
+    mutate: (options?: Parameters<typeof mutation.mutate>[1]) =>
+      mutation.mutate(bindStakingDashboardOperation(), options),
+  }
 }

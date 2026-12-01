@@ -23,12 +23,16 @@ import { getDelegatedAwayQueryKeyPrefix } from './useDelegatedAway'
 import { getPositionDelegationDetailsQueryKey } from './usePositionDelegationDetails'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { invalidateRewardsForecastInputs } from './useRewardsForecastInputs'
+import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
 import { getStakingPositionsQueryKey } from './useStakingPositions'
 import { getTotalVotingPowerQueryKey } from './useTotalVotingPower'
 
 type UseIncreaseUnlockTime = {
   lockupDays: number
-  on?: (emitter: EventEmitter<IncreaseUnlockTimeEvents>) => void
+  on?: (
+    emitter: EventEmitter<IncreaseUnlockTimeEvents>,
+    operation: BoundStakingDashboardOperation,
+  ) => void
   token: StakingDashboardToken
   tokenId: bigint
 }
@@ -60,9 +64,10 @@ export const useIncreaseUnlockTime = function ({
 
   const { hemiWalletClient } = useHemiWalletClient()
 
-  return useMutation({
-    mutationFn: async function runIncreaseUnlockTime() {
-      const operation = bindStakingDashboardOperation()
+  const mutation = useMutation({
+    mutationFn: async function runIncreaseUnlockTime(
+      operation: BoundStakingDashboardOperation,
+    ) {
       await ensureConnectedTo(token.chainId)
 
       if (!address) {
@@ -196,7 +201,7 @@ export const useIncreaseUnlockTime = function ({
         track?.('hemi stake - unexpected error')
       })
 
-      on?.(emitter)
+      on?.(emitter, operation)
 
       return promise
     },
@@ -214,4 +219,10 @@ export const useIncreaseUnlockTime = function ({
       })
     },
   })
+
+  return {
+    ...mutation,
+    mutate: (options?: Parameters<typeof mutation.mutate>[1]) =>
+      mutation.mutate(bindStakingDashboardOperation(), options),
+  }
 }

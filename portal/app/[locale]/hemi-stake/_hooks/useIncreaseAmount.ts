@@ -24,12 +24,16 @@ import { getDelegatedAwayQueryKeyPrefix } from './useDelegatedAway'
 import { getPositionDelegationDetailsQueryKey } from './usePositionDelegationDetails'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { invalidateRewardsForecastInputs } from './useRewardsForecastInputs'
+import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
 import { getStakingPositionsQueryKey } from './useStakingPositions'
 import { getTotalVotingPowerQueryKey } from './useTotalVotingPower'
 
 type UseIncreaseAmount = {
   input: string
-  on?: (emitter: EventEmitter<IncreaseAmountEvents>) => void
+  on?: (
+    emitter: EventEmitter<IncreaseAmountEvents>,
+    operation: BoundStakingDashboardOperation,
+  ) => void
   token: StakingDashboardToken
   tokenId: bigint
 }
@@ -76,9 +80,10 @@ export const useIncreaseAmount = function ({
     tokenAddress: token.address,
   })
 
-  return useMutation({
-    mutationFn: async function runIncreaseAmount() {
-      const operation = bindStakingDashboardOperation()
+  const mutation = useMutation({
+    mutationFn: async function runIncreaseAmount(
+      operation: BoundStakingDashboardOperation,
+    ) {
       await ensureConnectedTo(token.chainId)
 
       if (!address) {
@@ -238,7 +243,7 @@ export const useIncreaseAmount = function ({
         track?.('hemi stake - unexpected error')
       })
 
-      on?.(emitter)
+      on?.(emitter, operation)
 
       return promise
     },
@@ -255,4 +260,10 @@ export const useIncreaseAmount = function ({
       })
     },
   })
+
+  return {
+    ...mutation,
+    mutate: (options?: Parameters<typeof mutation.mutate>[1]) =>
+      mutation.mutate(bindStakingDashboardOperation(), options),
+  }
 }

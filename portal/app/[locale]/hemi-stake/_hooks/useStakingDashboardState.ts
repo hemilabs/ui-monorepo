@@ -151,7 +151,7 @@ type StakingDashboardFunctionEvents = {
     : (payload: Extract<Actions, { type: K }>['payload']) => void
 }
 
-type BoundStakingDashboardOperation = {
+export type BoundStakingDashboardOperation = {
   isCurrent: () => boolean
   update: (payload?: StakingDashboardOperation) => void
 }

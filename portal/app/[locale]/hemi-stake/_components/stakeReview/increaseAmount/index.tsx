@@ -241,13 +241,15 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
   const { isPending: isRunningOperation, mutate: increaseAmount } =
     useIncreaseAmount({
       input: input!,
-      on(emitter) {
+      on(emitter, operation) {
         emitter.on('user-signed-approve', () => setOperationRunning('staking'))
         emitter.on('user-signed-increase-amount', () =>
           setOperationRunning('staking'),
         )
         emitter.on('increase-amount-transaction-succeeded', function () {
-          resetStateAfterOperation()
+          if (operation.isCurrent()) {
+            resetStateAfterOperation()
+          }
         })
         emitter.on('increase-amount-settled', () =>
           setOperationRunning('staked'),

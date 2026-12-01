@@ -108,12 +108,14 @@ export const ReviewAutoRelock = function ({ onClose }: Props) {
   const { isPending: isRunningOperation, mutate: toggleAutoRelock } =
     useToggleAutoRelock({
       enable: !autoRelock,
-      on(emitter) {
+      on(emitter, operation) {
         emitter.on('user-signed-auto-relock', () =>
           setOperationRunning('staking'),
         )
         emitter.on('auto-relock-transaction-succeeded', function () {
-          resetStateAfterOperation()
+          if (operation.isCurrent()) {
+            resetStateAfterOperation()
+          }
         })
         emitter.on('auto-relock-settled', () => setOperationRunning('staked'))
       },

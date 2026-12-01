@@ -28,13 +28,15 @@ export const RetryIncreaseAmount = function () {
   // this component tries to initiate a new operation, based on the failed one
   const { mutate: runStake } = useIncreaseAmount({
     input: input!,
-    on(emitter) {
+    on(emitter, operation) {
       emitter.on('user-signed-approve', () => setOperationRunning('staking'))
       emitter.on('user-signed-increase-amount', () =>
         setOperationRunning('staking'),
       )
       emitter.on('increase-amount-transaction-succeeded', function () {
-        resetStateAfterOperation()
+        if (operation.isCurrent()) {
+          resetStateAfterOperation()
+        }
       })
       emitter.on('increase-amount-settled', () => setOperationRunning('staked'))
     },

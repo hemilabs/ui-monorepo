@@ -19,12 +19,16 @@ import { useStakingDashboard } from '../_context/stakingDashboardContext'
 import { getPositionDelegationDetailsQueryKey } from './usePositionDelegationDetails'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { getPositionWeightQueryKeyPrefix } from './usePositionWeight'
+import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
 import { getStakingPositionsQueryKey } from './useStakingPositions'
 import { getTotalVotingPowerQueryKey } from './useTotalVotingPower'
 
 type UseToggleAutoRelock = {
   enable: boolean
-  on?: (emitter: EventEmitter<AutoRelockEvents>) => void
+  on?: (
+    emitter: EventEmitter<AutoRelockEvents>,
+    operation: BoundStakingDashboardOperation,
+  ) => void
   token: StakingDashboardToken
   tokenId: bigint
 }
@@ -56,10 +60,10 @@ export const useToggleAutoRelock = function ({
 
   const { hemiWalletClient } = useHemiWalletClient()
 
-  return useMutation({
-    mutationFn: async function runToggleAutoRelock() {
-      const operation = bindStakingDashboardOperation()
-
+  const mutation = useMutation({
+    mutationFn: async function runToggleAutoRelock(
+      operation: BoundStakingDashboardOperation,
+    ) {
       if (!featureFlags.enableHemiStakeAutoRelock) {
         throw new Error('Auto-relock is not enabled')
       }
@@ -137,16 +141,15 @@ export const useToggleAutoRelock = function ({
         track?.('hemi stake - unexpected error')
       })
 
-      on?.(emitter)
+      on?.(emitter, operation)
 
       return promise
     },
-    onError(_, __, operation) {
-      operation?.update({
+    onError(_, operation) {
+      operation.update({
         status: StakingDashboardStatus.STAKE_TX_FAILED,
       })
     },
-    onMutate: () => bindStakingDashboardOperation(),
     onSettled() {
       queryClient.invalidateQueries({ queryKey: stakingPositionQueryKey })
       queryClient.invalidateQueries({
@@ -182,4 +185,10 @@ export const useToggleAutoRelock = function ({
       }
     },
   })
+
+  return {
+    ...mutation,
+    mutate: (options?: Parameters<typeof mutation.mutate>[1]) =>
+      mutation.mutate(bindStakingDashboardOperation(), options),
+  }
 }

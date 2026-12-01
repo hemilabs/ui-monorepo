@@ -25,12 +25,14 @@ export const RetryAutoRelock = function () {
 
   const { mutate: runToggle } = useToggleAutoRelock({
     enable: !autoRelock,
-    on(emitter) {
+    on(emitter, operation) {
       emitter.on('user-signed-auto-relock', () =>
         setOperationRunning('staking'),
       )
       emitter.on('auto-relock-transaction-succeeded', function () {
-        resetStateAfterOperation()
+        if (operation.isCurrent()) {
+          resetStateAfterOperation()
+        }
       })
     },
     token,
@@ -42,7 +44,7 @@ export const RetryAutoRelock = function () {
   const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
     setOperationRunning('staking')
-    runToggle(undefined, { onSettled: () => setOperationRunning('staked') })
+    runToggle({ onSettled: () => setOperationRunning('staked') })
   }
 
   return (

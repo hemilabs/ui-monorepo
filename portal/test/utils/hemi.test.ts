@@ -66,8 +66,12 @@ const deposit: Omit<BtcDepositOperation, 'status'> = {}
 
 const vault = '0x0000000000000000000000000000000000000456'
 const mappedVaultAddress = '0x0000000000000000000000000000000000000789'
+const mappedVaultIndex = 9
 
-vi.mocked(getVaultByIndex).mockResolvedValue(mappedVaultAddress)
+vi.mocked(getVaultByIndex).mockImplementation(
+  async (_client, { vaultIndex }) =>
+    vaultIndex === mappedVaultIndex ? mappedVaultAddress : vault,
+)
 
 const withdrawal: ToBtcWithdrawOperation = {
   l2ChainId: hemiSepolia.id,
@@ -126,7 +130,7 @@ describe('utils/hemi', function () {
         transactionHash:
           '4cabca8f8b711c9d6946d737034545879a964c374a193ef9bb15ec966b826a01',
       }
-      const vaultIndex = 9
+      const vaultIndex = mappedVaultIndex
       const from = '0x0000000000000000000000000000000000000004'
       const transactionHash =
         '0x0000000000000000000000000000000000000000000000000000000000000005'

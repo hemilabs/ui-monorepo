@@ -9,7 +9,7 @@ import {
 import { EventEmitter } from 'events'
 import { getTokenBalanceQueryKey } from 'hooks/useBalance'
 import { useHemi } from 'hooks/useHemi'
-import { useHemiWalletClient } from 'hooks/useHemiClient'
+import { useHemiClient, useHemiWalletClient } from 'hooks/useHemiClient'
 import { hemiTokenMap, useHemiToken } from 'hooks/useHemiToken'
 import { useTokenPrices } from 'hooks/useTokenPrices'
 import { useUmami } from 'hooks/useUmami'
@@ -33,6 +33,7 @@ import {
   getEpochClaimableRewardsQueryKeyPrefix,
   type useEpochClaimableRewards,
 } from './useEpochClaimableRewards'
+import { getEpochSystemStateQueryOptions } from './useEpochSystemState'
 import { useRewardTokens } from './useRewardTokens'
 
 type ClaimWindows = NonNullable<
@@ -78,6 +79,7 @@ export const useCollectRewards = function ({
   const ensureConnectedTo = useEnsureConnectedTo()
   const queryClient = useQueryClient()
   const hemi = useHemi()
+  const hemiClient = useHemiClient()
   const { positions, rewards } = useClaimablePositions(tokenIds)
   const { data: prices } = useTokenPrices()
   const hemiToken = useHemiToken()
@@ -109,6 +111,16 @@ export const useCollectRewards = function ({
 
   return useMutation({
     mutationFn: async function runCollectRewards() {
+      const systemState = await queryClient.fetchQuery(
+        getEpochSystemStateQueryOptions({
+          chainId: hemi.id,
+          hemiClient,
+        }),
+      )
+      if (systemState.paused) {
+        throw new Error('Rewards claiming is paused')
+      }
+
       if (!address) {
         throw new Error('No account connected')
       }

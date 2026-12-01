@@ -46,6 +46,7 @@ export async function fundAccount({
     ['hemiBTC (user)', address, parseUnits('10', 8)],
     ['hemiBTC (gateway liquidity)', gatewayProd, parseUnits('100', 8)],
   ]
+  // eslint-disable-next-line no-restricted-syntax -- verify each balance after its sequential storage update
   for (const [label, holder, amount] of balances) {
     const getBalance = () =>
       publicClient.readContract({

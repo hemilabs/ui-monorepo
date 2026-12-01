@@ -37,6 +37,7 @@ export async function sendBitcoin(
   const psbt = new bitcoin.Psbt({
     network: bitcoin.networks[network === 'livenet' ? 'bitcoin' : network],
   })
+  // eslint-disable-next-line no-restricted-syntax -- fetch and add inputs sequentially to preserve transaction order
   for (const input of inputs) {
     const txHex = await client.bitcoin.transactions.getTxHex({
       txid: input.txid as string,
@@ -47,12 +48,12 @@ export async function sendBitcoin(
       nonWitnessUtxo: Buffer.from(txHex, 'hex'),
     })
   }
-  for (const output of outputs) {
+  outputs.forEach(function (output) {
     psbt.addOutput({
       address: output.address || address,
       value: output.value || 0,
     })
-  }
+  })
   if (options.memo) {
     const data = Buffer.from(options.memo) // Must use UTF-8 encoding
     const script = bitcoin.script.compile([bitcoin.opcodes.OP_RETURN, data])

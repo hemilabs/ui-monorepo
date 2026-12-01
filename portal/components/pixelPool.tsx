@@ -50,11 +50,13 @@ const permutation = (function buildPermutation() {
   const table = new Uint8Array(256)
   const source = Array.from({ length: 256 }, (_, i) => i)
   let seed = 1337
+  // eslint-disable-next-line no-restricted-syntax -- Fisher-Yates canvas permutation
   for (let i = 255; i > 0; i--) {
     seed = (seed * 1664525 + 1013904223) >>> 0
     const j = seed % (i + 1)
     ;[source[i], source[j]] = [source[j], source[i]]
   }
+  // eslint-disable-next-line no-restricted-syntax -- indexed canvas permutation output
   for (let i = 0; i < 256; i++) {
     table[i] = source[i]
   }
@@ -180,6 +182,7 @@ export const PixelPool = function ({
         const filled = smoothstep(introFill)
         level = new Float32Array(cols).fill(introFill)
         surface = new Float32Array(cols)
+        // eslint-disable-next-line no-restricted-syntax -- canvas column initialization
         for (let c = 0; c < cols; c++) {
           surface[c] =
             poolFloor((c + 0.5) / cols, floorHeight, edgeHeight) * filled
@@ -195,6 +198,7 @@ export const PixelPool = function ({
         }
         if (pointer.inside) {
           const pour = dt * (pourRate + pointer.speed * pourRate * 4.4)
+          // eslint-disable-next-line no-restricted-syntax -- simulation advances each canvas column
           for (let c = 0; c < cols; c++) {
             const du = ((c + 0.5) / cols - pointer.x / width) / 0.1
             level[c] += pour * Math.exp(-du * du)
@@ -202,6 +206,7 @@ export const PixelPool = function ({
           pointer.speed *= Math.exp(-dt * 6)
         }
         const next = level.slice()
+        // eslint-disable-next-line no-restricted-syntax -- neighbor simulation for canvas columns
         for (let c = 0; c < cols; c++) {
           const left = c > 0 ? level[c - 1] : level[c]
           const right = c < cols - 1 ? level[c + 1] : level[c]
@@ -224,6 +229,7 @@ export const PixelPool = function ({
             }
           }
         }
+        // eslint-disable-next-line no-restricted-syntax -- reverse canvas trail cleanup
         for (let i = trail.length - 1; i >= 0; i--) {
           trail[i].age += dt
           if (trail[i].age >= trailLifeSeconds) {
@@ -237,9 +243,12 @@ export const PixelPool = function ({
         const radiusCells = clamp((height * trailRadiusRatio) / cell, 1, rows)
         const reach = Math.ceil(radiusCells)
         const radiusSq = radiusCells * radiusCells
+        // eslint-disable-next-line no-restricted-syntax -- canvas trail rendering iterates samples
         for (const sample of trail) {
           const life = 1 - sample.age / trailLifeSeconds
+          // eslint-disable-next-line no-restricted-syntax -- canvas trail neighborhood
           for (let dc = -reach; dc <= reach; dc++) {
+            // eslint-disable-next-line no-restricted-syntax -- canvas trail neighborhood
             for (let dr = -reach; dr <= reach; dr++) {
               const c = sample.col + dc
               const r = sample.row + dr
@@ -323,6 +332,7 @@ export const PixelPool = function ({
         ctx!.strokeStyle = gridColor
         ctx!.lineWidth = 1
         ctx!.beginPath()
+        // eslint-disable-next-line no-restricted-syntax -- canvas grid rendering
         for (let c = 0; c <= cols; c++) {
           const x = Math.round(c * cell) + 0.5
           ctx!.moveTo(x, 0)
@@ -355,6 +365,7 @@ export const PixelPool = function ({
         const size = cell - gap
         const radius = Math.max(1, cell * radiusRatio)
 
+        // eslint-disable-next-line no-restricted-syntax -- per-column canvas rendering
         for (let c = 0; c < cols; c++) {
           const fill = smoothstep(level[c])
           const target = columnHeight(c, seconds, fill)
@@ -362,6 +373,7 @@ export const PixelPool = function ({
           const surfacePx = height - surface[c] * height
           const cx = (c + 0.5) * cell
 
+          // eslint-disable-next-line no-restricted-syntax -- per-pixel canvas rendering
           for (let r = 0; r < rows; r++) {
             const y = height - (r + 1) * cell + gap / 2
             if (y + size < surfacePx - cell * 5) {

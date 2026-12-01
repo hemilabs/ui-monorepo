@@ -194,6 +194,7 @@ export async function deployMocks({
       throw new Error(`No dumped state for ${params.label} at ${tempAddr}`)
     }
     const previousSlots = Object.keys(findAccount(params.prod)?.storage ?? {})
+    // eslint-disable-next-line no-restricted-syntax -- clear storage slots sequentially before installing the mock
     for (const slot of previousSlots) {
       await anvilRpc({
         forkUrl,
@@ -206,6 +207,7 @@ export async function deployMocks({
       method: 'anvil_setCode',
       params: [params.prod, temp.code],
     })
+    // eslint-disable-next-line no-restricted-syntax -- copy mock storage slots sequentially
     for (const [slot, value] of Object.entries(temp.storage)) {
       await anvilRpc({
         forkUrl,
@@ -318,6 +320,7 @@ export async function deployMocks({
     artifact: treasuryMock,
     label: 'USD treasury',
   })
+  // eslint-disable-next-line no-restricted-syntax -- wait for each gateway setup transaction before sending the next
   for (const [label, gateway, treasury] of [
     ['Gateway', gatewayProd, btcTreasury],
     ['USD Gateway', usdGatewayProd, usdTreasury],
@@ -331,6 +334,7 @@ export async function deployMocks({
     })
   }
   // The share isn't in the token list, so the portal reads its symbol on-chain.
+  // eslint-disable-next-line no-restricted-syntax -- write staking metadata slots sequentially
   for (const [slot, value] of [
     [3n, 'Staked Vetro BTC'],
     [4n, 'svetBTC'],
@@ -453,7 +457,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     forkUrl: values['fork-url'],
   })
   console.log('\nDeployed addresses:')
-  for (const [key, addr] of Object.entries(deployed)) {
+  Object.entries(deployed).forEach(function ([key, addr]) {
     console.log(`  ${key.padEnd(10)} ${addr}`)
-  }
+  })
 }

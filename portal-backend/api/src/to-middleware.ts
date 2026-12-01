@@ -29,7 +29,7 @@ function getSafeCachedFn(fn: AnyAsyncFn, options: CacheOptions) {
   return safeAsyncFn(cachedFn)
 }
 
-function toJsonMiddleware(
+export function toJsonMiddleware(
   fn: AnyAsyncFn,
   options: CacheOptions,
 ): RequestHandler {
@@ -43,7 +43,7 @@ function toJsonMiddleware(
   }
 }
 
-function toTextMiddleware(
+export function toTextMiddleware(
   fn: AnyAsyncFn,
   options: CacheOptions,
 ): RequestHandler {
@@ -58,5 +58,3 @@ function toTextMiddleware(
     res.status(200).type('text').send(data.toString())
   }
 }
-
-export { toJsonMiddleware, toTextMiddleware }

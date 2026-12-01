@@ -1,6 +1,6 @@
 type PostJsonOptions = Omit<RequestInit, 'body' | 'method'>
 
-async function postJson(
+export async function postJson(
   resource: string,
   payload: Record<string, unknown>,
   options: PostJsonOptions = {},
@@ -26,5 +26,3 @@ async function postJson(
 
   return res.json()
 }
-
-export { postJson }

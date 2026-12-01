@@ -147,6 +147,7 @@ export const List = function ({
         hasAddedAllTokensHeader && allTokensHeaderHeight,
       ].reduce((acc: number, val) => acc + (val || 0), 0)
 
+    // eslint-disable-next-line no-restricted-syntax -- virtual row construction updates shared header offsets
     for (let rowIndex = 0; rowIndex < virtualItems.length; rowIndex++) {
       const virtualItem = virtualItems[rowIndex]
       const token = combinedTokens[virtualItem.index]

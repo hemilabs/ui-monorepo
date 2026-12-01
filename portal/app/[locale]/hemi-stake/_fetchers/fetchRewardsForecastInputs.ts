@@ -33,6 +33,7 @@ export const fetchRewardsForecastInputs = async function (
     )
     const funded = new Map<RewardClass, { baseline: bigint; epoch: number }>()
 
+    // eslint-disable-next-line no-restricted-syntax -- sequential epoch queries stop after the funded window
     for (
       let epoch = currentEpoch;
       epoch >= oldestEpoch && funded.size < rewardClasses.length;

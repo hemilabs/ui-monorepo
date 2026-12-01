@@ -73,10 +73,10 @@ export async function runSetup(argv: string[]) {
   console.log(`\n╔${bar}╗`)
   console.log(`║${'  Hemi Earn sandbox ready.'.padEnd(boxWidth)}║`)
   console.log(`╠${bar}╣`)
-  for (const [label, addr] of Object.entries(deployed)) {
+  Object.entries(deployed).forEach(function ([label, addr]) {
     const line = `  ${label.padEnd(10)} ${addr}`.padEnd(boxWidth)
     console.log(`║${line}║`)
-  }
+  })
   console.log(`╚${bar}╝`)
 
   console.log('\nPoint the portal at the fork with these env vars:')

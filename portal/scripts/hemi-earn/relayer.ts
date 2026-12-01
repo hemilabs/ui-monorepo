@@ -251,16 +251,17 @@ export async function runRelayer(argv: string[]) {
         toBlock: head,
       }),
     ])
-    for (const entry of unstakeLogs) {
+    unstakeLogs.forEach(function (entry) {
       enqueueClaim(entry.args.requestId!, entry.args.claimableAt!)
-    }
-    for (const entry of cancelLogs) {
+    })
+    cancelLogs.forEach(function (entry) {
       enqueueCancel(entry.args.requestId!)
-    }
+    })
     lastBlock = head
   }
 
   async function drainCancels() {
+    // eslint-disable-next-line no-restricted-syntax -- process cancellation transactions sequentially
     for (const key of [...cancelQueue]) {
       if (cancelProcessed.has(key)) {
         cancelQueue.delete(key)
@@ -275,6 +276,7 @@ export async function runRelayer(argv: string[]) {
     // On-chain time (not `Date.now()`) so `evm_increaseTime` in tests takes
     // effect on the maturity check.
     const block = await publicClient.getBlock()
+    // eslint-disable-next-line no-restricted-syntax -- process claim transactions sequentially
     for (const [key, claimableAt] of [...claimQueue.entries()]) {
       if (claimableAt > block.timestamp) continue
       if (claimProcessed.has(key)) {
@@ -296,6 +298,7 @@ export async function runRelayer(argv: string[]) {
   process.on('SIGINT', stop)
   process.on('SIGTERM', stop)
 
+  // eslint-disable-next-line no-restricted-syntax -- poll until a shutdown signal is received
   while (!stopped) {
     try {
       await scanAndDrain()

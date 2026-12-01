@@ -102,11 +102,14 @@ export const createFormatter = function (locale: string) {
     }
     /* eslint-enable sort-keys */
 
-    for (const [unit, secondsInUnit] of Object.entries(thresholds)) {
-      if (Math.abs(seconds) > secondsInUnit || unit === 'second') {
-        const value = rounder(seconds / secondsInUnit)
-        return rtf.format(value, unit as Intl.RelativeTimeFormatUnit)
-      }
+    const match = Object.entries(thresholds).find(
+      ([unit, secondsInUnit]) =>
+        Math.abs(seconds) > secondsInUnit || unit === 'second',
+    )
+    if (match) {
+      const [unit, secondsInUnit] = match
+      const value = rounder(seconds / secondsInUnit)
+      return rtf.format(value, unit as Intl.RelativeTimeFormatUnit)
     }
 
     return rtf.format(0, 'second')
@@ -209,13 +212,12 @@ export const createFormatter = function (locale: string) {
       { seconds: 1, unit: 'seconds' as const }, // 1 second
     ]
 
-    for (const { seconds: thresholdSeconds, unit } of thresholds) {
-      if (durationSeconds >= thresholdSeconds) {
-        const value = Math.floor(durationSeconds / thresholdSeconds)
-        return new Intl.DurationFormat(locale, { style: 'long' }).format({
-          [unit]: value,
-        })
-      }
+    const match = thresholds.find(({ seconds }) => durationSeconds >= seconds)
+    if (match) {
+      const value = Math.floor(durationSeconds / match.seconds)
+      return new Intl.DurationFormat(locale, { style: 'long' }).format({
+        [match.unit]: value,
+      })
     }
 
     return new Intl.DurationFormat(locale, { style: 'long' }).format({

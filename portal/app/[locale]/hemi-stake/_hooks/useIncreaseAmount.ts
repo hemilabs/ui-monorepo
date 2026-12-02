@@ -22,6 +22,7 @@ import { updatePosition } from '../_utils/positionsCache'
 
 import { getDelegatedAwayQueryKeyPrefix } from './useDelegatedAway'
 import { getPositionDelegationDetailsQueryKey } from './usePositionDelegationDetails'
+import { getPositionOperationMutationKey } from './usePositionOperation'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { invalidateRewardsForecastInputs } from './useRewardsForecastInputs'
 import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
@@ -247,6 +248,10 @@ export const useIncreaseAmount = function ({
 
       return promise
     },
+    mutationKey: getPositionOperationMutationKey({
+      chainId: token.chainId,
+      tokenId,
+    }),
     onSettled() {
       // Do not return the promises here. Doing so will delay the resolution of
       // the mutation, which will cause the UI to be out of sync until balances are re-validated.

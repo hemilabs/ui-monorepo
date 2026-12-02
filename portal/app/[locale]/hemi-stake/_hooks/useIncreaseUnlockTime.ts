@@ -21,6 +21,7 @@ import { updatePosition } from '../_utils/positionsCache'
 
 import { getDelegatedAwayQueryKeyPrefix } from './useDelegatedAway'
 import { getPositionDelegationDetailsQueryKey } from './usePositionDelegationDetails'
+import { getPositionOperationMutationKey } from './usePositionOperation'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { invalidateRewardsForecastInputs } from './useRewardsForecastInputs'
 import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
@@ -205,6 +206,10 @@ export const useIncreaseUnlockTime = function ({
 
       return promise
     },
+    mutationKey: getPositionOperationMutationKey({
+      chainId: token.chainId,
+      tokenId,
+    }),
     onSettled() {
       if (featureFlags.enableHemiStakeAutoRelock) {
         queryClient.invalidateQueries({ queryKey: stakingPositionQueryKey })

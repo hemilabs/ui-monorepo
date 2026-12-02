@@ -1,7 +1,13 @@
-import type { Address, PublicClient } from 'viem'
+import {
+  getAddress as toChecksumAddress,
+  type Address,
+  type PublicClient,
+} from 'viem'
+import { readContract } from 'viem/actions'
 import { hemi } from 'viem/chains'
 import { describe, expect, it, vi } from 'vitest'
 
+import { veHemiRewardsAbi } from '../../abi'
 import { getRewardPeriod } from '../../actions/public/getRewardPeriod'
 
 vi.mock('viem/actions', () => ({
@@ -17,8 +23,25 @@ describe('getRewardPeriod', function () {
     chain: hemi,
   } as PublicClient
 
-  const tokenAddress: Address = '0x1234567890123456789012345678901234567890'
+  const tokenAddress: Address = '0xabcdefabcdefabcdefabcdefabcdefabcdefabcd'
   const timestamp = 1_700_000_000
+
+  it.each([
+    ['lowercase', tokenAddress],
+    ['checksummed', toChecksumAddress(tokenAddress)],
+  ])(
+    'should read the reward period with the correct params for a %s address',
+    async function (_label, address) {
+      await getRewardPeriod(mockClient, { timestamp, tokenAddress: address })
+
+      expect(readContract).toHaveBeenCalledWith(mockClient, {
+        abi: veHemiRewardsAbi,
+        address: '0x123',
+        args: [toChecksumAddress(tokenAddress), BigInt(timestamp)],
+        functionName: 'rewardPeriods',
+      })
+    },
+  )
 
   it('throws when client is not defined', async function () {
     await expect(

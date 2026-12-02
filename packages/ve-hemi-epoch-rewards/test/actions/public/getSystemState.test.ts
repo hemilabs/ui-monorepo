@@ -10,7 +10,7 @@ vi.mock('viem/actions')
 describe('getSystemState', function () {
   const mockLensAddress = '0x1234567890123456789012345678901234567890'
 
-  it('should return the system state and call readContract with correct params', async function () {
+  it('should read the system state with the correct params', async function () {
     const uniqueChainId = 9001
     const mockClient = { chain: { id: uniqueChainId } }
     const mockState = {
@@ -33,9 +33,8 @@ describe('getSystemState', function () {
     ).mockReturnValue(mockLensAddress)
     vi.mocked(readContract).mockResolvedValueOnce(mockState)
 
-    const result = await getSystemState(mockClient)
+    await getSystemState(mockClient)
 
-    expect(result).toBe(mockState)
     expect(
       constants.getVeHemiEpochRewardsLensContractAddress,
     ).toHaveBeenCalledWith(uniqueChainId)

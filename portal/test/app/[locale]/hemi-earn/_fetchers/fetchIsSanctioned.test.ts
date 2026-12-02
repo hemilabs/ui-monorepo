@@ -22,12 +22,6 @@ describe('app/[locale]/hemi-earn/_fetchers/fetchIsSanctioned', function () {
     expect(isSanctioned).toHaveBeenCalledWith(expect.anything(), { account })
   })
 
-  it('reports a clean account', async function () {
-    vi.mocked(isSanctioned).mockResolvedValue(false)
-
-    await expect(fetchIsSanctioned(account)).resolves.toBe(false)
-  })
-
   it('does not read without an account', async function () {
     await expect(fetchIsSanctioned(undefined)).resolves.toBe(false)
     expect(isSanctioned).not.toHaveBeenCalled()

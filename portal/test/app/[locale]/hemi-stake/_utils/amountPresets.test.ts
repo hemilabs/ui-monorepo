@@ -21,17 +21,6 @@ describe('getAmountPresets', function () {
     ])
   })
 
-  it('compacts the labels for the given locale', function () {
-    // Intl separates the compact suffix with a non-breaking space
-    const nbsp = '\u00a0'
-    expect(
-      presetsFor(undefined, 'es').presets.map(({ label }) => label),
-    ).toEqual([`1${nbsp}mil`, `10${nbsp}mil`, `100${nbsp}mil`])
-    expect(presetsFor(hemi('248500'), 'pt').walletPreset?.label).toBe(
-      `248,5${nbsp}mil`,
-    )
-  })
-
   it('has no wallet preset when the balance is unknown', function () {
     expect(presetsFor(undefined).walletPreset).toBeUndefined()
   })

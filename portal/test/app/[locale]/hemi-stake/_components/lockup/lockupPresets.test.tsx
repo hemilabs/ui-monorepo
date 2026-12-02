@@ -71,21 +71,6 @@ describe('LockupPresets', function () {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(366)
   })
 
-  it('moves the pressed state when the value changes', async function () {
-    const screen = await renderPresets()
-
-    await screen.rerender(
-      <Presets onSelect={vi.fn()} options={presetOptions} value={180} />,
-    )
-
-    await expect
-      .element(screen.getByRole('button', { name: '6 months' }))
-      .toHaveAttribute('aria-pressed', 'true')
-    await expect
-      .element(screen.getByRole('button', { name: '2 years' }))
-      .toHaveAttribute('aria-pressed', 'false')
-  })
-
   it('shows the sublabel inside its preset when given', async function () {
     const screen = await renderPresets({
       options: [

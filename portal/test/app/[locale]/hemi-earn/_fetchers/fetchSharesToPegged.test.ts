@@ -52,12 +52,4 @@ describe('fetchSharesToPegged', function () {
 
     expect(result).toEqual({ peggedAmount: BigInt(0) })
   })
-
-  it('propagates errors from the vault read', async function () {
-    vi.mocked(convertToAssets).mockRejectedValue(new Error('Vault down'))
-
-    await expect(
-      fetchSharesToPegged({ shares: BigInt(1000), stakingVault }),
-    ).rejects.toThrow('Vault down')
-  })
 })

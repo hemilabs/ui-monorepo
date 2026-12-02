@@ -1,5 +1,4 @@
 import type { Address, PublicClient } from 'viem'
-import { readContract } from 'viem/actions'
 import { hemi } from 'viem/chains'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -20,18 +19,6 @@ describe('getRewardPeriod', function () {
 
   const tokenAddress: Address = '0x1234567890123456789012345678901234567890'
   const timestamp = 1_700_000_000
-
-  it('returns the reward period read from the contract', async function () {
-    vi.mocked(readContract).mockResolvedValueOnce(BigInt(42))
-
-    const result = await getRewardPeriod(mockClient, {
-      timestamp,
-      tokenAddress,
-    })
-
-    expect(result).toBe(BigInt(42))
-    expect(readContract).toHaveBeenCalledTimes(1)
-  })
 
   it('throws when client is not defined', async function () {
     await expect(

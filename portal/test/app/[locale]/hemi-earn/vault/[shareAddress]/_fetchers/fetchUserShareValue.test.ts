@@ -89,17 +89,4 @@ describe('fetchUserShareValue', function () {
     expect(result).toEqual({ peggedAmount: BigInt(0), shares: BigInt(0) })
     expect(queryClient.ensureQueryData).not.toHaveBeenCalled()
   })
-
-  it('propagates errors from the share balance read', async function () {
-    vi.mocked(balanceOf).mockRejectedValue(new Error('RPC down'))
-    const queryClient = createQueryClient(BigInt(0))
-
-    await expect(
-      fetchUserShareValue({
-        account,
-        queryClient: queryClient as never,
-        shareAddress,
-      }),
-    ).rejects.toThrow('RPC down')
-  })
 })

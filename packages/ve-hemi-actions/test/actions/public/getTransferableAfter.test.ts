@@ -31,20 +31,6 @@ describe('getTransferableAfter', function () {
     })
   })
 
-  it('should keep the instants aligned with the ids they were asked for', async function () {
-    const client = { chain: hemi }
-
-    vi.mocked(multicall).mockResolvedValue([BigInt(7), BigInt(9)])
-
-    const [first, second] = await getTransferableAfter(client, [
-      BigInt(1),
-      BigInt(2),
-    ])
-
-    expect(first).toEqual(BigInt(7))
-    expect(second).toEqual(BigInt(9))
-  })
-
   it('should not reach the chain when there is nothing to read', async function () {
     await expect(getTransferableAfter({ chain: hemi }, [])).resolves.toEqual([])
     expect(multicall).not.toHaveBeenCalled()

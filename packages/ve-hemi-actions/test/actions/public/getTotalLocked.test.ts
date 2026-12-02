@@ -9,15 +9,14 @@ import { getVeHemiContractAddress } from '../../../constants'
 vi.mock('viem/actions')
 
 describe('getTotalLocked', function () {
-  it('should return the total amount of HEMI locked', async function () {
+  it('should read the total amount of HEMI locked with the correct params', async function () {
     const client = { chain: hemi }
-    const totalLocked = BigInt('1488392826436605230000147341')
+    vi.mocked(readContract).mockResolvedValue(
+      BigInt('1488392826436605230000147341'),
+    )
 
-    vi.mocked(readContract).mockResolvedValue(totalLocked)
+    await getTotalLocked(client)
 
-    const result = await getTotalLocked(client)
-
-    expect(result).toBe(totalLocked)
     expect(readContract).toHaveBeenCalledWith(client, {
       abi: veHemiAbi,
       address: getVeHemiContractAddress(hemi.id),

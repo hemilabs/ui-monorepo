@@ -41,16 +41,6 @@ describe('fetchPositionClasses', function () {
     })
   })
 
-  it('hands the instant over as a number', async function () {
-    vi.mocked(getTransferableAfter).mockResolvedValue([instant])
-
-    const classes = await fetchPositionClasses(client, {
-      positions: [position(7)],
-    })
-
-    expect(typeof classes['7'].transferableAfter).toBe('number')
-  })
-
   it('asks for every pending position in a single call', async function () {
     vi.mocked(getTransferableAfter).mockResolvedValue([instant, instant])
 

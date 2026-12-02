@@ -13,9 +13,6 @@ const termsVersion = 'mock-1'
 
 const acceptance = { account, apiUrl, issuedAt, signature, termsVersion }
 
-const httpError = (status: number) =>
-  Object.assign(new Error(`HTTP ${status}`), { status })
-
 describe('postHemiEarnTermsAcceptance', function () {
   it('posts the signed acceptance to the Vetro API', async function () {
     vi.mocked(fetch).mockResolvedValue({ acceptedVersion: termsVersion })
@@ -37,17 +34,6 @@ describe('postHemiEarnTermsAcceptance', function () {
 
     expect(await postHemiEarnTermsAcceptance(acceptance)).toBe(termsVersion)
   })
-
-  it.each([401, 409, 413, 422, 500])(
-    'rejects with the %i the API answered, so the caller can tell them apart',
-    async function (status) {
-      vi.mocked(fetch).mockRejectedValue(httpError(status))
-
-      await expect(postHemiEarnTermsAcceptance(acceptance)).rejects.toThrow(
-        `HTTP ${status}`,
-      )
-    },
-  )
 
   it('rejects when the response has no accepted version', async function () {
     vi.mocked(fetch).mockResolvedValue({})

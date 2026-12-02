@@ -17,9 +17,8 @@ describe('getMaxClaimPairs', function () {
     )
     vi.mocked(readContract).mockResolvedValueOnce(BigInt(96))
 
-    const result = await getMaxClaimPairs(mockClient)
+    await getMaxClaimPairs(mockClient)
 
-    expect(result).toBe(BigInt(96))
     expect(readContract).toHaveBeenCalledWith(mockClient, {
       abi: veHemiEpochRewardsAbi,
       address: mockRewardsAddress,

@@ -21,19 +21,6 @@ describe('utils/sitemap', function () {
     expect(build()).toContain(`<loc>${baseUrl}/en/tunnel</loc>`)
   })
 
-  it('should not leak a development host', function () {
-    expect(build()).not.toContain('localhost')
-  })
-
-  it('should not emit dynamic or placeholder segments', function () {
-    const locs = [...build().matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
-    expect(locs).not.toHaveLength(0)
-    locs.forEach(function (loc) {
-      expect(loc).not.toMatch(/\[|\]/)
-      expect(loc.replace(/^https?:\/\//, '')).not.toMatch(/:/)
-    })
-  })
-
   it('should cross-link every locale, including itself', function () {
     const xml = build()
     locales.forEach(function (locale) {

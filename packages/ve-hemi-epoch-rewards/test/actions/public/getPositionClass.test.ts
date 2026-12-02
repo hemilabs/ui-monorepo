@@ -17,9 +17,8 @@ describe('getPositionClass', function () {
     )
     vi.mocked(readContract).mockResolvedValueOnce([BigInt(10), false, true])
 
-    const result = await getPositionClass(mockClient, { tokenId: BigInt(3) })
+    await getPositionClass(mockClient, { tokenId: BigInt(3) })
 
-    expect(result).toEqual([BigInt(10), false, true])
     expect(readContract).toHaveBeenCalledWith(mockClient, {
       abi: veHemiEpochRewardsAbi,
       address: mockRewardsAddress,

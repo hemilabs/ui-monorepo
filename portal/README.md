@@ -8,13 +8,13 @@ The Portal is a Vite app. `main.tsx` is the entry, the react-router route table 
 
 Some relevant folders are:
 
-- [/app](./app/) folder, which holds the pages and their co-located `_components`/`_hooks`/`_utils`. The `[locale]` folder name is historical and does not drive routing; `utils/routes.ts` does.
+- [/app](./app/) folder, which holds the pages and their co-located private folders, including `_components`, `_context`, `_fetchers`, `_hooks`, `_types` and `_utils`. The `[locale]` folder name is historical and does not drive routing; `utils/routes.ts` does.
 - [/components](./components/) folder, which contains reusable components to the entire app that are not tied to a specific page.
 - [/hooks](./hooks/) folder, which contains reusable hooks to the entire app that are not tied to a specific page.
 - [/messages/](./messages/) folder, which contain a file per locale with all the translated resources.
 - [/public](./public/) folder, which is served verbatim at the site root.
 - [worker/index.ts](./worker/index.ts), the Cloudflare Worker that serves the built assets, sets the security headers on every response, and stamps a meta tag telling the app whether the visitor is in a country Hemi Earn cannot serve.
-- [/test](./test/) folder, which contains some tests for different portal files. These tests are for plain Typescript functions, and not for components.
+- [/test](./test/) folder, which contains tests for different portal files, including unit tests for plain TypeScript functions and integration tests for components.
 - [/types](./types/) folder, which contains many reusable Typescript types across the entire app
 - [/utils](./utils/) folder, which contains most of the logic that is not tied to UI.
 

@@ -32,6 +32,30 @@ const getTrigger = (screen: RenderResult) => screen.getByText('Trigger')
 
 const getTooltip = (screen: RenderResult) => screen.getByRole('tooltip')
 
+// Hover with dispatched events rather than the real pointer: the popup can open
+// under the pointer and close the tooltip from its own mouseleave
+const hoverTrigger = (screen: RenderResult) =>
+  getTrigger(screen)
+    .element()
+    .dispatchEvent(
+      new MouseEvent('mouseover', {
+        bubbles: true,
+        relatedTarget: document.body,
+      }),
+    )
+
+const unhoverTrigger = (screen: RenderResult) =>
+  getTrigger(screen)
+    .element()
+    .dispatchEvent(
+      new MouseEvent('mouseout', {
+        bubbles: true,
+        relatedTarget: screen
+          .getByRole('button', { name: 'Outside' })
+          .element(),
+      }),
+    )
+
 // The tooltip is lazy, and a hover on its Suspense fallback is lost once it
 // mounts. rc-tooltip marks the wrapper with aria-describedby when it's ready.
 const renderLoadedTooltip = async function (props: TooltipProps = {}) {
@@ -62,11 +86,11 @@ describe('Tooltip', function () {
   it('shows the text on hover and hides it on unhover', async function () {
     const screen = await renderLoadedTooltip()
 
-    await getTrigger(screen).hover()
+    hoverTrigger(screen)
 
     await expect.element(getTooltip(screen)).toHaveTextContent(text)
 
-    await getTrigger(screen).unhover()
+    unhoverTrigger(screen)
 
     await expect.poll(() => getTooltip(screen).query()).toBeNull()
   })
@@ -103,7 +127,7 @@ describe('Tooltip', function () {
   it('shows the title and the text of the rich variant', async function () {
     const screen = await renderLoadedTooltip({ title: 'Title' })
 
-    await getTrigger(screen).hover()
+    hoverTrigger(screen)
 
     await expect.element(getTooltip(screen)).toHaveTextContent(`Title${text}`)
   })
@@ -111,7 +135,7 @@ describe('Tooltip', function () {
   it('does not show on hover when the trigger leaves it out', async function () {
     const screen = await renderLoadedTooltip({ trigger: ['focus'] })
 
-    await getTrigger(screen).hover()
+    hoverTrigger(screen)
     await new Promise(resolve => setTimeout(resolve, 200))
 
     expect(getTooltip(screen).query()).toBeNull()

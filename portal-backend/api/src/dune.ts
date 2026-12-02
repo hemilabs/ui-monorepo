@@ -13,7 +13,7 @@ type DuneResponse = {
 
 export type DuneOptions = { apiKey: string; queryId: string }
 
-function createDune({ apiKey, queryId }: DuneOptions) {
+export function createDune({ apiKey, queryId }: DuneOptions) {
   /**
    * Fetches TVL from Dune.
    *
@@ -54,5 +54,3 @@ function createDune({ apiKey, queryId }: DuneOptions) {
     getTvl,
   }
 }
-
-export { createDune }

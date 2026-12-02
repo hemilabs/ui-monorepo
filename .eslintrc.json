@@ -212,6 +212,30 @@
           {
             "message": "Use the locale-bound formatters in utils/format.ts.",
             "selector": "MemberExpression[computed=true][property.value=/^toLocale.*String$/]"
+          },
+          {
+            "message": "Export declarations inline with their definitions instead of exporting at the end.",
+            "selector": "ExportNamedDeclaration[declaration=null][source=null]"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForInStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForOfStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "WhileStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "DoWhileStatement"
           }
         ]
       }
@@ -219,7 +243,33 @@
     {
       "files": ["portal/utils/format.ts"],
       "rules": {
-        "no-restricted-syntax": "off"
+        "no-restricted-syntax": [
+          "error",
+          {
+            "message": "Export declarations inline with their definitions instead of exporting at the end.",
+            "selector": "ExportNamedDeclaration[declaration=null][source=null]"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForInStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForOfStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "WhileStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "DoWhileStatement"
+          }
+        ]
       }
     },
     {
@@ -252,6 +302,41 @@
       "warn",
       {
         "allow": ["after_txid", "token_holders_count"]
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "message": "The Vitest config already clears mocks; remove vi.clearAllMocks().",
+        "object": "vi",
+        "property": "clearAllMocks"
+      }
+    ],
+    "no-restricted-syntax": [
+      "error",
+      {
+        "message": "Export declarations inline with their definitions instead of exporting at the end.",
+        "selector": "ExportNamedDeclaration[declaration=null][source=null]"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "ForStatement"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "ForInStatement"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "ForOfStatement"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "WhileStatement"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "DoWhileStatement"
       }
     ]
   },

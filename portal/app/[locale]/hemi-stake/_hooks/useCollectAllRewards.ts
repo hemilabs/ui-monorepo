@@ -179,6 +179,7 @@ export const useCollectRewards = function ({
 
       // Sequential on purpose: every window is a signature, and a wallet asked for
       // several at once queues them in an order the drawer cannot follow.
+      // eslint-disable-next-line no-restricted-syntax -- wallet signatures must be requested sequentially
       for (const [index, transaction] of transactions.entries()) {
         let failed = false
 

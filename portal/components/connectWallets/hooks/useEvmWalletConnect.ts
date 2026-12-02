@@ -80,6 +80,7 @@ export function useEvmWalletConnect(): UseEvmWalletConnectReturn {
   // This is necessary because wagmi v2 allows multiple simultaneous connections
   const disconnectAll = useCallback(
     async function () {
+      // eslint-disable-next-line no-restricted-syntax -- preserve sequential wallet disconnections
       for (const connection of connections) {
         await disconnectAsync({ connector: connection.connector })
       }

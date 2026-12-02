@@ -72,7 +72,7 @@ const fromUnit = function (value: string) {
   return `${negative ? '-' : ''}${digits.slice(0, -18)}.${digits.slice(-18)}`
 }
 
-function createSupplyIndexer({
+export function createSupplyIndexer({
   cache,
   corrections,
   merkleLocked,
@@ -193,5 +193,3 @@ function createSupplyIndexer({
 
   return { getCirculatingSupply, getSupplyHistory }
 }
-
-export { createSupplyIndexer }

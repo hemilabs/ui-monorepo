@@ -52,6 +52,7 @@ const scrubString = (value: string) =>
 function getUniqueKey(key: string, usedKeys: Set<string>) {
   let uniqueKey = key
   let suffix = 2
+  // eslint-disable-next-line no-restricted-syntax -- suffix search is bounded and stateful
   while (usedKeys.has(uniqueKey)) {
     uniqueKey = `${key}#${suffix}`
     suffix += 1

@@ -37,12 +37,15 @@ function reconcileLocals({
   markSettledByInitiateTxHash,
   subgraphHashes,
 }: ReconcileArgs) {
-  for (const local of localOperations) {
-    if (!local.initiateTxHash) continue
-    if (local.settled) continue
-    if (!subgraphHashes.has(local.initiateTxHash.toLowerCase())) continue
-    markSettledByInitiateTxHash(local.initiateTxHash)
-  }
+  localOperations.forEach(function (local) {
+    if (
+      local.initiateTxHash &&
+      !local.settled &&
+      subgraphHashes.has(local.initiateTxHash.toLowerCase())
+    ) {
+      markSettledByInitiateTxHash(local.initiateTxHash)
+    }
+  })
 }
 
 const isPreDeliveryStatus = (status: EarnTransactionStatusType) =>
@@ -60,24 +63,23 @@ type DeliveredEvent = {
 // Requests that transitioned in-flight → terminal (FINALIZED/RECOVERED) since the last
 // poll, with the metadata to build the moved cache keys. First-time-terminal rows (page
 // reload) are historical and skipped — they don't move balances.
-function detectCrossChainDeliveries(
+const detectCrossChainDeliveries = (
   previous: Map<string, EarnTransactionStatusType>,
   rows: EarnTransaction[],
-) {
-  const events: DeliveredEvent[] = []
-  for (const row of rows) {
-    if (row.status !== 'FINALIZED' && row.status !== 'RECOVERED') continue
+) =>
+  rows.flatMap(function (row): DeliveredEvent[] {
+    if (row.status !== 'FINALIZED' && row.status !== 'RECOVERED') return []
     const prev = previous.get(row.requestTxHash.toLowerCase())
-    if (prev === undefined || !isPreDeliveryStatus(prev)) continue
-    events.push({
-      asset: row.asset,
-      kind: row.kind,
-      receiver: row.receiver,
-      status: row.status,
-    })
-  }
-  return events
-}
+    if (prev === undefined || !isPreDeliveryStatus(prev)) return []
+    return [
+      {
+        asset: row.asset,
+        kind: row.kind,
+        receiver: row.receiver,
+        status: row.status,
+      },
+    ]
+  })
 
 const findShareForAsset = (configs: HemiEarnAssetConfig[], asset: Address) =>
   configs.find(config => isAddressEqual(config.asset, asset))?.share
@@ -104,17 +106,18 @@ function invalidateOnDelivery(
   // Sync read of the already-loaded config list; if not cached, skip the share-balance key (vaults/positions still invalidate).
   const configs =
     queryClient.getQueryData(hemiEarnAssetConfigsQueryOptions().queryKey) ?? []
-  for (const event of events) {
+  events.forEach(function (event) {
     const tokenAddress = tokenAddressForEvent(configs, event)
-    if (tokenAddress === undefined) continue
-    queryClient.invalidateQueries({
-      queryKey: getTokenBalanceQueryKey({
-        account: event.receiver,
-        chainId: hemi.id,
-        tokenAddress: getAddress(tokenAddress),
-      }),
-    })
-  }
+    if (tokenAddress !== undefined) {
+      queryClient.invalidateQueries({
+        queryKey: getTokenBalanceQueryKey({
+          account: event.receiver,
+          chainId: hemi.id,
+          tokenAddress: getAddress(tokenAddress),
+        }),
+      })
+    }
+  })
   // resetQueries both evicts the cache (so fetchEarnPositions' ensureQueryData refetches)
   // and refetches the mounted observer; removeQueries + invalidateQueries doesn't do both in v5.
   queryClient.resetQueries({ queryKey: earnPositionsKeyPrefix })

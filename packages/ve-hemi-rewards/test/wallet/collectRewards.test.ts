@@ -25,8 +25,6 @@ describe('collectAllRewards', function () {
   }
 
   beforeEach(function () {
-    vi.clearAllMocks()
-
     mockWalletClient = {
       account: { address: mockAccount },
       chain: { id: 743111 },

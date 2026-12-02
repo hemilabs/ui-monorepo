@@ -7,6 +7,8 @@ import { type FormEvent, useState } from 'react'
 import { type StakingOperationRunning } from 'types/stakingDashboard'
 import { useTranslations } from 'use-intl'
 
+import { useIsOperatingPosition } from '../../../_hooks/usePositionOperation'
+
 import { useStakingDashboard } from './../../../_context/stakingDashboardContext'
 
 export const RetryIncreaseUnlockTime = function () {
@@ -46,6 +48,10 @@ export const RetryIncreaseUnlockTime = function () {
   })
 
   const isStaking = operationRunning === 'staking'
+  const isOperatingPosition = useIsOperatingPosition({
+    chainId: token.chainId,
+    tokenId: tokenId!,
+  })
 
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
@@ -58,7 +64,7 @@ export const RetryIncreaseUnlockTime = function () {
       <SubmitWhenConnectedToChain
         chainId={hemi.id}
         submitButton={
-          <Button disabled={isStaking} size="small">
+          <Button disabled={isStaking || isOperatingPosition} size="small">
             {t(isStaking ? 'hemi-stake.form.staking' : 'common.try-again')}
           </Button>
         }

@@ -8,6 +8,7 @@ import { useTranslations } from 'use-intl'
 
 import { useStakingDashboard } from '../../../_context/stakingDashboardContext'
 import { useIncreaseAmount } from '../../../_hooks/useIncreaseAmount'
+import { useIsOperatingPosition } from '../../../_hooks/usePositionOperation'
 
 export const RetryIncreaseAmount = function () {
   const [operationRunning, setOperationRunning] =
@@ -45,6 +46,10 @@ export const RetryIncreaseAmount = function () {
   })
 
   const isStaking = operationRunning === 'staking'
+  const isOperatingPosition = useIsOperatingPosition({
+    chainId: token.chainId,
+    tokenId: tokenId!,
+  })
 
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
@@ -57,7 +62,7 @@ export const RetryIncreaseAmount = function () {
       <SubmitWhenConnectedToChain
         chainId={hemi.id}
         submitButton={
-          <Button disabled={isStaking} size="small">
+          <Button disabled={isStaking || isOperatingPosition} size="small">
             {t(isStaking ? 'hemi-stake.form.staking' : 'common.try-again')}
           </Button>
         }

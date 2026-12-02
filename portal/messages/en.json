@@ -665,6 +665,7 @@
       "position-delegated-to-you": "Position delegated to you",
       "rewards": "Rewards",
       "rewards-available": "{count} Available",
+      "transaction-in-progress": "A transaction for this lockup is in progress",
       "unlock": "Unlock",
       "unlocks-on": "Unlocks on {date}",
       "you-delegated-this-position": "You delegated this position",

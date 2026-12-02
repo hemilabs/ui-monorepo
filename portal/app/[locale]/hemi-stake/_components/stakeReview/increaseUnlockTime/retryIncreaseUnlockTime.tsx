@@ -13,11 +13,8 @@ export const RetryIncreaseUnlockTime = function () {
   const [operationRunning, setOperationRunning] =
     useState<StakingOperationRunning>('idle')
 
-  const {
-    resetStateAfterOperation,
-    stakingDashboardOperation,
-    updateStakingDashboardOperation,
-  } = useStakingDashboard()
+  const { resetStateAfterOperation, stakingDashboardOperation } =
+    useStakingDashboard()
 
   // stakingDashboardOperation and stakingPosition will always be defined here
   const { lockupDays, stakingPosition } = stakingDashboardOperation!
@@ -31,12 +28,14 @@ export const RetryIncreaseUnlockTime = function () {
   // this component tries to initiate a new operation, based on the failed one
   const { mutate: runStake } = useIncreaseUnlockTime({
     lockupDays: lockupDays!,
-    on(emitter) {
+    on(emitter, operation) {
       emitter.on('user-signed-increase-unlock-time', () =>
         setOperationRunning('staking'),
       )
       emitter.on('increase-unlock-time-transaction-succeeded', function () {
-        resetStateAfterOperation()
+        if (operation.isCurrent()) {
+          resetStateAfterOperation()
+        }
       })
       emitter.on('increase-unlock-time-settled', () =>
         setOperationRunning('staked'),
@@ -44,7 +43,6 @@ export const RetryIncreaseUnlockTime = function () {
     },
     token,
     tokenId: tokenId!,
-    updateStakingDashboardOperation,
   })
 
   const isStaking = operationRunning === 'staking'

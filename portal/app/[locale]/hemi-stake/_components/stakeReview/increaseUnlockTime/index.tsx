@@ -151,12 +151,14 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
   const { isPending: isRunningOperation, mutate: increaseUnlockTime } =
     useIncreaseUnlockTime({
       lockupDays: lockupDays!,
-      on(emitter) {
+      on(emitter, operation) {
         emitter.on('user-signed-increase-unlock-time', () =>
           setOperationRunning('staking'),
         )
         emitter.on('increase-unlock-time-transaction-succeeded', function () {
-          resetStateAfterOperation()
+          if (operation.isCurrent()) {
+            resetStateAfterOperation()
+          }
         })
         emitter.on('increase-unlock-time-settled', () =>
           setOperationRunning('staked'),
@@ -164,7 +166,6 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
       },
       token,
       tokenId: tokenId!,
-      updateStakingDashboardOperation,
     })
 
   const getMinLocked = function () {

@@ -13,25 +13,10 @@ describe('getSystemState', function () {
   it('should read the system state with the correct params', async function () {
     const uniqueChainId = 9001
     const mockClient = { chain: { id: uniqueChainId } }
-    const mockState = {
-      currentEpoch: 120,
-      epochLength: BigInt(525_960),
-      epochStartTime: BigInt(0),
-      firstFundableEpoch: 100,
-      maxClaimEpochs: BigInt(64),
-      maxTokensPerClaim: BigInt(8),
-      paused: false,
-      pausedUntil: BigInt(0),
-      settledEpoch: 119,
-      streamCount: BigInt(2),
-      tokens: [],
-    }
-
     vi.spyOn(
       constants,
       'getVeHemiEpochRewardsLensContractAddress',
     ).mockReturnValue(mockLensAddress)
-    vi.mocked(readContract).mockResolvedValueOnce(mockState)
 
     await getSystemState(mockClient)
 

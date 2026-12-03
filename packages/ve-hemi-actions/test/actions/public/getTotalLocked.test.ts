@@ -11,9 +11,6 @@ vi.mock('viem/actions')
 describe('getTotalLocked', function () {
   it('should read the total amount of HEMI locked with the correct params', async function () {
     const client = { chain: hemi }
-    vi.mocked(readContract).mockResolvedValue(
-      BigInt('1488392826436605230000147341'),
-    )
 
     await getTotalLocked(client)
 

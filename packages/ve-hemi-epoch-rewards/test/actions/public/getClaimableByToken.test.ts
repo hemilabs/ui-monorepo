@@ -26,18 +26,7 @@ describe('getClaimableByToken', function () {
       .mockReturnValue(mockLensAddress)
 
   it('should read the claimable rows with the correct params', async function () {
-    const mockRows = [
-      {
-        carry: BigInt(3),
-        claimable: BigInt(1000),
-        decimals: 18,
-        symbol: 'HEMI',
-        token: '0x0000000000000000000000000000000000000001',
-      },
-    ]
-
     mockLensAddressResolution()
-    vi.mocked(readContract).mockResolvedValueOnce(mockRows)
 
     await getClaimableByToken(mockClient, options)
 

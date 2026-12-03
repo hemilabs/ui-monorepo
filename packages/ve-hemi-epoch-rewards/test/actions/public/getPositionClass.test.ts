@@ -15,8 +15,6 @@ describe('getPositionClass', function () {
     vi.spyOn(constants, 'getVeHemiEpochRewardsContractAddress').mockReturnValue(
       mockRewardsAddress,
     )
-    vi.mocked(readContract).mockResolvedValueOnce([BigInt(10), false, true])
-
     await getPositionClass(mockClient, { tokenId: BigInt(3) })
 
     expect(readContract).toHaveBeenCalledWith(mockClient, {

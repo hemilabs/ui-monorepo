@@ -25,6 +25,7 @@ import { useAccount } from 'wagmi'
 
 import { useStakingDashboard } from '../../_context/stakingDashboardContext'
 import { useDrawerStakingQueryString } from '../../_hooks/useDrawerStakingQueryString'
+import { useIsOperatingPosition } from '../../_hooks/usePositionOperation'
 import { AutoRelockIcon } from '../../_icons/autoRelockIcon'
 import { PlusIcon } from '../../_icons/plusIcon'
 import { canEnableAutoRelock } from '../../_utils/autoRelockEligibility'
@@ -88,10 +89,12 @@ const AutoRelockActionItem = function ({
   autoRelock,
   enabled,
   onClick,
+  tooltip,
 }: {
   autoRelock: boolean
   enabled: boolean
   onClick: VoidFunction
+  tooltip?: string
 }) {
   const t = useTranslations('hemi-stake')
   if (!featureFlags.enableHemiStakeAutoRelock) {
@@ -105,6 +108,7 @@ const AutoRelockActionItem = function ({
         autoRelock ? 'table.disable-auto-relock' : 'table.enable-auto-relock',
       )}
       onClick={onClick}
+      tooltip={tooltip}
     />
   )
 }
@@ -116,7 +120,7 @@ type Props = {
 export function ActionCell({ row }: Props) {
   const t = useTranslations('hemi-stake')
   const { formatDate } = useFormat()
-  const { decimals, symbol } = useHemiToken()
+  const { chainId, decimals, symbol } = useHemiToken()
   const [isOpen, setIsOpen] = useState(false)
   const buttonRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -142,6 +146,7 @@ export function ActionCell({ row }: Props) {
     transferable,
   } = row.original
   const { address } = useAccount()
+  const isOperating = useIsOperatingPosition({ chainId, tokenId })
 
   const MENU_OFFSET = 4
 
@@ -243,7 +248,7 @@ export function ActionCell({ row }: Props) {
 
   const isActive = status === StakingPositionStatus.ACTIVE
   const isWalletOwner = !!address && isAddressEqual(owner as Address, address)
-  const canOperate = isWalletOwner && timeRemainingSeconds > 0
+  const canOperate = isWalletOwner && timeRemainingSeconds > 0 && !isOperating
   const canAutoRelock =
     canOperate &&
     isActive &&
@@ -267,6 +272,22 @@ export function ActionCell({ row }: Props) {
       },
     })
     setDrawerQueryString('togglingAutoRelock')
+  }
+
+  const operatingTooltip = isOperating
+    ? t('table.transaction-in-progress')
+    : undefined
+
+  const getAddTimeTooltip = function () {
+    if (isOperating) {
+      return t('table.transaction-in-progress')
+    }
+    if (canExtend) {
+      return undefined
+    }
+    return t('table.add-time-available-on', {
+      date: formatDate(new Date(extensionAvailableAt * 1000)),
+    })
   }
 
   return (
@@ -293,24 +314,20 @@ export function ActionCell({ row }: Props) {
               icon={<PlusIcon />}
               label={t('table.add-liquidity-to-lockup', { symbol })}
               onClick={handleIncreaseAmount}
+              tooltip={operatingTooltip}
             />
             <ActionItem
               enabled={canOperate && canExtend}
               icon={<PlusIcon />}
               label={t('table.add-time-to-lockup')}
               onClick={handleIncreaseUnlockTime}
-              tooltip={
-                canExtend
-                  ? undefined
-                  : t('table.add-time-available-on', {
-                      date: formatDate(new Date(extensionAvailableAt * 1000)),
-                    })
-              }
+              tooltip={getAddTimeTooltip()}
             />
             <AutoRelockActionItem
               autoRelock={autoRelock}
               enabled={canAutoRelock}
               onClick={handleToggleAutoRelock}
+              tooltip={operatingTooltip}
             />
           </div>,
           document.body,

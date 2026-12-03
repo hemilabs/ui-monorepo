@@ -18,6 +18,7 @@ import { formatUnits } from 'viem'
 
 import { useStakingDashboard } from '../../../_context/stakingDashboardContext'
 import { useEstimateToggleAutoRelockFees } from '../../../_hooks/useEstimateToggleAutoRelockFees'
+import { useIsOperatingPosition } from '../../../_hooks/usePositionOperation'
 import { useToggleAutoRelock } from '../../../_hooks/useToggleAutoRelock'
 import { Operation } from '../../operation'
 
@@ -105,23 +106,27 @@ export const ReviewAutoRelock = function ({ onClose }: Props) {
     return map[callStatus]
   }
 
-  const { isPending: isRunningOperation, mutate: toggleAutoRelock } =
-    useToggleAutoRelock({
-      enable: !autoRelock,
-      on(emitter, operation) {
-        emitter.on('user-signed-auto-relock', () =>
-          setOperationRunning('staking'),
-        )
-        emitter.on('auto-relock-transaction-succeeded', function () {
-          if (operation.isCurrent()) {
-            resetStateAfterOperation()
-          }
-        })
-        emitter.on('auto-relock-settled', () => setOperationRunning('staked'))
-      },
-      token,
-      tokenId: tokenId!,
-    })
+  const isRunningOperation = useIsOperatingPosition({
+    chainId: token.chainId,
+    tokenId: tokenId!,
+  })
+
+  const { mutate: toggleAutoRelock } = useToggleAutoRelock({
+    enable: !autoRelock,
+    on(emitter, operation) {
+      emitter.on('user-signed-auto-relock', () =>
+        setOperationRunning('staking'),
+      )
+      emitter.on('auto-relock-transaction-succeeded', function () {
+        if (operation.isCurrent()) {
+          resetStateAfterOperation()
+        }
+      })
+      emitter.on('auto-relock-settled', () => setOperationRunning('staked'))
+    },
+    token,
+    tokenId: tokenId!,
+  })
 
   return (
     <Operation

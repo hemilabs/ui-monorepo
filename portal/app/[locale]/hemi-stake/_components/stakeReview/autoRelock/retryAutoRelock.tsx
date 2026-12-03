@@ -7,6 +7,8 @@ import { type SubmitEvent, useState } from 'react'
 import { type StakingOperationRunning } from 'types/stakingDashboard'
 import { useTranslations } from 'use-intl'
 
+import { useIsOperatingPosition } from '../../../_hooks/usePositionOperation'
+
 import { useStakingDashboard } from './../../../_context/stakingDashboardContext'
 
 export const RetryAutoRelock = function () {
@@ -40,11 +42,19 @@ export const RetryAutoRelock = function () {
   })
 
   const isRunning = operationRunning === 'staking'
+  const isOperatingPosition = useIsOperatingPosition({
+    chainId: token.chainId,
+    tokenId: tokenId!,
+  })
 
   const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
-    setOperationRunning('staking')
-    runToggle({ onSettled: () => setOperationRunning('staked') })
+    const started = runToggle({
+      onSettled: () => setOperationRunning('staked'),
+    })
+    if (started) {
+      setOperationRunning('staking')
+    }
   }
 
   return (
@@ -52,7 +62,7 @@ export const RetryAutoRelock = function () {
       <SubmitWhenConnectedToChain
         chainId={hemi.id}
         submitButton={
-          <Button disabled={isRunning} size="small">
+          <Button disabled={isRunning || isOperatingPosition} size="small">
             {t(isRunning ? 'hemi-stake.form.staking' : 'common.try-again')}
           </Button>
         }

@@ -665,6 +665,7 @@
       "position-delegated-to-you": "Posición delegada hacia usted",
       "rewards": "Recompensas",
       "rewards-available": "{count, plural, one {# disponible} other {# disponibles}}",
+      "transaction-in-progress": "Hay una transacción en curso para este bloqueo",
       "unlock": "Desbloquear",
       "unlocks-on": "Desbloquea el {date}",
       "you-delegated-this-position": "Usted delegó esta posición",

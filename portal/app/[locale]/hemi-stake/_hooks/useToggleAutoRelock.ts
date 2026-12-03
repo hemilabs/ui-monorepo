@@ -17,6 +17,10 @@ import { useAccount } from 'wagmi'
 import { useStakingDashboard } from '../_context/stakingDashboardContext'
 
 import { getPositionDelegationDetailsQueryKey } from './usePositionDelegationDetails'
+import {
+  getPositionOperationMutationKey,
+  isOperatingPosition,
+} from './usePositionOperation'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { getPositionWeightQueryKeyPrefix } from './usePositionWeight'
 import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
@@ -145,6 +149,10 @@ export const useToggleAutoRelock = function ({
 
       return promise
     },
+    mutationKey: getPositionOperationMutationKey({
+      chainId: token.chainId,
+      tokenId,
+    }),
     onError(_, operation) {
       operation.update({
         status: StakingDashboardStatus.STAKE_TX_FAILED,
@@ -188,7 +196,14 @@ export const useToggleAutoRelock = function ({
 
   return {
     ...mutation,
-    mutate: (options?: Parameters<typeof mutation.mutate>[1]) =>
-      mutation.mutate(bindStakingDashboardOperation(), options),
+    mutate(options?: Parameters<typeof mutation.mutate>[1]) {
+      if (
+        isOperatingPosition(queryClient, { chainId: token.chainId, tokenId })
+      ) {
+        return false
+      }
+      mutation.mutate(bindStakingDashboardOperation(), options)
+      return true
+    },
   }
 }

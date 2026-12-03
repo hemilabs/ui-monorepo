@@ -18,6 +18,13 @@ vi.mock('components/modal', () => ({
 vi.mock('components/tokenLogo', () => ({ TokenLogo: () => null }))
 vi.mock('hooks/useTopTokensToHighlight', () => ({ useTopTokensToHighlight }))
 
+const ether = {
+  address: 'ETH',
+  chainId: 43111,
+  decimals: 18,
+  name: 'Ether',
+  symbol: 'ETH',
+}
 const hemi = {
   address: '0x99e3dE3817F6081B2568208337ef83295b7f591D',
   chainId: 43111,
@@ -40,7 +47,7 @@ const wbtc = {
   symbol: 'WBTC',
 }
 
-const allTokens = [hemi, usdt, wbtc]
+const allTokens = [ether, hemi, usdt, wbtc]
 
 const renderTokenList = async function ({
   topTokens = [],
@@ -95,7 +102,7 @@ describe('TokenList', function () {
     await expectOnlyTokens(screen, [wbtc.name])
   })
 
-  it('searches tokens by exact address', async function () {
+  it('searches tokens by exact address with a native token in the list', async function () {
     const { screen } = await renderTokenList()
 
     await search(screen, usdt.address.toLowerCase())

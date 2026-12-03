@@ -1,6 +1,7 @@
 import { QueryClientProvider, useMutation } from '@tanstack/react-query'
 import {
   getPositionOperationMutationKey,
+  isOperatingPosition,
   useIsOperatingPosition,
 } from 'app/[locale]/hemi-stake/_hooks/usePositionOperation'
 import { type ReactNode } from 'react'
@@ -32,6 +33,7 @@ const renderOperation = function () {
         mutationFn: () => promise,
         mutationKey: getPositionOperationMutationKey(position),
       }),
+      queryClient,
       reject,
       resolve,
     }),
@@ -69,4 +71,26 @@ describe('useIsOperatingPosition', function () {
       await expect.poll(() => result.current.isOperatingPosition).toBe(false)
     },
   )
+})
+
+describe('isOperatingPosition', function () {
+  it('is true for the position only while its operation is pending', async function () {
+    const { act, result } = await renderOperation()
+    const { queryClient } = result.current
+
+    expect(isOperatingPosition(queryClient, position)).toBe(false)
+
+    await act(() => result.current.mutation.mutate())
+
+    expect(isOperatingPosition(queryClient, position)).toBe(true)
+    expect(
+      isOperatingPosition(queryClient, { ...position, tokenId: BigInt(10) }),
+    ).toBe(false)
+
+    await act(() => result.current.resolve())
+
+    await expect
+      .poll(() => isOperatingPosition(queryClient, position))
+      .toBe(false)
+  })
 })

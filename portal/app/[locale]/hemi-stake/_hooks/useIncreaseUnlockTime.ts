@@ -21,7 +21,10 @@ import { updatePosition } from '../_utils/positionsCache'
 
 import { getDelegatedAwayQueryKeyPrefix } from './useDelegatedAway'
 import { getPositionDelegationDetailsQueryKey } from './usePositionDelegationDetails'
-import { getPositionOperationMutationKey } from './usePositionOperation'
+import {
+  getPositionOperationMutationKey,
+  isOperatingPosition,
+} from './usePositionOperation'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { invalidateRewardsForecastInputs } from './useRewardsForecastInputs'
 import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
@@ -227,7 +230,14 @@ export const useIncreaseUnlockTime = function ({
 
   return {
     ...mutation,
-    mutate: (options?: Parameters<typeof mutation.mutate>[1]) =>
-      mutation.mutate(bindStakingDashboardOperation(), options),
+    mutate(options?: Parameters<typeof mutation.mutate>[1]) {
+      if (
+        isOperatingPosition(queryClient, { chainId: token.chainId, tokenId })
+      ) {
+        return false
+      }
+      mutation.mutate(bindStakingDashboardOperation(), options)
+      return true
+    },
   }
 }

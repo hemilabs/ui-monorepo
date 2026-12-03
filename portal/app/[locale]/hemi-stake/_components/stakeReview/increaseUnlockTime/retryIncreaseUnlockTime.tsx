@@ -55,8 +55,10 @@ export const RetryIncreaseUnlockTime = function () {
 
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
-    setOperationRunning('staking')
-    runStake()
+    const started = runStake()
+    if (started) {
+      setOperationRunning('staking')
+    }
   }
 
   return (

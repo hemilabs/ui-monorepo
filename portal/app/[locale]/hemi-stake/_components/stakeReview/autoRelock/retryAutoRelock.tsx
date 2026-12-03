@@ -49,8 +49,12 @@ export const RetryAutoRelock = function () {
 
   const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
-    setOperationRunning('staking')
-    runToggle({ onSettled: () => setOperationRunning('staked') })
+    const started = runToggle({
+      onSettled: () => setOperationRunning('staked'),
+    })
+    if (started) {
+      setOperationRunning('staking')
+    }
   }
 
   return (

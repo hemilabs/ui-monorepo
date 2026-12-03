@@ -1,5 +1,5 @@
 import {
-  type EvmOnBlockHandlerArgs,
+  type EvmOnBlockContext,
   type Logger,
   type RateLimit,
   createEffect,
@@ -472,7 +472,7 @@ const saveSnapshot = async function ({
   snapshot,
 }: {
   blockNumber: number
-  context: EvmOnBlockHandlerArgs['context']
+  context: EvmOnBlockContext
   date: string
   snapshot: Snapshot
 }) {

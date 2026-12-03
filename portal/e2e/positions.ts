@@ -1,12 +1,9 @@
-import { TEST_PRIVATE_KEY } from '@hemilabs/anvil-fork-setup/utils'
-import { hemi } from 'hemi-viem'
 import { type StakingPositionApiResult } from 'utils/subgraph'
 import { getLockEvent } from 've-hemi-actions'
 import { createLock } from 've-hemi-actions/actions'
-import { createWalletClient, type TransactionReceipt } from 'viem'
-import { privateKeyToAccount } from 'viem/accounts'
+import { type TransactionReceipt } from 'viem'
 
-import { walletTransport } from './anvil'
+import { createTestWalletClient } from './anvil'
 
 export const createPosition = async function ({
   amount,
@@ -15,12 +12,8 @@ export const createPosition = async function ({
   amount: bigint
   lockDurationInSeconds: number
 }) {
-  const account = privateKeyToAccount(TEST_PRIVATE_KEY)
-  const walletClient = createWalletClient({
-    account,
-    chain: hemi,
-    transport: walletTransport,
-  })
+  const walletClient = createTestWalletClient()
+  const { account } = walletClient
 
   const { emitter, promise } = createLock({
     account: account.address,

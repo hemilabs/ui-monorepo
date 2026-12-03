@@ -1,6 +1,8 @@
 import { TokenSelector } from 'components/tokenSelector'
 import en from 'messages/en.json'
+import { hemiMainnet } from 'networks/hemiMainnet'
 import { type ReactNode } from 'react'
+import { tokenList } from 'tokenList'
 import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
@@ -18,20 +20,18 @@ vi.mock('hooks/useTopTokensToHighlight', () => ({
 }))
 vi.mock('hooks/useUmami', () => ({ useUmami: () => ({ track }) }))
 
-const hemi = {
-  address: '0x99e3dE3817F6081B2568208337ef83295b7f591D',
-  chainId: 43111,
-  decimals: 18,
-  name: 'Hemi',
-  symbol: 'HEMI',
+const getToken = function (symbol: string) {
+  const token = tokenList.tokens.find(
+    t => t.chainId === hemiMainnet.id && t.symbol === symbol,
+  )
+  if (!token) {
+    throw new Error(`Token ${symbol} not found on Hemi mainnet`)
+  }
+  return token
 }
-const usdt = {
-  address: '0xbB0D083fb1be0A9f6157ec484b6C79E0A4e31C2e',
-  chainId: 43111,
-  decimals: 6,
-  name: 'Tether USD',
-  symbol: 'USDT',
-}
+
+const hemi = getToken('HEMI')
+const usdt = getToken('USDT')
 
 const renderTokenSelector = async function ({
   disabled = false,

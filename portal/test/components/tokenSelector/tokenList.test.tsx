@@ -1,6 +1,8 @@
 import { TokenList } from 'components/tokenSelector/tokenList'
 import en from 'messages/en.json'
+import { hemiMainnet } from 'networks/hemiMainnet'
 import { type ReactNode } from 'react'
+import { tokenList } from 'tokenList'
 import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -18,35 +20,20 @@ vi.mock('components/modal', () => ({
 vi.mock('components/tokenLogo', () => ({ TokenLogo: () => null }))
 vi.mock('hooks/useTopTokensToHighlight', () => ({ useTopTokensToHighlight }))
 
-const ether = {
-  address: 'ETH',
-  chainId: 43111,
-  decimals: 18,
-  name: 'Ether',
-  symbol: 'ETH',
-}
-const hemi = {
-  address: '0x99e3dE3817F6081B2568208337ef83295b7f591D',
-  chainId: 43111,
-  decimals: 18,
-  name: 'Hemi',
-  symbol: 'HEMI',
-}
-const usdt = {
-  address: '0xbB0D083fb1be0A9f6157ec484b6C79E0A4e31C2e',
-  chainId: 43111,
-  decimals: 6,
-  name: 'Tether USD',
-  symbol: 'USDT',
-}
-const wbtc = {
-  address: '0x03C7054BCB39f7b2e5B2c7AcB37583e32D70Cfa3',
-  chainId: 43111,
-  decimals: 8,
-  name: 'Wrapped Bitcoin',
-  symbol: 'WBTC',
+const getToken = function (symbol: string) {
+  const token = tokenList.tokens.find(
+    t => t.chainId === hemiMainnet.id && t.symbol === symbol,
+  )
+  if (!token) {
+    throw new Error(`Token ${symbol} not found on Hemi mainnet`)
+  }
+  return token
 }
 
+const ether = getToken('ETH')
+const hemi = getToken('HEMI')
+const usdt = getToken('USDT')
+const wbtc = getToken('WBTC')
 const allTokens = [ether, hemi, usdt, wbtc]
 
 const renderTokenList = async function ({
@@ -89,7 +76,7 @@ describe('TokenList', function () {
   it('searches tokens by name', async function () {
     const { screen } = await renderTokenList()
 
-    await search(screen, 'tether')
+    await search(screen, 'stargate')
 
     await expectOnlyTokens(screen, [usdt.name])
   })
@@ -125,7 +112,7 @@ describe('TokenList', function () {
   it('selects the only result with the enter key', async function () {
     const { closeModal, onSelectToken, screen } = await renderTokenList()
 
-    await search(screen, 'tether')
+    await search(screen, 'stargate')
     await expectOnlyTokens(screen, [usdt.name])
     await userEvent.keyboard('{Enter}')
 
@@ -136,8 +123,8 @@ describe('TokenList', function () {
   it('does not select with the enter key when there are more results', async function () {
     const { closeModal, onSelectToken, screen } = await renderTokenList()
 
-    await search(screen, 'i')
-    await expectOnlyTokens(screen, [hemi.name, wbtc.name])
+    await search(screen, 'h')
+    await expectOnlyTokens(screen, [ether.name, hemi.name])
     await userEvent.keyboard('{Enter}')
 
     expect(onSelectToken).not.toHaveBeenCalled()
@@ -145,9 +132,9 @@ describe('TokenList', function () {
   })
 
   it('lists the top tokens first and once in the search results', async function () {
-    const { screen } = await renderTokenList({ topTokens: [wbtc] })
+    const { screen } = await renderTokenList({ topTokens: [hemi] })
 
-    await search(screen, 'i')
+    await search(screen, 'h')
 
     await expect
       .poll(() =>
@@ -160,7 +147,7 @@ describe('TokenList', function () {
                 ?.name,
           ),
       )
-      .toEqual([wbtc.name, hemi.name])
+      .toEqual([hemi.name, ether.name])
   })
 
   it('selects a token from the list', async function () {

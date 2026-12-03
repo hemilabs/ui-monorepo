@@ -73,8 +73,8 @@ const renderLoadedTooltip = async function (props: TooltipProps = {}) {
 describe('Tooltip', function () {
   it.for([
     ['disabled', { disabled: true }],
-    ['without text', { text: null }],
-    ['with undefined text', { text: undefined }],
+    ['the text is null', { text: null }],
+    ['the text is undefined', { text: undefined }],
   ] as const)('renders only the children when %s', async function ([, props]) {
     const screen = await renderTooltip(props)
 

@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
 import { anvilUrl } from './e2e/anvil'
-import { portalApiUrl } from './e2e/fixtures/wallet'
+import { portalApiUrl, vetroApiUrl } from './e2e/fixtures/wallet'
 
 const port = 5174
 const baseURL = `http://localhost:${port}`
@@ -26,7 +26,10 @@ export default defineConfig({
     command: `pnpm exec vite --port ${port} --strictPort`,
     env: {
       VITE_CUSTOM_RPC_URL_HEMI_MAINNET: anvilUrl,
+      VITE_CUSTOM_RPC_URL_MAINNET: anvilUrl,
+      VITE_ENABLE_HEMI_EARN_PAGE: 'true',
       VITE_PORTAL_API_URL: portalApiUrl,
+      VITE_VETRO_API_URL: vetroApiUrl,
     },
     reuseExistingServer: false,
     timeout: 120_000,

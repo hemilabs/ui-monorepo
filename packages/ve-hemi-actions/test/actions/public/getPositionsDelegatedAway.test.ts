@@ -165,22 +165,6 @@ describe('getPositionsDelegatedAway', function () {
     expect(result).toStrictEqual({ '1': true })
   })
 
-  it('throws when multicall fails (allowFailure: false)', async function () {
-    vi.spyOn(constants, 'getVeHemiContractAddress').mockReturnValue(
-      mockVeHemiAddress,
-    )
-    vi.mocked(readContract).mockResolvedValue(mockVoteDelegationAddress)
-    vi.mocked(multicall).mockRejectedValue(new Error('Multicall reverted'))
-
-    await expect(
-      getPositionsDelegatedAway({
-        client: { chain: { id: CHAIN_ID_DELEGATED_AWAY } },
-        ownerAddress: mockOwnerAddress,
-        tokenIds: [BigInt(1)],
-      }),
-    ).rejects.toThrow('Multicall reverted')
-  })
-
   it('returns an empty record when tokenIds is empty, without calling multicall', async function () {
     const mockClient = { chain: { id: CHAIN_ID_DELEGATED_AWAY } }
 

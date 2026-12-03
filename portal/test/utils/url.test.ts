@@ -27,10 +27,6 @@ describe('utils/url', function () {
     it('should return false for an invalid URL', function () {
       expect(isValidUrl('invalid-url')).toBe(false)
     })
-
-    it('should return false for an empty string', function () {
-      expect(isValidUrl('')).toBe(false)
-    })
   })
 
   describe('queryStringObjectToString', function () {

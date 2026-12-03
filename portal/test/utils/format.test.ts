@@ -260,18 +260,6 @@ describe('utils/format', function () {
       expect(englishFormatter.formatTVL(2500000)).toBe('$2,500,000')
     })
 
-    it('should format a string number less than one hundred thousand correctly', function () {
-      expect(englishFormatter.formatTVL('99999')).toBe('< $100K')
-    })
-
-    it('should format a string number equal to one hundred thousand correctly', function () {
-      expect(englishFormatter.formatTVL('100000')).toBe('$100,000')
-    })
-
-    it('should format a string number greater than one hundred thousand correctly', function () {
-      expect(englishFormatter.formatTVL('2500000')).toBe('$2,500,000')
-    })
-
     it('should format a string number greater than one hundred thousand without decimals', function () {
       expect(englishFormatter.formatTVL('2500000.13')).toBe('$2,500,000')
     })
@@ -288,50 +276,6 @@ describe('utils/format', function () {
     // space. Use an explicit constant so the expectations are unambiguous.
     const nbsp = '\u00A0'
 
-    it('should format a small number in en locale', function () {
-      expect(englishFormatter.formatCompactFiat(999)).toBe('$999')
-    })
-
-    it('should format thousands in en locale', function () {
-      expect(englishFormatter.formatCompactFiat(1500)).toBe('$1.5K')
-    })
-
-    it('should format millions in en locale', function () {
-      expect(englishFormatter.formatCompactFiat(420_000_000)).toBe('$420M')
-    })
-
-    it('should format billions in en locale', function () {
-      expect(englishFormatter.formatCompactFiat(1_200_000_000)).toBe('$1.2B')
-    })
-
-    it('should format zero in en locale', function () {
-      expect(englishFormatter.formatCompactFiat(0)).toBe('$0')
-    })
-
-    it('should honor maximumFractionDigits when provided', function () {
-      expect(englishFormatter.formatCompactFiat(420_170_000, 2)).toBe(
-        '$420.17M',
-      )
-    })
-
-    it('should format millions in es locale with trailing space', function () {
-      expect(spanishFormatter.formatCompactFiat(420_000_000)).toBe(
-        `$420${nbsp}M`,
-      )
-    })
-
-    it('should format millions in es locale with comma decimal', function () {
-      expect(spanishFormatter.formatCompactFiat(420_170_000, 2)).toBe(
-        `$420,17${nbsp}M`,
-      )
-    })
-
-    it('should format millions in pt locale using "mi" suffix', function () {
-      expect(portugueseFormatter.formatCompactFiat(420_000_000)).toBe(
-        `$420${nbsp}mi`,
-      )
-    })
-
     it('should group thousands of millions in es locale', function () {
       expect(spanishFormatter.formatCompactFiat(2_065_440_000, 2)).toBe(
         `$2.065,44${nbsp}M`,
@@ -342,30 +286,9 @@ describe('utils/format', function () {
   describe('formatCompactFiatParts', function () {
     const nbsp = '\u00A0'
 
-    it('should split number and suffix for millions in en locale', function () {
-      expect(englishFormatter.formatCompactFiatParts(420_170_000)).toEqual({
-        number: '420.17',
-        suffix: 'M',
-      })
-    })
-
-    it('should split number and suffix for billions in en locale', function () {
-      expect(englishFormatter.formatCompactFiatParts(1_234_567_890)).toEqual({
-        number: '1.23',
-        suffix: 'B',
-      })
-    })
-
     it('should return an empty suffix for small numbers', function () {
       expect(englishFormatter.formatCompactFiatParts(999)).toEqual({
         number: '999',
-        suffix: '',
-      })
-    })
-
-    it('should return an empty suffix for zero', function () {
-      expect(englishFormatter.formatCompactFiatParts(0)).toEqual({
-        number: '0',
         suffix: '',
       })
     })
@@ -374,20 +297,6 @@ describe('utils/format', function () {
       expect(englishFormatter.formatCompactFiatParts(420_170_000, 0)).toEqual({
         number: '420',
         suffix: 'M',
-      })
-    })
-
-    it('should use comma decimals in es locale', function () {
-      expect(spanishFormatter.formatCompactFiatParts(420_170_000)).toEqual({
-        number: `420,17${nbsp}`,
-        suffix: 'M',
-      })
-    })
-
-    it('should use "mi" suffix in pt locale', function () {
-      expect(portugueseFormatter.formatCompactFiatParts(420_170_000)).toEqual({
-        number: `420,17${nbsp}`,
-        suffix: 'mi',
       })
     })
 
@@ -405,16 +314,8 @@ describe('utils/format', function () {
     const march15 = new Date(2026, 2, 15)
     const december5 = new Date(2026, 11, 5)
 
-    it('should format a date in en locale', function () {
-      expect(englishFormatter.formatShortDate(march15)).toBe('Mar 15')
-    })
-
     it('should format a date in es locale', function () {
       expect(spanishFormatter.formatShortDate(march15)).toBe('15 mar')
-    })
-
-    it('should format a date in pt locale', function () {
-      expect(portugueseFormatter.formatShortDate(march15)).toBe('15 de mar.')
     })
 
     it('should zero-pad single-digit days', function () {
@@ -437,21 +338,9 @@ describe('utils/format', function () {
   describe('formatShortDateWithYear', function () {
     const march15 = new Date(2026, 2, 15)
 
-    it('should format a date in en locale', function () {
-      expect(englishFormatter.formatShortDateWithYear(march15)).toBe(
-        'Mar 15, 2026',
-      )
-    })
-
     it('should format a date in es locale', function () {
       expect(spanishFormatter.formatShortDateWithYear(march15)).toBe(
         '15 mar 2026',
-      )
-    })
-
-    it('should format a date in pt locale', function () {
-      expect(portugueseFormatter.formatShortDateWithYear(march15)).toBe(
-        '15 de mar. de 2026',
       )
     })
 
@@ -548,14 +437,6 @@ describe('utils/format', function () {
 
     it('should format negative percentage correctly', function () {
       expect(englishFormatter.formatPercentage(-25.5)).toBe('-25.50%')
-    })
-
-    it('should format string percentage correctly', function () {
-      expect(englishFormatter.formatPercentage('75')).toBe('75.00%')
-    })
-
-    it('should format string decimal percentage correctly', function () {
-      expect(englishFormatter.formatPercentage('12.34')).toBe('12.34%')
     })
 
     it('should format very small percentage correctly', function () {

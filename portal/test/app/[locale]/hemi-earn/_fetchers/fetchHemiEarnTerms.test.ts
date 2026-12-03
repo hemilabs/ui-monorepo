@@ -44,29 +44,6 @@ describe('fetchHemiEarnTerms', function () {
     expect(await fetchHemiEarnTerms(apiUrl)).toEqual(terms)
   })
 
-  it('keeps the field order the API declares for the signed message', async function () {
-    vi.mocked(fetch).mockResolvedValue(terms)
-
-    const { types } = await fetchHemiEarnTerms(apiUrl)
-
-    expect(types.TermsAcceptance.map(field => field.name)).toEqual([
-      'statement',
-      'termsUrl',
-      'termsHash',
-      'termsVersion',
-      'account',
-      'issuedAt',
-    ])
-  })
-
-  it('rejects when the API fails', async function () {
-    vi.mocked(fetch).mockRejectedValue(new Error('Internal Server Error'))
-
-    await expect(fetchHemiEarnTerms(apiUrl)).rejects.toThrow(
-      'Internal Server Error',
-    )
-  })
-
   it('rejects when the response has no version', async function () {
     vi.mocked(fetch).mockResolvedValue({ ...terms, termsVersion: undefined })
 

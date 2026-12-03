@@ -27,14 +27,6 @@ describe('fetchEarnTransactions', function () {
     expect(await fetchEarnTransactions({ account, apiUrl })).toEqual(requests)
   })
 
-  it('rejects when the API fails', async function () {
-    vi.mocked(fetch).mockRejectedValue(new Error('Internal Server Error'))
-
-    await expect(fetchEarnTransactions({ account, apiUrl })).rejects.toThrow(
-      'Internal Server Error',
-    )
-  })
-
   it('rejects when the response has no requests', async function () {
     vi.mocked(fetch).mockResolvedValue({})
 

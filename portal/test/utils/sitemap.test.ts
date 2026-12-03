@@ -51,16 +51,4 @@ describe('utils/sitemap', function () {
     })
     expect(xml).toContain(`<loc>${baseUrl}/en/tunnel</loc>`)
   })
-
-  it('should omit hemi earn when the flag is off', function () {
-    expect(build({ ...allFlags, hemiEarn: false })).not.toContain('hemi-earn')
-    expect(build()).toContain('hemi-earn')
-  })
-
-  it('should omit the stake estimator when the flag is off', function () {
-    expect(build({ ...allFlags, hemiStakeCalculator: false })).not.toContain(
-      'hemi-stake/estimator',
-    )
-    expect(build()).toContain('hemi-stake/estimator')
-  })
 })

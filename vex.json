@@ -13,6 +13,15 @@
     },
     {
       "justification": "vulnerable_code_not_in_execute_path",
+      "products": [{ "@id": "pkg:npm/ws@8.18.1" }],
+      "status": "not_affected",
+      "timestamp": "2026-12-02T00:00:00.000Z",
+      "vulnerability": {
+        "name": "CVE-2026-140009"
+      }
+    },
+    {
+      "justification": "vulnerable_code_not_in_execute_path",
       "products": [{ "@id": "pkg:npm/brace-expansion@5.0.8" }],
       "status": "not_affected",
       "timestamp": "2026-08-04T00:00:00.000Z",
@@ -74,6 +83,6 @@
       }
     }
   ],
-  "timestamp": "2026-12-01T00:00:00.000Z",
+  "timestamp": "2026-12-02T00:00:00.000Z",
   "version": 1
 }

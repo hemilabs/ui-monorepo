@@ -22,6 +22,12 @@ type Props = {
   text: string
 }
 
+const stopEscapeKeyUp = function (e: globalThis.KeyboardEvent) {
+  if (e.key === 'Escape') {
+    e.stopPropagation()
+  }
+}
+
 export const NavFlyout = function ({ children, icon, text }: Props) {
   const [isOpen, setIsOpen] = useState(false)
   const [position, setPosition] =
@@ -44,7 +50,7 @@ export const NavFlyout = function ({ children, icon, text }: Props) {
       }
       setPosition(
         getFlyoutPosition({
-          panelHeight: panelRef.current.offsetHeight,
+          panelHeight: panelRef.current.scrollHeight,
           trigger: triggerRef.current.getBoundingClientRect(),
           viewportHeight: window.innerHeight,
         }),
@@ -72,9 +78,20 @@ export const NavFlyout = function ({ children, icon, text }: Props) {
     triggerRef,
   })
 
+  const onMenuKeyDown = function (e: KeyboardEvent) {
+    if (e.key === 'Escape' && isOpen) {
+      // The navbar Drawer below xl closes on the same Escape's keyup.
+      window.addEventListener('keyup', stopEscapeKeyUp, {
+        capture: true,
+        once: true,
+      })
+    }
+    onKeyDown(e)
+  }
+
   const onTriggerKeyDown = function (e: KeyboardEvent) {
     if (e.key !== 'Enter' && e.key !== ' ') {
-      onKeyDown(e)
+      onMenuKeyDown(e)
       return
     }
     e.preventDefault()
@@ -120,7 +137,7 @@ export const NavFlyout = function ({ children, icon, text }: Props) {
         ReactDOM.createPortal(
           <div
             className="fixed z-40 flex w-64 flex-col overflow-y-auto rounded-lg bg-white p-1 shadow-lg"
-            onKeyDown={onKeyDown}
+            onKeyDown={onMenuKeyDown}
             onMouseDown={e => e.stopPropagation()}
             onTouchStart={e => e.stopPropagation()}
             ref={panelRef}

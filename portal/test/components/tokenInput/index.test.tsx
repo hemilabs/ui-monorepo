@@ -1,5 +1,7 @@
+import { type RenderFiatBalance } from 'components/fiatBalance'
 import { TokenInput } from 'components/tokenInput'
 import { TokenInputError } from 'components/tokenInput/error'
+import { type ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
@@ -20,6 +22,30 @@ const defaultProps = {
   tokenSelector: null,
   value: '',
 }
+
+type FiatBalanceProps = ComponentProps<typeof RenderFiatBalance>
+
+const formatFiatStub = ({
+  balance,
+  queryStatus,
+  token: { symbol },
+}: FiatBalanceProps) => `${balance} ${symbol} ${queryStatus}`
+
+vi.mock('components/fiatBalance', () => ({
+  RenderFiatBalance: (props: FiatBalanceProps) => (
+    <span>{formatFiatStub(props)}</span>
+  ),
+}))
+
+const CustomFiatBalance = (props: FiatBalanceProps) => (
+  <span>{`custom ${formatFiatStub(props)}`}</span>
+)
+
+const typedFiat = '1500000000000000000 TEST success'
+
+const renderWithFiat = (
+  props: Partial<ComponentProps<typeof TokenInput>> = {},
+) => render(<TokenInput {...defaultProps} showFiatBalance {...props} />)
 
 describe('TokenInput', function () {
   it('names the input with the label', async function () {
@@ -94,7 +120,7 @@ describe('TokenInput', function () {
     await expect.element(input).toHaveAttribute('aria-invalid', 'false')
   })
 
-  it('calls onChange when the user types', async function () {
+  it('calls onChange with the typed value', async function () {
     const onChange = vi.fn()
     const screen = await render(
       <TokenInput {...defaultProps} onChange={onChange} />,
@@ -102,6 +128,87 @@ describe('TokenInput', function () {
 
     await screen.getByRole('textbox', { name: 'Amount' }).fill('5')
 
-    expect(onChange).toHaveBeenCalledWith('5')
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('5')
+  })
+
+  it('disables the input only when disabled is set', async function () {
+    const screen = await render(<TokenInput {...defaultProps} />)
+    const input = screen.getByRole('textbox', { name: 'Amount' })
+
+    await expect.element(input).toBeEnabled()
+
+    await screen.rerender(<TokenInput {...defaultProps} disabled />)
+
+    await expect.element(input).toBeDisabled()
+  })
+
+  it('shows the fiat value of the typed amount', async function () {
+    const screen = await renderWithFiat({ value: '1.5' })
+
+    await expect.element(screen.getByText('$', { exact: true })).toBeVisible()
+    await expect
+      .element(screen.getByText(typedFiat, { exact: true }))
+      .toBeVisible()
+  })
+
+  it('uses the given fiat balance component', async function () {
+    const screen = await renderWithFiat({
+      fiatBalanceComponent: CustomFiatBalance,
+      value: '1.5',
+    })
+
+    await expect
+      .element(screen.getByText(`custom ${typedFiat}`, { exact: true }))
+      .toBeVisible()
+    expect(screen.getByText(typedFiat, { exact: true }).query()).toBeNull()
+  })
+
+  it('shows the fiat balance override instead of the typed amount', async function () {
+    const screen = await renderWithFiat({
+      fiatBalance: {
+        balance: BigInt(7),
+        token: { ...token, symbol: 'OTHER' },
+      },
+      value: '1.5',
+    })
+
+    await expect
+      .element(screen.getByText('7 OTHER success', { exact: true }))
+      .toBeVisible()
+    expect(screen.getByText(typedFiat, { exact: true }).query()).toBeNull()
+  })
+
+  it('shows no fiat value when the amount cannot be parsed', async function () {
+    const screen = await renderWithFiat({ value: 'abc' })
+
+    await expect.element(screen.getByText('$', { exact: true })).toBeVisible()
+    expect(screen.getByText(/ success$/).query()).toBeNull()
+  })
+
+  it('hides the fiat value but keeps the bottom right node without showFiatBalance', async function () {
+    const screen = await renderWithFiat({
+      bottomRight: <span>Balance</span>,
+      showFiatBalance: false,
+      value: '1.5',
+    })
+
+    await expect.element(screen.getByText('Balance')).toBeVisible()
+    expect(screen.getByText('$', { exact: true }).query()).toBeNull()
+    expect(screen.getByText(typedFiat, { exact: true }).query()).toBeNull()
+  })
+
+  it('renders the header action and the footer', async function () {
+    const screen = await render(
+      <TokenInput
+        {...defaultProps}
+        footer={<p>Footer note</p>}
+        headerAction={<button type="button">Settings</button>}
+      />,
+    )
+
+    await expect
+      .element(screen.getByRole('button', { name: 'Settings' }))
+      .toBeVisible()
+    await expect.element(screen.getByText('Footer note')).toBeVisible()
   })
 })

@@ -45,7 +45,10 @@ const typedFiat = '1500000000000000000 TEST success'
 
 const renderWithFiat = (
   props: Partial<ComponentProps<typeof TokenInput>> = {},
-) => render(<TokenInput {...defaultProps} showFiatBalance {...props} />)
+) =>
+  render(
+    <TokenInput {...defaultProps} showFiatBalance={undefined} {...props} />,
+  )
 
 describe('TokenInput', function () {
   it('names the input with the label', async function () {

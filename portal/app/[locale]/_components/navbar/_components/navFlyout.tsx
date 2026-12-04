@@ -24,7 +24,8 @@ type Props = {
 
 export const NavFlyout = function ({ children, icon, text }: Props) {
   const [isOpen, setIsOpen] = useState(false)
-  const [position, setPosition] = useState<{ left: number; top: number }>()
+  const [position, setPosition] =
+    useState<ReturnType<typeof getFlyoutPosition>>()
   const triggerRef = useRef<HTMLDivElement>(null)
 
   const closeOnClickOutside = function (e: MouseEvent | TouchEvent) {
@@ -48,7 +49,12 @@ export const NavFlyout = function ({ children, icon, text }: Props) {
           viewportHeight: window.innerHeight,
         }),
       )
-      const close = () => setIsOpen(false)
+      const close = function (e: Event) {
+        if (e.target instanceof Node && panelRef.current?.contains(e.target)) {
+          return
+        }
+        setIsOpen(false)
+      }
       window.addEventListener('scroll', close, true)
       window.addEventListener('resize', close)
       return function () {
@@ -113,7 +119,7 @@ export const NavFlyout = function ({ children, icon, text }: Props) {
         portalContainer &&
         ReactDOM.createPortal(
           <div
-            className="fixed z-40 flex w-64 flex-col rounded-lg bg-white p-1 shadow-lg"
+            className="fixed z-40 flex w-64 flex-col overflow-y-auto rounded-lg bg-white p-1 shadow-lg"
             onKeyDown={onKeyDown}
             onMouseDown={e => e.stopPropagation()}
             onTouchStart={e => e.stopPropagation()}

@@ -25,4 +25,18 @@ describe('NavFlyout', function () {
         .not.toBeInTheDocument()
     },
   )
+
+  it('should stay open when the panel itself scrolls', async function () {
+    const screen = await renderFlyout()
+
+    await screen.getByText('Open').click()
+    const panel = screen.getByText('Panel content')
+    await expect.element(panel).toBeVisible()
+
+    panel.element().parentElement!.dispatchEvent(new Event('scroll'))
+    // Lets React commit a close, if any, before checking it stayed open.
+    await new Promise(requestAnimationFrame)
+
+    await expect.element(panel).toBeVisible()
+  })
 })

@@ -12,5 +12,6 @@ export const getFlyoutPosition = ({
   viewportHeight,
 }: Props) => ({
   left: trigger.right + gap,
-  top: Math.max(0, Math.min(trigger.top, viewportHeight - panelHeight - gap)),
+  maxHeight: viewportHeight - gap * 2,
+  top: Math.max(gap, Math.min(trigger.top, viewportHeight - panelHeight - gap)),
 })

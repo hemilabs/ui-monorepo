@@ -30,6 +30,8 @@ type StakingColumnsProps = {
   t: ReturnType<typeof useTranslations<'hemi-stake'>>
 }
 
+const cellClassName = 'justify-start px-2'
+
 const allStakingColumns = ({
   t,
 }: StakingColumnsProps): ColumnDef<StakingPosition>[] => [
@@ -45,7 +47,7 @@ const allStakingColumns = ({
     ),
     header: () => <Header text={t('table.locked-amount')} />,
     id: 'locked-amount',
-    meta: { width: 200 },
+    meta: { className: cellClassName, width: 172 },
   },
   {
     cell({ row }) {
@@ -65,38 +67,38 @@ const allStakingColumns = ({
     },
     header: () => <Header text={t('table.lockup')} />,
     id: 'lockup',
-    meta: { width: 125 },
+    meta: { className: cellClassName, width: 130 },
   },
   {
     cell({ row }) {
       const { amount, tokenId } = row.original
       return (
-        <div className="flex items-center justify-center gap-x-2">
+        <div className="flex items-center gap-x-2">
           <VotingPower amount={amount} tokenId={tokenId} />
         </div>
       )
     },
     header: () => <Header text={t('voting-power')} />,
     id: 'voting-power',
-    meta: { width: 110 },
+    meta: { className: cellClassName, width: 124 },
   },
   {
     cell: ({ row }) => <RewardsDisplay tokenId={row.original.tokenId} />,
     header: () => <Header text={t('table.rewards')} />,
     id: 'rewards',
-    meta: { width: 95 },
+    meta: { className: cellClassName, width: 96 },
   },
   {
     cell: ({ row }) => <AutoRelockBadge enabled={row.original.autoRelock} />,
     header: () => <Header text={t('table.auto-relock')} />,
     id: 'auto-relock',
-    meta: { width: 150 },
+    meta: { className: cellClassName, width: 150 },
   },
   {
     cell: ({ row }) => <PositionActions row={row} />,
     header: () => <Header text={t('table.action')} />,
     id: 'action',
-    meta: { className: 'justify-start lg:justify-end', width: 280 },
+    meta: { className: `${cellClassName} lg:justify-end`, width: 265 },
   },
 ]
 

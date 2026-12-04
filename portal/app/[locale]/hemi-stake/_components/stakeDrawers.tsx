@@ -64,8 +64,8 @@ const SideDrawer = function () {
     boolean
   > = {
     claimingRewards: !!collectRewardsDashboardOperation,
-    increasingAmount: !!stakingDashboardOperation,
-    increasingUnlockTime: !!stakingDashboardOperation,
+    increasingAmount: !!stakingDashboardOperation?.stakingPosition,
+    increasingUnlockTime: !!stakingDashboardOperation?.stakingPosition,
     staking: true,
     togglingAutoRelock:
       featureFlags.enableHemiStakeAutoRelock &&

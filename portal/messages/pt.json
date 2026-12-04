@@ -687,7 +687,9 @@
     "agree-to-terms-and-policy": "Ao utilizar esta aplicação, concorda com os <terms>Termos de Utilização</terms> e a <policy>Política de Privacidade</policy>",
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
+    "build": "Desenvolver",
     "by-vetro": "pela Vetro",
+    "community": "Comunidade",
     "data-attribution": "Dados fornecidos por <link>CoinMarketCap.com</link>",
     "dex": {
       "aggregators": "Agregadores",
@@ -705,6 +707,7 @@
     },
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
+    "more": "Mais",
     "network": "Rede",
     "network-status": "Estado da rede",
     "tunnel": "Túnel",

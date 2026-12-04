@@ -1,0 +1,129 @@
+import { useOnClickOutside } from '@hemilabs/react-hooks/useOnClickOutside'
+import { Chevron } from 'components/icons/chevron'
+import { useMenuKeyboard } from 'hooks/useMenuKeyboard'
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import ReactDOM from 'react-dom'
+import { getDrawerPortalContainer } from 'utils/document'
+
+import { getFlyoutPosition } from '../_utils/flyoutPosition'
+
+import { IconContainer } from './iconContainer'
+import { ItemContainer, ItemText, Row } from './navItem'
+
+type Props = {
+  children: ReactNode
+  icon: ReactNode
+  text: string
+}
+
+export const NavFlyout = function ({ children, icon, text }: Props) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [position, setPosition] = useState<{ left: number; top: number }>()
+  const triggerRef = useRef<HTMLDivElement>(null)
+
+  const closeOnClickOutside = function (e: MouseEvent | TouchEvent) {
+    // The trigger lives outside the portaled panel, and its own click toggles.
+    if (triggerRef.current?.contains(e.target as Node)) {
+      return
+    }
+    setIsOpen(false)
+  }
+  const panelRef = useOnClickOutside<HTMLDivElement>(closeOnClickOutside)
+
+  useLayoutEffect(
+    function placePanel() {
+      if (!isOpen || !triggerRef.current || !panelRef.current) {
+        return undefined
+      }
+      setPosition(
+        getFlyoutPosition({
+          panelHeight: panelRef.current.offsetHeight,
+          trigger: triggerRef.current.getBoundingClientRect(),
+          viewportHeight: window.innerHeight,
+        }),
+      )
+      const close = () => setIsOpen(false)
+      window.addEventListener('scroll', close, true)
+      window.addEventListener('resize', close)
+      return function () {
+        window.removeEventListener('scroll', close, true)
+        window.removeEventListener('resize', close)
+      }
+    },
+    [isOpen, panelRef],
+  )
+
+  const { onKeyDown } = useMenuKeyboard({
+    isOpen,
+    menuRef: panelRef,
+    setIsOpen,
+    triggerRef,
+  })
+
+  const onTriggerKeyDown = function (e: KeyboardEvent) {
+    if (e.key !== 'Enter' && e.key !== ' ') {
+      onKeyDown(e)
+      return
+    }
+    e.preventDefault()
+    setIsOpen(!isOpen)
+  }
+
+  const portalContainer = getDrawerPortalContainer()
+
+  return (
+    <>
+      <ItemContainer
+        aria-expanded={isOpen}
+        aria-haspopup="true"
+        onClick={() => setIsOpen(open => !open)}
+        onKeyDown={onTriggerKeyDown}
+        ref={triggerRef}
+        role="button"
+        selected={isOpen}
+        selectedClassName="bg-neutral-100"
+        tabIndex={0}
+      >
+        <Row>
+          <IconContainer
+            selected={isOpen}
+            selectedClassName="[&_svg>path]:fill-neutral-950"
+          >
+            {icon}
+          </IconContainer>
+          <ItemText
+            selected={isOpen}
+            selectedClassName="text-neutral-950"
+            text={text}
+          />
+          <Chevron.Right
+            className={`ml-auto [&>path]:fill-neutral-500 ${
+              isOpen ? 'block' : 'hidden md:group-hover/nav:block'
+            }`}
+          />
+        </Row>
+      </ItemContainer>
+      {isOpen &&
+        portalContainer &&
+        ReactDOM.createPortal(
+          <div
+            className="fixed z-40 flex w-64 flex-col rounded-lg bg-white p-1 shadow-lg"
+            onKeyDown={onKeyDown}
+            onMouseDown={e => e.stopPropagation()}
+            onTouchStart={e => e.stopPropagation()}
+            ref={panelRef}
+            style={position}
+          >
+            {children}
+          </div>,
+          portalContainer,
+        )}
+    </>
+  )
+}

@@ -72,8 +72,13 @@ const NetworkSwitchImpl = function ({
 }: Props) {
   const [networkType, setNetworkType] = useNetworkType()
   const [isOpen, setIsOpen] = useState(false)
-  const ref = useOnClickOutside<HTMLDivElement>(() => setIsOpen(false))
   const menuContainerRef = useRef<HTMLDivElement>(null)
+  const ref = useOnClickOutside<HTMLDivElement>(function (e) {
+    if (menuContainerRef.current?.contains(e.target as Node)) {
+      return
+    }
+    setIsOpen(false)
+  })
   const { track } = useUmami()
   const { width } = useWindowSize()
 
@@ -98,23 +103,15 @@ const NetworkSwitchImpl = function ({
         top,
       }
     }
-    if (width < screenBreakpoints.lg) {
-      // menu container is slightly displaced to the right due to the drawer
-      return {
-        left: '1rem',
-        top,
-      }
-    }
-    // menu container here is completely to the left
     return {
-      left: '0.5rem',
+      left: rect.left,
       top,
+      width: rect.width,
     }
   }
 
   return (
     <ContainerComponent
-      onClick={() => setIsOpen(true)}
       ref={menuContainerRef}
       selected={isOpen}
       selectedClassName="bg-neutral-100"
@@ -129,7 +126,7 @@ const NetworkSwitchImpl = function ({
         document.body &&
         ReactDOM.createPortal(
           <div
-            className="absolute z-40 md:w-50 lg:fixed"
+            className="absolute z-40 md:fixed"
             onMouseDown={e => e.stopPropagation()}
             onTouchStart={e => e.stopPropagation()}
             ref={ref}

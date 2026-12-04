@@ -175,4 +175,23 @@ describe('MorePanel', function () {
       .element(screen.getByRole('button', { name: 'More' }))
       .toHaveFocus()
   })
+
+  it('should close the network dropdown when pressing elsewhere in the panel', async function () {
+    const screen = await renderPanel()
+
+    await screen.getByText('More').click()
+    clickInPanel(screen.getByText('Mainnet'))
+    await expect
+      .element(screen.getByRole('button', { name: 'testnet' }))
+      .toBeInTheDocument()
+
+    screen
+      .getByText('Build')
+      .element()
+      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+
+    await expect
+      .element(screen.getByRole('button', { name: 'testnet' }))
+      .not.toBeInTheDocument()
+  })
 })

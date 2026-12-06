@@ -1,5 +1,7 @@
 import { WarningBox } from 'components/warningBox'
+import en from 'messages/en.json'
 import { type ComponentProps } from 'react'
+import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render, type RenderResult } from 'vitest-browser-react'
@@ -10,7 +12,14 @@ const subheading = 'Hemi bears no responsibility'
 type WarningBoxProps = Partial<ComponentProps<typeof WarningBox>>
 
 const renderWarningBox = (props: WarningBoxProps = {}) =>
-  render(<WarningBox subheading={subheading} {...props} />)
+  render(
+    <IntlProvider locale="en" messages={en}>
+      <WarningBox subheading={subheading} {...props} />
+    </IntlProvider>,
+  )
+
+const getCloseButton = (screen: RenderResult) =>
+  screen.getByRole('button', { name: 'Close warning' })
 
 const getIcons = (screen: RenderResult) =>
   screen.container.querySelectorAll('svg')
@@ -55,10 +64,11 @@ describe('WarningBox', function () {
     ['with a heading', { heading }],
     ['without a heading', {}],
   ] as const)(
-    'renders no close icon without onClose %s',
+    'renders no close button without onClose %s',
     async function ([, props]) {
       const screen = await renderWarningBox(props)
 
+      await expect.element(getCloseButton(screen)).not.toBeInTheDocument()
       expect(getIcons(screen)).toHaveLength(1)
     },
   )
@@ -67,14 +77,31 @@ describe('WarningBox', function () {
     ['with a heading', { heading }],
     ['without a heading', {}],
   ] as const)(
-    'calls onClose when the close icon is clicked %s',
+    'calls onClose when the close button is clicked %s',
     async function ([, props]) {
       const onClose = vi.fn()
       const screen = await renderWarningBox({ ...props, onClose })
 
-      expect(getIcons(screen)).toHaveLength(2)
+      await userEvent.click(getCloseButton(screen))
 
-      await userEvent.click(getIcons(screen)[1])
+      expect(onClose).toHaveBeenCalledOnce()
+    },
+  )
+
+  it.for([
+    ['with a heading', { heading }],
+    ['without a heading', {}],
+  ] as const)(
+    'calls onClose when the close button is activated with the keyboard %s',
+    async function ([, props]) {
+      const onClose = vi.fn()
+      const screen = await renderWarningBox({ ...props, onClose })
+
+      await userEvent.tab()
+
+      await expect.element(getCloseButton(screen)).toHaveFocus()
+
+      await userEvent.keyboard('{Enter}')
 
       expect(onClose).toHaveBeenCalledOnce()
     },

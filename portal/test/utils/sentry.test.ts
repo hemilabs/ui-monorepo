@@ -39,17 +39,20 @@ describe('utils/sentry', function () {
       ).toBe(false)
     })
 
-    it('should keep objects with a context but no numeric level', function () {
-      expect(isWalletNoise(consoleEvent({ context: 'portal' }), {})).toBe(false)
+    it('should drop WalletConnect server-busy logs without a numeric level', function () {
       expect(
-        isWalletNoise(consoleEvent({ context: 'portal', level: 'error' }), {}),
-      ).toBe(false)
+        isWalletNoise(consoleEvent({ context: 'client' }, 'server-busy'), {}),
+      ).toBe(true)
     })
 
     it('should keep objects with a non string context', function () {
       expect(isWalletNoise(consoleEvent({ context: 1, level: 50 }), {})).toBe(
         false,
       )
+    })
+
+    it('should keep objects without a context', function () {
+      expect(isWalletNoise(consoleEvent({ level: 50 }), {})).toBe(false)
     })
 
     it('should keep console events with only primitive arguments', function () {

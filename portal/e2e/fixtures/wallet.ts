@@ -2,11 +2,11 @@ import { TEST_PRIVATE_KEY } from '@hemilabs/anvil-fork-setup/utils'
 import { installMockWallet } from '@hemilabs/mock-wallet'
 import { expect, type Route, test as base } from '@playwright/test'
 import { hemi } from 'hemi-viem'
-import { restrictedLocationMetaName } from 'utils/restrictions'
 import { type StakingPositionApiResult } from 'utils/subgraph'
 import { privateKeyToAccount } from 'viem/accounts'
 import { revert, snapshot } from 'viem/actions'
 
+import { restrictedLocationMetaName } from '../../utils/restrictions'
 import { createAnvilTestClient, walletTransport } from '../anvil'
 
 export const portalApiUrl = 'http://localhost:5555'

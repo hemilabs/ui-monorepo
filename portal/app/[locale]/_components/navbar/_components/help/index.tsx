@@ -1,14 +1,11 @@
 import { useOnClickOutside } from '@hemilabs/react-hooks/useOnClickOutside'
 import { useWindowSize } from '@hemilabs/react-hooks/useWindowSize'
 import { AnalyticsEvent } from 'app/analyticsEvents'
-import { CheckMark } from 'components/icons/checkMark'
 import { Chevron } from 'components/icons/chevron'
 import { LanguageIcon } from 'components/icons/languageIcon'
 import { LegalIcon } from 'components/icons/legalIcon'
 import { useUmami } from 'hooks/useUmami'
-import { usePathname, useRouter } from 'i18n/navigation'
-import { getLocalizedLocaleName, locales } from 'i18n/routing'
-import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v8'
+import { getLocalizedLocaleName } from 'i18n/routing'
 import {
   type ComponentProps,
   type MouseEventHandler,
@@ -17,19 +14,15 @@ import {
 } from 'react'
 import ReactDOM from 'react-dom'
 import { screenBreakpoints } from 'styles'
-import { Locale, useLocale, useTranslations } from 'use-intl'
+import { useLocale, useTranslations } from 'use-intl'
 import { getDrawerPortalContainer, getPortalContainer } from 'utils/document'
-
-import { CmcAttribution } from '../cmcAttribution'
-import { TermsAndConditions } from '../termsAndConditions'
 
 import { BuildInfo } from './buildInfo'
 import { HelpButton } from './helpButton'
+import { LanguageList } from './languageList'
+import { LegalText } from './legalText'
 
 type Selectable = { selected?: boolean }
-type LanguageProps = {
-  active: string
-}
 type Props = {
   event?: AnalyticsEvent
   icon?: ReactNode
@@ -140,43 +133,15 @@ const ItemWithSubmenu = function ({
   )
 }
 
-const LanguageMenu = function ({ active }: LanguageProps) {
-  const pathname = usePathname()
-  const searchParams = useOptimisticSearchParams()
-  const router = useRouter()
-
-  const onClick = function (locale: Locale) {
-    const query = searchParams.toString()
-    const fullPath = query ? `${pathname}?${query}` : pathname
-
-    router.push(fullPath, { locale })
-  }
-
-  return (
-    <div className="absolute bottom-0 right-0 z-40 flex h-fit w-52 -translate-x-8 -translate-y-32 flex-col items-start justify-center rounded-lg bg-white p-2 shadow-lg md:top-0 md:translate-x-48 md:translate-y-1 md:p-1">
-      {locales.map(locale => (
-        <div
-          className="group/row flex w-full items-center justify-between rounded-md px-3 py-2 capitalize hover:bg-neutral-50"
-          key={locale}
-          onClick={() => onClick(locale)}
-        >
-          <ItemText
-            selected={active === locale}
-            text={getLocalizedLocaleName(locale)}
-          />
-          <div className={active === locale ? 'block' : 'invisible'}>
-            <CheckMark className="[&>path]:fill-emerald-500" />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
+const LanguageMenu = () => (
+  <div className="absolute bottom-0 right-0 z-40 flex h-fit w-52 -translate-x-8 -translate-y-32 flex-col items-start justify-center rounded-lg bg-white p-2 shadow-lg md:top-0 md:translate-x-48 md:translate-y-1 md:p-1">
+    <LanguageList />
+  </div>
+)
 
 const LegalAndPrivacy = () => (
   <div className="absolute bottom-0 right-0 z-20 flex w-64 -translate-x-8 -translate-y-18 flex-col items-start gap-x-2 rounded-lg bg-white p-4 shadow-lg md:translate-x-60 md:translate-y-7">
-    <TermsAndConditions />
-    <CmcAttribution />
+    <LegalText />
   </div>
 )
 
@@ -222,7 +187,7 @@ export const Help = function () {
             <ItemWithSubmenu
               event="nav - language"
               icon={<LanguageIcon className="size-5 md:size-4" />}
-              subMenu={<LanguageMenu active={activeLocale} />}
+              subMenu={<LanguageMenu />}
               text={t('language')}
               value={getLocalizedLocaleName(activeLocale)}
             />

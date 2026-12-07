@@ -6,6 +6,7 @@ type DailySupplySnapshot {
   bnbOpBalances: BigInt
   bnbSafe: BigInt
   burned: BigInt
+  complete: Boolean!
   date: String! @index
   ethBlock: Int
   ethInvestorAllocation: BigInt

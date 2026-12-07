@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   endOfDay,
+  isSnapshotComplete,
   toDate,
   toRpcUrls,
   toSnapshot,
@@ -30,6 +31,48 @@ describe('toDate', function () {
   it('names the UTC day of a block timestamp', function () {
     expect(toDate(Date.parse('2026-09-11T23:59:59Z') / 1000)).toBe('2026-09-11')
     expect(toDate(Date.parse('2026-09-12T00:00:00Z') / 1000)).toBe('2026-09-12')
+  })
+})
+
+describe('isSnapshotComplete', function () {
+  it('does not require Base before HEMI was deployed there', function () {
+    expect(
+      isSnapshotComplete({
+        bnbBlock: 1,
+        date: '2025-12-28',
+        ethBlock: 2,
+        hemiBlock: 3,
+      }),
+    ).toBe(true)
+  })
+
+  it('requires Base from the day HEMI was deployed there', function () {
+    expect(
+      isSnapshotComplete({
+        bnbBlock: 1,
+        date: '2025-12-29',
+        ethBlock: 2,
+        hemiBlock: 3,
+      }),
+    ).toBe(false)
+  })
+
+  it.each([
+    ['Base', { baseBlock: null }],
+    ['BNB', { bnbBlock: null }],
+    ['Ethereum', { ethBlock: null }],
+    ['Hemi', { hemiBlock: null }],
+  ])('requires a %s block', function (_, missingBlock) {
+    expect(
+      isSnapshotComplete({
+        baseBlock: 1,
+        bnbBlock: 2,
+        date: '2025-12-29',
+        ethBlock: 3,
+        hemiBlock: 4,
+        ...missingBlock,
+      }),
+    ).toBe(false)
   })
 })
 

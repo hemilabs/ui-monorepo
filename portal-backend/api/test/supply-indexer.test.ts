@@ -209,7 +209,7 @@ describe('getSupplyHistory', function () {
     expect(getPriceHistory).toHaveBeenCalledWith('HEMI')
   })
 
-  it('requires a Base read, except before HEMI existed on Base', async function () {
+  it('queries complete snapshots', async function () {
     requestHemiSupply.mockResolvedValue({
       data: { DailySupplySnapshot: [row] },
     })
@@ -218,8 +218,34 @@ describe('getSupplyHistory', function () {
     await getSupplyHistory('1m')
 
     const [{ query }] = requestHemiSupply.mock.calls[0]
-    expect(query).toContain('baseBlock: { _is_null: false }')
-    expect(query).toContain('date: { _lt: "2025-12-29" }')
+    expect(query).toContain('complete: { _eq: true }')
+  })
+
+  it('falls back to block filters when complete is not in the indexer schema', async function () {
+    requestHemiSupply
+      .mockResolvedValueOnce({
+        errors: [
+          {
+            message:
+              "field 'complete' not found in type: 'DailySupplySnapshot_bool_exp'",
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        data: { DailySupplySnapshot: [row] },
+      })
+    const { getSupplyHistory } = createIndexer('0', 50)
+
+    await getSupplyHistory('1m')
+
+    const [[{ query: completeQuery }], [{ query: legacyQuery }]] =
+      requestHemiSupply.mock.calls
+    expect(completeQuery).toContain('complete: { _eq: true }')
+    expect(legacyQuery).toContain('baseBlock: { _is_null: false }')
+    expect(legacyQuery).toContain('date: { _lt: "2025-12-29" }')
+    expect(legacyQuery).toContain('bnbBlock: { _is_null: false }')
+    expect(legacyQuery).toContain('ethBlock: { _is_null: false }')
+    expect(legacyQuery).toContain('hemiBlock: { _is_null: false }')
   })
 
   it('rejects a period it does not know', async function () {
@@ -261,7 +287,7 @@ describe('getCirculatingSupply', function () {
     expect(await getCirculatingSupply()).toBe('-948.000000000000000000')
   })
 
-  it('requires a Base read, except before HEMI existed on Base', async function () {
+  it('queries complete snapshots', async function () {
     requestHemiSupply.mockResolvedValue({
       data: { DailySupplySnapshot: [row] },
     })
@@ -270,8 +296,47 @@ describe('getCirculatingSupply', function () {
     await getCirculatingSupply()
 
     const [{ query }] = requestHemiSupply.mock.calls[0]
-    expect(query).toContain('baseBlock: { _is_null: false }')
-    expect(query).toContain('date: { _lt: "2025-12-29" }')
+    expect(query).toContain('complete: { _eq: true }')
+  })
+
+  it('does not retry errors other than a missing complete field', async function () {
+    requestHemiSupply.mockResolvedValue({
+      errors: [{ message: 'validation failed for another field' }],
+    })
+    const { getCirculatingSupply } = createIndexer('0', 50)
+
+    await expect(getCirculatingSupply()).rejects.toThrow(
+      'validation failed for another field',
+    )
+    expect(requestHemiSupply).toHaveBeenCalledTimes(1)
+  })
+
+  it('falls back to block filters when complete is not in the indexer schema', async function () {
+    requestHemiSupply
+      .mockResolvedValueOnce({
+        errors: [
+          {
+            message:
+              "field 'complete' not found in type: 'DailySupplySnapshot_bool_exp'",
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        data: { DailySupplySnapshot: [row] },
+      })
+    const { getCirculatingSupply } = createIndexer(hemi('7'), 50)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    expect(await getCirculatingSupply()).toBe('45.000000000000000000')
+    expect(warn).toHaveBeenCalledWith(
+      'HEMI supply indexer does not support complete; using legacy snapshot filters',
+    )
+
+    const [[{ query: completeQuery }], [{ query: legacyQuery }]] =
+      requestHemiSupply.mock.calls
+    expect(completeQuery).toContain('complete: { _eq: true }')
+    expect(legacyQuery).toContain('baseBlock: { _is_null: false }')
+    expect(legacyQuery).toContain('date: { _lt: "2025-12-29" }')
   })
 
   it('fails when the indexer has no day that every chain has reached', async function () {

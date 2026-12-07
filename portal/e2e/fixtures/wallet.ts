@@ -2,6 +2,7 @@ import { TEST_PRIVATE_KEY } from '@hemilabs/anvil-fork-setup/utils'
 import { installMockWallet } from '@hemilabs/mock-wallet'
 import { expect, type Route, test as base } from '@playwright/test'
 import { hemi } from 'hemi-viem'
+import { restrictedLocationMetaName } from 'utils/restrictions'
 import { type StakingPositionApiResult } from 'utils/subgraph'
 import { privateKeyToAccount } from 'viem/accounts'
 import { revert, snapshot } from 'viem/actions'
@@ -59,13 +60,43 @@ type Fixtures = {
 }
 
 export const test = base.extend<Fixtures>({
-  async page({ page, stakingPositions }, use) {
+  async page({ baseURL, page, stakingPositions }, use) {
     await installMockWallet({
       account: privateKeyToAccount(TEST_PRIVATE_KEY),
       chain: hemi,
       page,
       transports: { [hemi.id]: walletTransport },
     })
+
+    if (!baseURL) {
+      throw new Error('E2E tests require a base URL')
+    }
+    const portalOrigin = new URL(baseURL).origin
+    // Fulfilled documents need permission to reach the local Anvil fork.
+    await page.context().grantPermissions(['local-network-access'], {
+      origin: portalOrigin,
+    })
+    await page.route(
+      url => url.origin === portalOrigin,
+      async function (route) {
+        if (route.request().resourceType() !== 'document') {
+          return route.fallback()
+        }
+
+        const response = await route.fetch()
+        const html = await response.text()
+        const meta = new RegExp(
+          `<meta name="${restrictedLocationMetaName}" content="(?:true|false)"\\s*/?>`,
+          'g',
+        )
+        expect(html.match(meta)).toHaveLength(1)
+        const body = html.replace(
+          meta,
+          `<meta name="${restrictedLocationMetaName}" content="false">`,
+        )
+        return route.fulfill({ body, response })
+      },
+    )
 
     const unstubbedApiCalls: string[] = []
     const routeStubs = (

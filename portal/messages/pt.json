@@ -684,12 +684,14 @@
     "title": "Portal Hemi"
   },
   "navbar": {
+    "account": "Conta",
     "agree-to-terms-and-policy": "Ao utilizar esta aplicação, concorda com os <terms>Termos de Utilização</terms> e a <policy>Política de Privacidade</policy>",
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
     "build": "Desenvolver",
     "by-vetro": "pela Vetro",
     "community": "Comunidade",
+    "connect": "Conectar",
     "data-attribution": "Dados fornecidos por <link>CoinMarketCap.com</link>",
     "dex": {
       "aggregators": "Agregadores",
@@ -710,6 +712,7 @@
     "more": "Mais",
     "network": "Rede",
     "network-status": "Estado da rede",
+    "settings": "Configurações",
     "tunnel": "Túnel",
     "tvl": "TVL na Hemi"
   },

@@ -9,7 +9,7 @@ import { IconContainer } from './iconContainer'
 import { ItemContainer, ItemText, Row } from './navItem'
 
 type Props = {
-  children: ReactNode
+  children: ReactNode | ((close: VoidFunction) => ReactNode)
   icon: ReactNode
   text: string
 }
@@ -77,7 +77,9 @@ export const NavFlyout = function ({ children, icon, text }: Props) {
             ref={panelRef}
             style={position}
           >
-            {children}
+            {typeof children === 'function'
+              ? children(() => setIsOpen(false))
+              : children}
           </div>,
           portalContainer,
         )}

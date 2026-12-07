@@ -1,14 +1,13 @@
 import { featureFlags } from 'app/featureFlags'
-import { lazyWithFallback } from 'components/lazyWithFallback'
 import { ReactNode } from 'react'
 
 import { Badge } from '../badge'
 import { HomeLink } from '../homeLink'
 
+import { AccountPanel } from './_components/account/accountPanel'
 import { Dex } from './_components/dex'
 import { EcosystemLink } from './_components/ecosystemLink'
 import { GetStarted } from './_components/getStarted'
-import { HelpButton } from './_components/help/helpButton'
 import { HemiEarn } from './_components/hemiEarn'
 import { HemiStake } from './_components/hemiStake'
 import { MainnetOnly } from './_components/mainnetOnly'
@@ -18,11 +17,6 @@ import { Tvl } from './_components/tvl'
 import { VideoAsset } from './_components/videoAsset'
 
 const Separator = () => <div className="my-1 h-px w-full bg-neutral-100" />
-
-const Help = lazyWithFallback(
-  () => import('./_components/help').then(mod => ({ default: mod.Help })),
-  <HelpButton isOpen={false} />,
-)
 
 const PaddedListItem = ({
   children,
@@ -39,7 +33,6 @@ export const NavbarDesktop = () => (
         <HomeLink variant="full" />
         <Badge />
       </div>
-      <Help />
     </div>
     <ul className="z-10 flex h-full flex-col gap-y-0.5 overflow-y-auto overflow-x-hidden [&>li:not(.no-padding)]:px-3">
       <PaddedListItem>
@@ -81,9 +74,15 @@ export const NavbarDesktop = () => (
             <GetStarted />
           </div>
         </li>
-        <li className="mb-3">
+        <li>
           <Tvl />
         </li>
+        <PaddedListItem>
+          <Separator />
+        </PaddedListItem>
+        <PaddedListItem className="mb-3">
+          <AccountPanel />
+        </PaddedListItem>
       </ul>
     </div>
   </div>

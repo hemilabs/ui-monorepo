@@ -8,7 +8,7 @@ import { IconContainer as DefaultIconContainer } from './iconContainer'
 import { ItemContainer, ItemLinkProps, ItemText, Row } from './navItem'
 
 type Props = {
-  onClick?: () => void
+  onClick?: VoidFunction
   selected?: boolean
 } & ItemLinkProps
 
@@ -41,15 +41,17 @@ const PageLinkUI = ({
   </ContainerComponent>
 )
 
-const PageLinkImpl = function ({ event, ...props }: Props) {
+const PageLinkImpl = function ({ event, onClick, ...props }: Props) {
   const { enabled, track } = useUmami()
 
-  return (
-    <PageLinkUI
-      {...props}
-      onClick={enabled && !!event ? () => track(event) : undefined}
-    />
-  )
+  const onLinkClick = function () {
+    if (enabled && event) {
+      track(event)
+    }
+    onClick?.()
+  }
+
+  return <PageLinkUI {...props} onClick={onLinkClick} />
 }
 
 export const PageLink = function ({
@@ -57,10 +59,11 @@ export const PageLink = function ({
   href,
   icon,
   itemContainer,
+  onClick,
   rightSection,
   row,
   text,
-}: ItemLinkProps) {
+}: ItemLinkProps & Pick<Props, 'onClick'>) {
   const pathname = usePathname()
 
   const selected =
@@ -79,8 +82,8 @@ export const PageLink = function ({
   }
 
   return (
-    <Suspense fallback={<PageLinkUI {...props} />}>
-      <PageLinkImpl event={event} {...props} />
+    <Suspense fallback={<PageLinkUI {...props} onClick={onClick} />}>
+      <PageLinkImpl event={event} onClick={onClick} {...props} />
     </Suspense>
   )
 }

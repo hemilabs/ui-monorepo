@@ -707,13 +707,16 @@
       "language": "Idioma",
       "legal-and-privacy": "Privacidad y Legales"
     },
+    "help-group": "Ayuda",
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
     "more": "Más",
     "network": "Red",
     "network-status": "Estado de la red",
     "settings": "Configuración",
+    "token-addresses": "Direcciones de tokens",
     "tunnel": "Túnel",
+    "tutorials": "Tutoriales",
     "tvl": "TVL en Hemi"
   },
   "stake-page": {

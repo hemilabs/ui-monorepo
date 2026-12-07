@@ -10,6 +10,8 @@ import { NavFlyout } from './navFlyout'
 import { NetworkSwitch } from './networkSwitch'
 import { GroupItems, GroupTitle } from './panelGroup'
 import { SocialLinks } from './socialLinks'
+import { TokenAddressesLink } from './tokenAddressesLink'
+import { TutorialsLink } from './tutorialsLink'
 
 export const MorePanel = function () {
   const t = useTranslations('navbar')
@@ -26,21 +28,30 @@ export const MorePanel = function () {
       key={networkType}
       text={t('more')}
     >
-      <GroupTitle text={t('network')} />
-      <GroupItems>
-        <HemiExplorerLink />
-        <HemiStatusLink />
-        <NetworkSwitch />
-      </GroupItems>
-      <GroupTitle text={t('build')} />
-      <GroupItems>
-        <BitcoinKitLink />
-        <DocsLink />
-      </GroupItems>
-      <GroupTitle text={t('community')} />
-      <div className="flex w-full items-center justify-between px-3 py-2">
-        <SocialLinks />
-      </div>
+      {close => (
+        <>
+          <GroupTitle text={t('help-group')} />
+          <GroupItems>
+            <TutorialsLink onClick={close} />
+            <TokenAddressesLink onClick={close} />
+          </GroupItems>
+          <GroupTitle text={t('network')} />
+          <GroupItems>
+            <HemiExplorerLink />
+            <HemiStatusLink />
+            <NetworkSwitch />
+          </GroupItems>
+          <GroupTitle text={t('build')} />
+          <GroupItems>
+            <BitcoinKitLink />
+            <DocsLink />
+          </GroupItems>
+          <GroupTitle text={t('community')} />
+          <div className="flex w-full items-center justify-between px-3 py-2">
+            <SocialLinks />
+          </div>
+        </>
+      )}
     </NavFlyout>
   )
 }

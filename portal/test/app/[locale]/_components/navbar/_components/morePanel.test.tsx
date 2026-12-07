@@ -1,5 +1,6 @@
 import { MorePanel } from 'app/[locale]/_components/navbar/_components/morePanel'
 import en from 'messages/en.json'
+import { MemoryRouter } from 'react-router'
 import { IntlProvider } from 'use-intl'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { type Locator, userEvent } from 'vitest/browser'
@@ -44,8 +45,10 @@ const clickInPanel = (locator: Locator) =>
 const renderPanel = () =>
   render(
     <IntlProvider locale="en" messages={en}>
-      <button type="button">Outside</button>
-      <MorePanel />
+      <MemoryRouter>
+        <button type="button">Outside</button>
+        <MorePanel />
+      </MemoryRouter>
     </IntlProvider>,
   )
 
@@ -67,6 +70,32 @@ describe('MorePanel', function () {
             .toBeVisible(),
       ),
     )
+  })
+
+  it('should link the Help rows to their Get started sections', async function () {
+    const screen = await renderPanel()
+
+    await screen.getByText('More').click()
+
+    await expect
+      .element(screen.getByRole('link', { name: 'Tutorials' }))
+      .toHaveAttribute('href', '/en/get-started#tutorials')
+    await expect
+      .element(screen.getByRole('link', { name: 'Token addresses' }))
+      .toHaveAttribute('href', '/en/get-started#token-addresses')
+  })
+
+  it('should close when a Help row is followed', async function () {
+    const screen = await renderPanel()
+
+    await screen.getByText('More').click()
+    await expect.element(screen.getByText('Documentation')).toBeVisible()
+
+    clickInPanel(screen.getByRole('link', { name: 'Tutorials' }))
+
+    await expect
+      .element(screen.getByText('Documentation'))
+      .not.toBeInTheDocument()
   })
 
   it('should close when clicking outside', async function () {
@@ -134,7 +163,7 @@ describe('MorePanel', function () {
     await userEvent.keyboard('{Enter}')
 
     await expect
-      .element(screen.getByRole('link', { exact: true, name: 'Explorer' }))
+      .element(screen.getByRole('link', { name: 'Tutorials' }))
       .toHaveFocus()
   })
 
@@ -144,7 +173,7 @@ describe('MorePanel', function () {
     screen.getByRole('button', { name: 'More' }).element().focus()
     await userEvent.keyboard('{Enter}')
     await expect
-      .element(screen.getByRole('link', { exact: true, name: 'Explorer' }))
+      .element(screen.getByRole('link', { name: 'Tutorials' }))
       .toHaveFocus()
 
     await userEvent.keyboard('{Escape}')
@@ -163,7 +192,7 @@ describe('MorePanel', function () {
     screen.getByRole('button', { name: 'More' }).element().focus()
     await userEvent.keyboard('{Enter}')
     await expect
-      .element(screen.getByRole('link', { exact: true, name: 'Explorer' }))
+      .element(screen.getByRole('link', { name: 'Tutorials' }))
       .toHaveFocus()
 
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}')

@@ -23,6 +23,9 @@ const Page = function () {
       >
         Switch tab
       </button>
+      <button onClick={() => navigate('/page?txHash=0x1')} type="button">
+        Push query
+      </button>
       <button onClick={() => navigate(-1)} type="button">
         Back
       </button>
@@ -105,6 +108,17 @@ describe('useScrollOnNavigation', function () {
 
     screen.getByTestId('container').element().scrollTop = 500
     await screen.getByRole('button', { name: 'Switch tab' }).click()
+    // Lets React commit a scroll, if any, before checking it stayed.
+    await new Promise(requestAnimationFrame)
+
+    expect(getScrollTop(screen)).toBe(500)
+  })
+
+  it('should leave the scroll alone when a query is pushed', async function () {
+    const screen = await renderPage()
+
+    screen.getByTestId('container').element().scrollTop = 500
+    await screen.getByRole('button', { name: 'Push query' }).click()
     // Lets React commit a scroll, if any, before checking it stayed.
     await new Promise(requestAnimationFrame)
 

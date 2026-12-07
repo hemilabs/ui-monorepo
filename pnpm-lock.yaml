@@ -328,8 +328,8 @@ importers:
         specifier: 3.0.1
         version: 3.0.1
       umami-analytics:
-        specifier: 2.0.0
-        version: 2.0.0(react@19.2.8)
+        specifier: 2.0.1
+        version: 2.0.1(react@19.2.8)
       use-intl:
         specifier: 4.11.0
         version: 4.11.0(react@19.2.8)
@@ -8523,8 +8523,8 @@ packages:
   uint8arrays@5.1.1:
     resolution: {integrity: sha512-9muQwa4wZG4dKi9gMAIBtnk2Pw87SRpvWTH6lOGm19V2Uqxr4uomUf2PGqPnWc+qs06sN8owUU4jfcoWOcfwVQ==, tarball: https://registry.npmjs.org/uint8arrays/-/uint8arrays-5.1.1.tgz}
 
-  umami-analytics@2.0.0:
-    resolution: {integrity: sha512-cF/7Sa06UTWysJhZJZEpqH/7hkVPSo5bwXzXd7RDo837oFkdrtW2BI7JiUHJqgXQUkQdCdHfV8O89DqMg7u+gg==, tarball: https://registry.npmjs.org/umami-analytics/-/umami-analytics-2.0.0.tgz}
+  umami-analytics@2.0.1:
+    resolution: {integrity: sha512-YtmtrumrThdYHwH/7wzK+5q7md1DQGXLQi3gRYRSCnaXeosmR3mCRGrkxIRoDnk+YMBeVzpwdX/Pns5XQPoR+g==, tarball: https://registry.npmjs.org/umami-analytics/-/umami-analytics-2.0.1.tgz}
     engines: {node: '>=16.9.0'}
     peerDependencies:
       react: '>=18'
@@ -18693,7 +18693,7 @@ snapshots:
     dependencies:
       multiformats: 13.4.2
 
-  umami-analytics@2.0.0(react@19.2.8):
+  umami-analytics@2.0.1(react@19.2.8):
     dependencies:
       react: 19.2.8
 

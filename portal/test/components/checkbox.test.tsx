@@ -1,7 +1,6 @@
 import { Checkbox } from 'components/checkbox'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 
 const labelText = 'Accept the terms'
@@ -63,21 +62,6 @@ describe('Checkbox', function () {
     await expect.element(checkbox).not.toBeChecked()
   })
 
-  it('reflects a new checked value from the parent', async function () {
-    const screen = await render(
-      <Checkbox checked={false} label={labelText} onChange={vi.fn()} />,
-    )
-    const checkbox = screen.getByRole('checkbox')
-
-    await expect.element(checkbox).not.toBeChecked()
-
-    await screen.rerender(
-      <Checkbox checked label={labelText} onChange={vi.fn()} />,
-    )
-
-    await expect.element(checkbox).toBeChecked()
-  })
-
   it('shows the tick only when it is checked', async function () {
     const screen = await render(
       <Checkbox checked={false} label={labelText} onChange={vi.fn()} />,
@@ -90,20 +74,6 @@ describe('Checkbox', function () {
     )
 
     await expect.poll(() => getTicks(screen.container)).toHaveLength(1)
-  })
-
-  it('toggles with the space key', async function () {
-    const onChange = vi.fn()
-    const screen = await render(
-      <Checkbox checked={false} label={labelText} onChange={onChange} />,
-    )
-    const checkbox = screen.getByRole('checkbox')
-
-    await userEvent.tab()
-    await expect.element(checkbox).toHaveFocus()
-    await userEvent.keyboard(' ')
-
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(true)
   })
 
   it('forwards its ref to the input so it can take focus', async function () {

@@ -18,17 +18,41 @@ describe('utils/sentry', function () {
       expect(isWalletNoise(consoleEvent('message', record), {})).toBe(true)
     })
 
-    it('should keep objects with a context but no numeric level', function () {
-      expect(isWalletNoise(consoleEvent({ context: 'portal' }), {})).toBe(false)
+    it('should drop Reown configuration logs', function () {
       expect(
-        isWalletNoise(consoleEvent({ context: 'portal', level: 'error' }), {}),
+        isWalletNoise(
+          consoleEvent(
+            '[Reown Config] Failed to fetch remote project configuration.',
+            Object.assign(new Error('Failed to fetch'), { name: 'TypeError' }),
+          ),
+          {},
+        ),
+      ).toBe(true)
+    })
+
+    it('should keep console events without Reown configuration prefixes', function () {
+      expect(
+        isWalletNoise(
+          consoleEvent('Failed to fetch remote project configuration'),
+          {},
+        ),
       ).toBe(false)
+    })
+
+    it('should drop WalletConnect server-busy logs without a numeric level', function () {
+      expect(
+        isWalletNoise(consoleEvent({ context: 'client' }, 'server-busy'), {}),
+      ).toBe(true)
     })
 
     it('should keep objects with a non string context', function () {
       expect(isWalletNoise(consoleEvent({ context: 1, level: 50 }), {})).toBe(
         false,
       )
+    })
+
+    it('should keep objects without a context', function () {
+      expect(isWalletNoise(consoleEvent({ level: 50 }), {})).toBe(false)
     })
 
     it('should keep console events with only primitive arguments', function () {

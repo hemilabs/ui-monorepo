@@ -8,15 +8,13 @@ const getQuery = function (q: UrlObject['query']): Record<string, string> {
 
   if (typeof q === 'string') {
     const searchParams = new URLSearchParams(q)
-    for (const [key, value] of searchParams.entries()) {
+    Array.from(searchParams.entries()).forEach(function ([key, value]) {
       query[key] = value
-    }
+    })
   } else if (typeof q === 'object' && q !== null) {
-    for (const key in q) {
-      if (q[key] !== undefined && q[key] !== null) {
-        query[key] = String(q[key])
-      }
-    }
+    Object.entries(q).forEach(function ([key, value]) {
+      if (value !== undefined && value !== null) query[key] = String(value)
+    })
   }
 
   return query

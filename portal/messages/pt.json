@@ -15,6 +15,7 @@
     "cancel": "Cancelar",
     "close": "Fechar",
     "close-notification": "Fechar a notificação",
+    "close-warning": "Fechar o aviso",
     "connect-to-network": "Conectar à {network}",
     "connect-wallet": "Conectar Carteira",
     "connect-wallets": "Conectar Carteiras",
@@ -66,6 +67,7 @@
     "your-wallet-not-connected": "A sua carteira não está conectada"
   },
   "connect-wallets": {
+    "back": "Voltar",
     "btc-wallet": "Carteira BTC",
     "btc-wallet-requirement": "Uma carteira Bitcoin é necessária apenas se transferir ativos entre Bitcoin e Hemi.",
     "connect-btc-wallet": "Conectar a sua Carteira BTC",
@@ -481,10 +483,28 @@
     "claim-rewards-successful": "Recompensas reclamadas com sucesso",
     "drawer": {
       "approving": "A aprovar {symbol}",
+      "auto-relock": {
+        "apy": "TEA",
+        "decays-to-zero": "Cai para 0 em {date}",
+        "legend-added-by-auto-relock": "Adicionado pelo rebloqueio automático",
+        "legend-after-disabling": "Depois de desativar",
+        "legend-today": "Hoje",
+        "legend-with-auto-relock": "Com rebloqueio automático",
+        "stays-at": "Fica em {votingPower}",
+        "step": "Atualizar o rebloqueio automático"
+      },
       "claim-position-rewards": "Reclamar recompensas da posição #{tokenId}",
       "claim-position-rewards-epochs": "Reclamar recompensas da posição #{tokenId}, épocas {fromEpoch}-{toEpoch}",
       "claim-rewards": "Reclamar recompensas",
       "claim-rewards-epochs": "Reclamar recompensas, épocas {fromEpoch}-{toEpoch}",
+      "disable-auto-relock": {
+        "heading": "Desativar rebloqueio automático",
+        "subheading": "Sua posição deixa de renovar a duração a cada época, então a contagem até o desbloqueio recomeça de onde está agora."
+      },
+      "enable-auto-relock": {
+        "heading": "Ativar rebloqueio automático",
+        "subheading": "Sua posição mantém a duração atual para sempre, como se você a estendesse uma época a cada época. Desligue e a contagem recomeça."
+      },
       "increase-amount": {
         "heading": "Adicionar ${symbol} a este bloqueio",
         "subheading": "Deposite ${symbol} adicionais em seu bloqueio existente para aumentar sua quantidade de stake e poder de governança."
@@ -512,6 +532,7 @@
       "after-unlock": "após o desbloqueio",
       "apy": "{percentage} TEA",
       "carried-from": "Com base na época {epoch}, a última financiada.",
+      "countdown-paused": "Contagem pausada",
       "enter-minimum-amount": "Insira pelo menos {amount} {symbol} para ver sua estimativa.",
       "first-year": "no primeiro ano",
       "load-failed": "Não foi possível carregar os dados de recompensas.",
@@ -542,6 +563,8 @@
     "form": {
       "approve-and-stake": "Aprovar e Fazer Stake",
       "approximate": "~{percentage}",
+      "auto-relock": "Rebloqueio automático",
+      "auto-relock-tooltip": "Sua posição mantém a duração atual para sempre, como se você a estendesse uma época a cada época. Desligue e a contagem recomeça.",
       "custom": "Personalizado",
       "days": "{days, plural, one {{days} dia} other {{days} dias}}",
       "expire-date": "Data de vencimento:",
@@ -555,6 +578,8 @@
       "title": "Stake",
       "unlocking": "Desbloqueando...",
       "use-or": "Use <min></min> ou <max></max>",
+      "voting-power-decays": "Cai para 0 em {date}",
+      "voting-power-stays": "Fica constante enquanto o rebloqueio automático estiver ativado",
       "years": "{years, plural, one {{years} ano} other {{years} anos}}"
     },
     "get-started": {
@@ -617,17 +642,23 @@
       "add-liquidity-to-lockup": "Adicionar ${symbol} a este bloqueio",
       "add-time-available-on": "Disponível em {date}",
       "add-time-to-lockup": "Adicionar tempo a este bloqueio",
+      "auto-relock": "Rebloqueio automático",
+      "auto-relock-off": "Desativado",
+      "auto-relock-on": "Ativado",
       "burned": "Queimado",
       "claim": "Reclamar",
       "claim-all-rewards": "Reclamar todas as recompensas",
       "claiming": "Reclamando...",
       "claiming-paused": "A reivindicação de recompensas está pausada",
       "could-not-load-positions": "Não foi possível carregar suas posições",
+      "disable-auto-relock": "Desativar rebloqueio automático",
+      "enable-auto-relock": "Ativar rebloqueio automático",
       "get-started": "Comece a fazer stake com seu ${symbol}",
       "get-started-burned": "As suas posições queimadas aparecerão aqui assim que os seus períodos de bloqueio terminarem.",
       "locked-amount": "Quantidade Bloqueada",
       "lockup": "Bloqueio",
       "lockup-tooltip": "Bloqueio de {duration}, desbloqueia em {date}",
+      "lockup-tooltip-auto-relock": "O rebloqueio automático mantém o bloqueio em {duration}. Desligue e desbloqueia em {date}.",
       "no-hemi-burned": "Ainda não há posições queimadas",
       "no-hemi-staked": "Sem ${symbol} staked",
       "on": "Em {date}",
@@ -635,6 +666,7 @@
       "position-delegated-to-you": "Posição delegada para você",
       "rewards": "Recompensas",
       "rewards-available": "{count, plural, one {# disponível} other {# disponíveis}}",
+      "transaction-in-progress": "Há uma transação em andamento para este bloqueio",
       "unlock": "Desbloquear",
       "unlocks-on": "Desbloqueia em {date}",
       "you-delegated-this-position": "Você delegou esta posição",
@@ -656,7 +688,9 @@
     "agree-to-terms-and-policy": "Ao utilizar esta aplicação, concorda com os <terms>Termos de Utilização</terms> e a <policy>Política de Privacidade</policy>",
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
+    "build": "Desenvolver",
     "by-vetro": "pela Vetro",
+    "community": "Comunidade",
     "data-attribution": "Dados fornecidos por <link>CoinMarketCap.com</link>",
     "dex": {
       "aggregators": "Agregadores",
@@ -674,6 +708,7 @@
     },
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
+    "more": "Mais",
     "network": "Rede",
     "network-status": "Estado da rede",
     "tunnel": "Túnel",
@@ -736,7 +771,11 @@
       "bitcoin-receiving-address-description": "O {symbol} retirado é enviado para o endereço da sua carteira Bitcoin conectada, ou para o endereço personalizado que você inserir.",
       "custom-address": "Endereço personalizado",
       "custom-address-placeholder": "Endereço de Bitcoin...",
+      "evm-custom-address-placeholder": "Endereço EVM...",
+      "evm-receiving-address": "Endereço de receção {network}",
+      "evm-receiving-address-description": "O {symbol} retirado é enviado para o endereço da sua carteira EVM conectada, ou para o endereço personalizado que você inserir.",
       "from-network": "Da Rede",
+      "hemi-custom-receiving-address-description": "O {symbol} depositado é enviado para o endereço da sua carteira EVM conectada, ou para o endereço personalizado que você inserir.",
       "hemi-receiving-address": "Endereço de receção Hemi",
       "hemi-receiving-address-description": "O {symbol} depositado é enviado para o endereço associado à sua carteira EVM conectada.",
       "hemi-tunnel": "Hemi túnel",

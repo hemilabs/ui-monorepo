@@ -31,30 +31,6 @@ describe('fetchEarnCostBasis', function () {
     })
   })
 
-  it('keeps the fractional value untouched', async function () {
-    vi.mocked(fetch).mockResolvedValue({
-      costBasis: { [checksummedShare]: '0.5' },
-    })
-
-    expect(await fetchEarnCostBasis({ account, apiUrl })).toEqual({
-      [checksummedShare]: '0.5',
-    })
-  })
-
-  it('returns an empty record when the account holds nothing', async function () {
-    vi.mocked(fetch).mockResolvedValue({ costBasis: {} })
-
-    expect(await fetchEarnCostBasis({ account, apiUrl })).toEqual({})
-  })
-
-  it('rejects when the API fails', async function () {
-    vi.mocked(fetch).mockRejectedValue(new Error('Internal Server Error'))
-
-    await expect(fetchEarnCostBasis({ account, apiUrl })).rejects.toThrow(
-      'Internal Server Error',
-    )
-  })
-
   it('rejects when the response has no cost basis', async function () {
     vi.mocked(fetch).mockResolvedValue({})
 

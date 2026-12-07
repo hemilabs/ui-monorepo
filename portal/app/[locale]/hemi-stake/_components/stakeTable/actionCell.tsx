@@ -1,6 +1,7 @@
 import { useOnClickOutside } from '@hemilabs/react-hooks/useOnClickOutside'
 import { useWindowSize } from '@hemilabs/react-hooks/useWindowSize'
 import { Row } from '@tanstack/react-table'
+import { featureFlags } from 'app/featureFlags'
 import { Tooltip } from 'components/tooltip'
 import { useFormat } from 'hooks/useFormat'
 import { useHemiToken } from 'hooks/useHemiToken'
@@ -14,13 +15,20 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { type StakingPosition } from 'types/stakingDashboard'
+import {
+  type StakingPosition,
+  StakingPositionStatus,
+} from 'types/stakingDashboard'
 import { useTranslations } from 'use-intl'
-import { formatUnits } from 'viem'
+import { type Address, formatUnits, isAddressEqual } from 'viem'
+import { useAccount } from 'wagmi'
 
 import { useStakingDashboard } from '../../_context/stakingDashboardContext'
 import { useDrawerStakingQueryString } from '../../_hooks/useDrawerStakingQueryString'
+import { useIsOperatingPosition } from '../../_hooks/usePositionOperation'
+import { AutoRelockIcon } from '../../_icons/autoRelockIcon'
 import { PlusIcon } from '../../_icons/plusIcon'
+import { canEnableAutoRelock } from '../../_utils/autoRelockEligibility'
 import {
   getExtensionAvailableAt,
   getUnlockInfo,
@@ -77,6 +85,34 @@ const ActionItem = function ({
   )
 }
 
+const AutoRelockActionItem = function ({
+  autoRelock,
+  enabled,
+  onClick,
+  tooltip,
+}: {
+  autoRelock: boolean
+  enabled: boolean
+  onClick: VoidFunction
+  tooltip?: string
+}) {
+  const t = useTranslations('hemi-stake')
+  if (!featureFlags.enableHemiStakeAutoRelock) {
+    return null
+  }
+  return (
+    <ActionItem
+      enabled={enabled}
+      icon={<AutoRelockIcon />}
+      label={t(
+        autoRelock ? 'table.disable-auto-relock' : 'table.enable-auto-relock',
+      )}
+      onClick={onClick}
+      tooltip={tooltip}
+    />
+  )
+}
+
 type Props = {
   row: Row<StakingPosition>
 }
@@ -84,7 +120,7 @@ type Props = {
 export function ActionCell({ row }: Props) {
   const t = useTranslations('hemi-stake')
   const { formatDate } = useFormat()
-  const { decimals, symbol } = useHemiToken()
+  const { chainId, decimals, symbol } = useHemiToken()
   const [isOpen, setIsOpen] = useState(false)
   const buttonRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -96,10 +132,21 @@ export function ActionCell({ row }: Props) {
   }, menuRef)
   const [menuPosition, setMenuPosition] = useState({ left: 0, top: 0 })
   const { height: viewportHeight, width: viewportWidth } = useWindowSize()
-  const { updateStakingDashboardOperation } = useStakingDashboard()
+  const { startStakingDashboardOperation } = useStakingDashboard()
   const { setDrawerQueryString } = useDrawerStakingQueryString()
 
-  const { amount, lockTime, timestamp, tokenId } = row.original
+  const {
+    amount,
+    autoRelock,
+    effectiveLockEnd,
+    forfeitable,
+    owner,
+    status,
+    tokenId,
+    transferable,
+  } = row.original
+  const { address } = useAccount()
+  const isOperating = useIsOperatingPosition({ chainId, tokenId })
 
   const MENU_OFFSET = 4
 
@@ -167,15 +214,14 @@ export function ActionCell({ row }: Props) {
 
   const { currentTimeInSeconds, timeRemainingSeconds, unlockTime } =
     getUnlockInfo({
-      lockTime,
-      timestamp,
+      unlockTime: effectiveLockEnd,
     })
   const extensionAvailableAt = getExtensionAvailableAt(unlockTime)
   const canExtend = currentTimeInSeconds >= extensionAvailableAt
 
   function handleIncreaseAmount() {
     closeAndFocusTrigger()
-    updateStakingDashboardOperation({
+    startStakingDashboardOperation({
       input: '0',
       stakingPosition: {
         amount,
@@ -187,18 +233,61 @@ export function ActionCell({ row }: Props) {
 
   function handleIncreaseUnlockTime() {
     closeAndFocusTrigger()
-    updateStakingDashboardOperation({
+    startStakingDashboardOperation({
       input: formatUnits(amount, decimals),
       inputDays: minDays.toString(),
       lockupDays: minDays,
       stakingPosition: {
         amount,
-        lockTime,
-        timestamp,
+        effectiveLockEnd,
         tokenId,
       },
     })
     setDrawerQueryString('increasingUnlockTime')
+  }
+
+  const isActive = status === StakingPositionStatus.ACTIVE
+  const isWalletOwner = !!address && isAddressEqual(owner as Address, address)
+  const canOperate = isWalletOwner && timeRemainingSeconds > 0 && !isOperating
+  const canAutoRelock =
+    canOperate &&
+    isActive &&
+    (autoRelock ||
+      canEnableAutoRelock({
+        effectiveLockEnd,
+        forfeitable,
+        now: currentTimeInSeconds,
+        transferable,
+      }))
+
+  function handleToggleAutoRelock() {
+    closeAndFocusTrigger()
+    startStakingDashboardOperation({
+      autoRelock,
+      stakingPosition: {
+        amount,
+        effectiveLockEnd,
+        tokenId,
+        transferable,
+      },
+    })
+    setDrawerQueryString('togglingAutoRelock')
+  }
+
+  const operatingTooltip = isOperating
+    ? t('table.transaction-in-progress')
+    : undefined
+
+  const getAddTimeTooltip = function () {
+    if (isOperating) {
+      return t('table.transaction-in-progress')
+    }
+    if (canExtend) {
+      return undefined
+    }
+    return t('table.add-time-available-on', {
+      date: formatDate(new Date(extensionAvailableAt * 1000)),
+    })
   }
 
   return (
@@ -221,23 +310,24 @@ export function ActionCell({ row }: Props) {
             style={{ left: menuPosition.left, top: menuPosition.top }}
           >
             <ActionItem
-              enabled={timeRemainingSeconds > 0}
+              enabled={canOperate}
               icon={<PlusIcon />}
               label={t('table.add-liquidity-to-lockup', { symbol })}
               onClick={handleIncreaseAmount}
+              tooltip={operatingTooltip}
             />
             <ActionItem
-              enabled={timeRemainingSeconds > 0 && canExtend}
+              enabled={canOperate && canExtend}
               icon={<PlusIcon />}
               label={t('table.add-time-to-lockup')}
               onClick={handleIncreaseUnlockTime}
-              tooltip={
-                canExtend
-                  ? undefined
-                  : t('table.add-time-available-on', {
-                      date: formatDate(new Date(extensionAvailableAt * 1000)),
-                    })
-              }
+              tooltip={getAddTimeTooltip()}
+            />
+            <AutoRelockActionItem
+              autoRelock={autoRelock}
+              enabled={canAutoRelock}
+              onClick={handleToggleAutoRelock}
+              tooltip={operatingTooltip}
             />
           </div>,
           document.body,

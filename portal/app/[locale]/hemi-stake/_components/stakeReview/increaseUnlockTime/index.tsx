@@ -20,6 +20,7 @@ import { formatUnits } from 'viem'
 import { useStakingDashboard } from '../../../_context/stakingDashboardContext'
 import { useEstimateIncreaseUnlockTimeFees } from '../../../_hooks/useEstimateIncreaseUnlockTimeFees'
 import { useIncreaseUnlockTime } from '../../../_hooks/useIncreaseUnlockTime'
+import { useIsOperatingPosition } from '../../../_hooks/usePositionOperation'
 import {
   getMinExtensionDays,
   getUnlockInfo,
@@ -52,7 +53,7 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
   // stakingDashboardOperation and stakingPosition will always be defined here
   const { input, inputDays, lockupDays, stakingPosition, transactionHash } =
     stakingDashboardOperation!
-  const { lockTime, timestamp, tokenId } = stakingPosition!
+  const { effectiveLockEnd, tokenId } = stakingPosition!
 
   const stakingDashboardStatus =
     stakingDashboardOperation?.status ?? StakingDashboardStatus.STAKE_TX_PENDING
@@ -148,32 +149,36 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
     return map[callStatus]
   }
 
-  const { isPending: isRunningOperation, mutate: increaseUnlockTime } =
-    useIncreaseUnlockTime({
-      lockupDays: lockupDays!,
-      on(emitter) {
-        emitter.on('user-signed-increase-unlock-time', () =>
-          setOperationRunning('staking'),
-        )
-        emitter.on('increase-unlock-time-transaction-succeeded', function () {
+  const isRunningOperation = useIsOperatingPosition({
+    chainId: token.chainId,
+    tokenId: tokenId!,
+  })
+
+  const { mutate: increaseUnlockTime } = useIncreaseUnlockTime({
+    lockupDays: lockupDays!,
+    on(emitter, operation) {
+      emitter.on('user-signed-increase-unlock-time', () =>
+        setOperationRunning('staking'),
+      )
+      emitter.on('increase-unlock-time-transaction-succeeded', function () {
+        if (operation.isCurrent()) {
           resetStateAfterOperation()
-        })
-        emitter.on('increase-unlock-time-settled', () =>
-          setOperationRunning('staked'),
-        )
-      },
-      token,
-      tokenId: tokenId!,
-      updateStakingDashboardOperation,
-    })
+        }
+      })
+      emitter.on('increase-unlock-time-settled', () =>
+        setOperationRunning('staked'),
+      )
+    },
+    token,
+    tokenId: tokenId!,
+  })
 
   const getMinLocked = function () {
-    if (lockTime === undefined || timestamp === undefined) {
+    if (effectiveLockEnd === undefined) {
       return minDays
     }
     const { currentTimeInSeconds, unlockTime } = getUnlockInfo({
-      lockTime,
-      timestamp,
+      unlockTime: effectiveLockEnd,
     })
     return (
       getMinExtensionDays({ lockEnd: unlockTime, now: currentTimeInSeconds }) ??

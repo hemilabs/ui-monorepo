@@ -122,7 +122,7 @@ export const RetryFailedDeposit = function ({
     }
 
     setOperationRunning('depositing')
-    if ((await refreshTermsStep()) !== 'accepted') {
+    if ((await refreshTermsStep().catch(() => undefined)) !== 'accepted') {
       setOperationRunning('idle')
       onTermsRequired()
       return

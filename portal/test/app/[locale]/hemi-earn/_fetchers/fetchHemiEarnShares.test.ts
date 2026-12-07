@@ -90,12 +90,12 @@ const seed = function (
     gatewayForRemoteShareQueryOptions(remoteShareAddress).queryKey,
     gateway,
   )
-  for (const token of tokens) {
+  tokens.forEach(function (token) {
     queryClient.setQueryData(
       getUseTokenQueryKey(token.address, token.chainId),
       token,
     )
-  }
+  })
 }
 
 describe('app/[locale]/hemi-earn/_fetchers/fetchHemiEarnShares', function () {

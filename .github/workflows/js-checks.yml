@@ -13,6 +13,6 @@ permissions:
 
 jobs:
   js-checks:
-    uses: hemilabs/.github/.github/workflows/js-checks-pnpm.yml@f81a238ced1197d3e7ce682b277fe2df4f5c8c7a
+    uses: hemilabs/.github/.github/workflows/js-checks-pnpm.yml@6fd9422b57c759b4002957621c307d59a2c74edf # v1.5.0
     with:
       runs-on: ubuntu-24.04

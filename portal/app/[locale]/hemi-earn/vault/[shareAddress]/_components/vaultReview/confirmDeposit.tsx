@@ -125,7 +125,7 @@ export const ConfirmDeposit = function () {
       return
 
     setOperationRunning('depositing')
-    if ((await refreshTermsStep()) !== 'accepted') {
+    if ((await refreshTermsStep().catch(() => undefined)) !== 'accepted') {
       setOperationRunning('idle')
       return
     }

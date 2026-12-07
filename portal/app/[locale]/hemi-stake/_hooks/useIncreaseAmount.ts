@@ -2,12 +2,12 @@ import { useEnsureConnectedTo } from '@hemilabs/react-hooks/useEnsureConnectedTo
 import { useNativeBalance } from '@hemilabs/react-hooks/useNativeBalance'
 import { useUpdateNativeBalanceAfterReceipt } from '@hemilabs/react-hooks/useUpdateNativeBalanceAfterReceipt'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { featureFlags } from 'app/featureFlags'
 import { EventEmitter } from 'events'
 import { getTokenBalanceQueryKey } from 'hooks/useBalance'
 import { useHemiWalletClient } from 'hooks/useHemiClient'
 import { useUmami } from 'hooks/useUmami'
 import {
-  type StakingDashboardOperation,
   StakingDashboardStatus,
   type StakingDashboardToken,
 } from 'types/stakingDashboard'
@@ -17,21 +17,29 @@ import { getVeHemiContractAddress, IncreaseAmountEvents } from 've-hemi-actions'
 import { increaseAmount } from 've-hemi-actions/actions'
 import { useAccount } from 'wagmi'
 
+import { useStakingDashboard } from '../_context/stakingDashboardContext'
 import { updatePosition } from '../_utils/positionsCache'
 
 import { getDelegatedAwayQueryKeyPrefix } from './useDelegatedAway'
 import { getPositionDelegationDetailsQueryKey } from './usePositionDelegationDetails'
+import {
+  getPositionOperationMutationKey,
+  isOperatingPosition,
+} from './usePositionOperation'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { invalidateRewardsForecastInputs } from './useRewardsForecastInputs'
+import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
 import { getStakingPositionsQueryKey } from './useStakingPositions'
 import { getTotalVotingPowerQueryKey } from './useTotalVotingPower'
 
 type UseIncreaseAmount = {
   input: string
-  on?: (emitter: EventEmitter<IncreaseAmountEvents>) => void
+  on?: (
+    emitter: EventEmitter<IncreaseAmountEvents>,
+    operation: BoundStakingDashboardOperation,
+  ) => void
   token: StakingDashboardToken
   tokenId: bigint
-  updateStakingDashboardOperation: (payload?: StakingDashboardOperation) => void
 }
 
 export const useIncreaseAmount = function ({
@@ -39,8 +47,8 @@ export const useIncreaseAmount = function ({
   on,
   token,
   tokenId,
-  updateStakingDashboardOperation,
 }: UseIncreaseAmount) {
+  const { bindStakingDashboardOperation } = useStakingDashboard()
   const { track } = useUmami()
   const { address } = useAccount()
   const ensureConnectedTo = useEnsureConnectedTo()
@@ -76,8 +84,10 @@ export const useIncreaseAmount = function ({
     tokenAddress: token.address,
   })
 
-  return useMutation({
-    mutationFn: async function runIncreaseAmount() {
+  const mutation = useMutation({
+    mutationFn: async function runIncreaseAmount(
+      operation: BoundStakingDashboardOperation,
+    ) {
       await ensureConnectedTo(token.chainId)
 
       if (!address) {
@@ -88,12 +98,13 @@ export const useIncreaseAmount = function ({
         account: address,
         additionalAmount: amount,
         approvalAdditionalAmount: amount,
+        autoRelockSupported: featureFlags.enableHemiStakeAutoRelock,
         tokenId,
         walletClient: hemiWalletClient!,
       })
 
       emitter.on('user-signed-approve', function (approvalTxHash) {
-        updateStakingDashboardOperation({
+        operation.update({
           approvalTxHash,
           status: StakingDashboardStatus.APPROVAL_TX_PENDING,
           transactionHash: undefined,
@@ -101,13 +112,13 @@ export const useIncreaseAmount = function ({
       })
 
       emitter.on('user-signing-approve-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.APPROVAL_TX_FAILED,
         })
       })
 
       emitter.on('approve-transaction-reverted', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.APPROVAL_TX_FAILED,
         })
 
@@ -116,7 +127,7 @@ export const useIncreaseAmount = function ({
         track?.('hemi stake - approve increase amount reverted')
       })
       emitter.on('approve-transaction-succeeded', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.APPROVAL_TX_COMPLETED,
         })
 
@@ -124,7 +135,7 @@ export const useIncreaseAmount = function ({
         queryClient.invalidateQueries({ queryKey: allowanceQueryKey })
       })
       emitter.on('user-signed-increase-amount', function (transactionHash) {
-        updateStakingDashboardOperation({
+        operation.update({
           stakingPosition: { amount, tokenId },
           status: StakingDashboardStatus.STAKE_TX_PENDING,
           transactionHash,
@@ -133,14 +144,14 @@ export const useIncreaseAmount = function ({
         track?.('hemi stake - signed increase amount')
       })
       emitter.on('user-signing-increase-amount-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - signing increase amount error')
       })
       emitter.on('increase-amount-transaction-succeeded', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_CONFIRMED,
         })
 
@@ -197,7 +208,7 @@ export const useIncreaseAmount = function ({
         track?.('hemi stake - increase amount success')
       })
       emitter.on('increase-amount-transaction-reverted', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
@@ -208,38 +219,42 @@ export const useIncreaseAmount = function ({
       })
 
       emitter.on('increase-amount-failed-validation', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - increase amount failed validation')
       })
       emitter.on('approve-failed', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.APPROVAL_TX_FAILED,
         })
 
         track?.('hemi stake - approve increase amount failed')
       })
       emitter.on('increase-amount-failed', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - increase amount failed')
       })
       emitter.on('unexpected-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - unexpected error')
       })
 
-      on?.(emitter)
+      on?.(emitter, operation)
 
       return promise
     },
+    mutationKey: getPositionOperationMutationKey({
+      chainId: token.chainId,
+      tokenId,
+    }),
     onSettled() {
       // Do not return the promises here. Doing so will delay the resolution of
       // the mutation, which will cause the UI to be out of sync until balances are re-validated.
@@ -253,4 +268,17 @@ export const useIncreaseAmount = function ({
       })
     },
   })
+
+  return {
+    ...mutation,
+    mutate(options?: Parameters<typeof mutation.mutate>[1]) {
+      if (
+        isOperatingPosition(queryClient, { chainId: token.chainId, tokenId })
+      ) {
+        return false
+      }
+      mutation.mutate(bindStakingDashboardOperation(), options)
+      return true
+    },
+  }
 }

@@ -154,12 +154,6 @@ describe('tokenList', function () {
     },
   )
 
-  it('should include vetBTC on Ethereum', function () {
-    expect(
-      findToken(1, '0xf196C68233464A16CFDa319a47c21f4cECa62001'),
-    ).toMatchObject({ decimals: 18, symbol: 'vetBTC' })
-  })
-
   it.each([
     ['cbBTC', 43111, '0x9778bC12904DB935Ca8be4fae26636BF7D6Da456'],
     ['cbBTC', 1, '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf'],

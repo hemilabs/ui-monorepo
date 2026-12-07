@@ -1,4 +1,3 @@
-import { useOnClickOutside } from '@hemilabs/react-hooks/useOnClickOutside'
 import { useWindowSize } from '@hemilabs/react-hooks/useWindowSize'
 import { CheckMark } from 'components/icons/checkMark'
 import { Chevron } from 'components/icons/chevron'
@@ -10,7 +9,7 @@ import {
   useNetworkType,
 } from 'hooks/useNetworkType'
 import { useUmami } from 'hooks/useUmami'
-import { useState, Suspense, useRef, ComponentProps } from 'react'
+import { useEffect, useState, Suspense, useRef, ComponentProps } from 'react'
 import ReactDOM from 'react-dom'
 import { screenBreakpoints } from 'styles'
 import { useTranslations } from 'use-intl'
@@ -29,18 +28,16 @@ const SwitchUI = function ({
   isOpen = false,
   network,
   row: RowComponent = Row,
-  setIsOpen,
 }: Omit<Props, 'itemContainer'> & {
   isOpen?: boolean
   network: NetworkType
-  setIsOpen?: React.Dispatch<React.SetStateAction<boolean>>
 }) {
   const t = useTranslations('navbar')
 
   const getNetworkText = () => network[0].toUpperCase() + network.slice(1)
 
   return (
-    <RowComponent onClick={() => setIsOpen?.(open => !open)}>
+    <RowComponent>
       <IconContainer
         selected={isOpen}
         selectedClassName="[&_svg>path]:fill-neutral-950"
@@ -72,10 +69,38 @@ const NetworkSwitchImpl = function ({
 }: Props) {
   const [networkType, setNetworkType] = useNetworkType()
   const [isOpen, setIsOpen] = useState(false)
-  const ref = useOnClickOutside<HTMLDivElement>(() => setIsOpen(false))
+  const dropdownRef = useRef<HTMLDivElement>(null)
   const menuContainerRef = useRef<HTMLDivElement>(null)
   const { track } = useUmami()
   const { width } = useWindowSize()
+
+  useEffect(
+    function closeOnPressOutsideOrScroll() {
+      if (!isOpen) {
+        return undefined
+      }
+      const closeOnPressOutside = function (e: Event) {
+        const target = e.target as Node
+        if (
+          dropdownRef.current?.contains(target) ||
+          menuContainerRef.current?.contains(target)
+        ) {
+          return
+        }
+        setIsOpen(false)
+      }
+      const close = () => setIsOpen(false)
+      document.addEventListener('mousedown', closeOnPressOutside, true)
+      document.addEventListener('touchstart', closeOnPressOutside, true)
+      window.addEventListener('scroll', close, true)
+      return function () {
+        document.removeEventListener('mousedown', closeOnPressOutside, true)
+        document.removeEventListener('touchstart', closeOnPressOutside, true)
+        window.removeEventListener('scroll', close, true)
+      }
+    },
+    [isOpen],
+  )
 
   const selectNetwork = function (type: NetworkType) {
     setNetworkType(type)
@@ -98,41 +123,29 @@ const NetworkSwitchImpl = function ({
         top,
       }
     }
-    if (width < screenBreakpoints.lg) {
-      // menu container is slightly displaced to the right due to the drawer
-      return {
-        left: '1rem',
-        top,
-      }
-    }
-    // menu container here is completely to the left
     return {
-      left: '0.5rem',
+      left: rect.left,
       top,
+      width: rect.width,
     }
   }
 
   return (
     <ContainerComponent
-      onClick={() => setIsOpen(true)}
+      onClick={() => setIsOpen(open => !open)}
       ref={menuContainerRef}
       selected={isOpen}
       selectedClassName="bg-neutral-100"
     >
-      <SwitchUI
-        isOpen={isOpen}
-        network={networkType}
-        setIsOpen={setIsOpen}
-        {...props}
-      />
+      <SwitchUI isOpen={isOpen} network={networkType} {...props} />
       {isOpen &&
         document.body &&
         ReactDOM.createPortal(
           <div
-            className="absolute z-40 md:w-50 lg:fixed"
+            className="absolute z-40 md:fixed"
             onMouseDown={e => e.stopPropagation()}
             onTouchStart={e => e.stopPropagation()}
-            ref={ref}
+            ref={dropdownRef}
             style={getDropdownPosition()}
           >
             <Menu

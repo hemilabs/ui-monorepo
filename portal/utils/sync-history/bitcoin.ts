@@ -187,6 +187,7 @@ export const createBitcoinSync = function ({
       startVaultArrayIndex === -1 ? 0 : startVaultArrayIndex
     const vaultsToProcess = vaultIndexes.slice(validStartIndex)
 
+    // eslint-disable-next-line no-restricted-syntax -- sequential vault reads preserve sync ordering
     for (const [vaultArrayIndex, vaultIndex] of vaultsToProcess.entries()) {
       debug(
         'Processing vault index %s (%s/%s)',

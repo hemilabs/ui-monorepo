@@ -10,7 +10,7 @@ import {
 } from 'viem'
 
 import { scriptArgs } from './cli.ts'
-import { defaultDeployerPk, defaultForkUrl } from './constants.ts'
+import { agentProd, defaultDeployerPk, defaultForkUrl } from './constants.ts'
 import { buildClients } from './rpcClients.ts'
 
 const actionValues = ['cancel', 'retry'] as const
@@ -35,14 +35,14 @@ const log = (msg: string) => console.log(`[${stamp()}] [keeper] ${msg}`)
 
 function printUsage() {
   console.error(
-    'Usage: pnpm --filter portal sandbox:hemi-earn -- keeper --action <cancel|retry> --agent 0x… --request-id N [flags]',
+    'Usage: pnpm --filter portal sandbox:hemi-earn -- keeper --action <cancel|retry> --request-id N [flags]',
   )
   console.error('  --action ACTION         cancel | retry (required)')
   console.error(
-    '  -a, --agent ADDR        Agent address printed by setup (required)',
+    '  -i, --request-id ID     uint256 requestId to act on (required)',
   )
   console.error(
-    '  -i, --request-id ID     uint256 requestId to act on (required)',
+    `  [-a, --agent ADDR]      Agent address (default ${agentProd})`,
   )
   console.error(
     '  [--value WEI]           msg.value in wei (default 0; top-up under strict-fee mode)',
@@ -92,9 +92,9 @@ function parseKeeperArgs(argv: string[]) {
     strict: true,
   })
 
-  const agent = values.agent as Address | undefined
+  const agent = (values.agent as Address | undefined) ?? agentProd
   const rawId = values['request-id']
-  if (!isAction(values.action) || !agent || !isAddress(agent) || !rawId) {
+  if (!isAction(values.action) || !isAddress(agent) || !rawId) {
     printUsage()
     process.exit(1)
   }

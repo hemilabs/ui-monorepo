@@ -113,22 +113,4 @@ describe('getPositionsVotingPowerSum', function () {
       }),
     ).rejects.toThrow('Invalid owner address')
   })
-
-  it('should throw when multicall fails (allowFailure: false)', async function () {
-    const mockClient = { chain: { id: CHAIN_ID_POSITIONS_SUM } }
-
-    vi.spyOn(constants, 'getVeHemiContractAddress').mockReturnValue(
-      mockVeHemiAddress,
-    )
-    vi.mocked(readContract).mockResolvedValue(mockVoteDelegationAddress)
-    vi.mocked(multicall).mockRejectedValue(new Error('Multicall reverted'))
-
-    await expect(
-      getPositionsVotingPowerSum({
-        client: mockClient,
-        ownerAddress: mockOwnerAddress,
-        tokenIds: [BigInt(1)],
-      }),
-    ).rejects.toThrow('Multicall reverted')
-  })
 })

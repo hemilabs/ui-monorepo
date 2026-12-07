@@ -1,3 +1,4 @@
+import { featureFlags } from 'app/featureFlags'
 import { lazyWithFallback } from 'components/lazyWithFallback'
 import { type Toast } from 'components/toast'
 import { ToastLoader } from 'components/toast/toastLoader'
@@ -63,9 +64,12 @@ const SideDrawer = function () {
     boolean
   > = {
     claimingRewards: !!collectRewardsDashboardOperation,
-    increasingAmount: !!stakingDashboardOperation,
-    increasingUnlockTime: !!stakingDashboardOperation,
+    increasingAmount: !!stakingDashboardOperation?.stakingPosition,
+    increasingUnlockTime: !!stakingDashboardOperation?.stakingPosition,
     staking: true,
+    togglingAutoRelock:
+      featureFlags.enableHemiStakeAutoRelock &&
+      !!stakingDashboardOperation?.stakingPosition,
     unlocking: !!unlockingDashboardOperation,
   }
 

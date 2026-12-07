@@ -21,7 +21,7 @@ export function ClaimCta({ operation }: Props) {
   const t = useTranslations('hemi-stake.table')
   const { tokenId } = operation
   const { hasRewards } = useHasRewards(tokenId)
-  const isPaused = useRewardsPaused()
+  const { isBlocked, isPaused } = useRewardsPaused()
   const {
     collectRewardsDashboardOperation,
     updateCollectRewardsDashboardOperation,
@@ -61,7 +61,7 @@ export function ClaimCta({ operation }: Props) {
       variant="simple"
     >
       <Button
-        disabled={showPaused || (isCollecting && !isInRun)}
+        disabled={(isBlocked && !isCollecting) || (isCollecting && !isInRun)}
         onClick={handleClick}
         size="xxSmall"
         variant="secondary"

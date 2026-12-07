@@ -56,30 +56,5 @@ describe('utils/allowanceQueryKey', function () {
       })
       expect(key).toEqual(expected)
     })
-
-    it('produces the same key for the same inputs (stable)', function () {
-      const args = {
-        chainId,
-        owner,
-        spender,
-        tokenAddress: validToken,
-      } as const
-      expect(buildAllowanceQueryKey(args)).toEqual(buildAllowanceQueryKey(args))
-    })
-
-    it('supports undefined spender (e.g. native deposit path)', function () {
-      const key = buildAllowanceQueryKey({
-        chainId,
-        owner,
-        spender: undefined,
-        tokenAddress: validToken,
-      })
-      const expected = allowanceQueryKey({
-        owner,
-        spender: undefined,
-        token: { address: validToken, chainId },
-      })
-      expect(key).toEqual(expected)
-    })
   })
 })

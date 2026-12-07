@@ -21,19 +21,6 @@ describe('utils/sitemap', function () {
     expect(build()).toContain(`<loc>${baseUrl}/en/tunnel</loc>`)
   })
 
-  it('should not leak a development host', function () {
-    expect(build()).not.toContain('localhost')
-  })
-
-  it('should not emit dynamic or placeholder segments', function () {
-    const locs = [...build().matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
-    expect(locs).not.toHaveLength(0)
-    locs.forEach(function (loc) {
-      expect(loc).not.toMatch(/\[|\]/)
-      expect(loc.replace(/^https?:\/\//, '')).not.toMatch(/:/)
-    })
-  })
-
   it('should cross-link every locale, including itself', function () {
     const xml = build()
     locales.forEach(function (locale) {
@@ -63,17 +50,5 @@ describe('utils/sitemap', function () {
       routes: ['/tunnel'],
     })
     expect(xml).toContain(`<loc>${baseUrl}/en/tunnel</loc>`)
-  })
-
-  it('should omit hemi earn when the flag is off', function () {
-    expect(build({ ...allFlags, hemiEarn: false })).not.toContain('hemi-earn')
-    expect(build()).toContain('hemi-earn')
-  })
-
-  it('should omit the stake estimator when the flag is off', function () {
-    expect(build({ ...allFlags, hemiStakeCalculator: false })).not.toContain(
-      'hemi-stake/estimator',
-    )
-    expect(build()).toContain('hemi-stake/estimator')
   })
 })

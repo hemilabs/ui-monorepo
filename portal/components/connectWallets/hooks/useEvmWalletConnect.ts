@@ -80,6 +80,7 @@ export function useEvmWalletConnect(): UseEvmWalletConnectReturn {
   // This is necessary because wagmi v2 allows multiple simultaneous connections
   const disconnectAll = useCallback(
     async function () {
+      // eslint-disable-next-line no-restricted-syntax -- preserve sequential wallet disconnections
       for (const connection of connections) {
         await disconnectAsync({ connector: connection.connector })
       }
@@ -101,7 +102,7 @@ export function useEvmWalletConnect(): UseEvmWalletConnectReturn {
         // Start connection - intentionally not awaited to avoid blocking the UI while user approves
         // This follows RainbowKit's pattern:
         // https://github.com/rainbow-me/rainbowkit/blob/d1c94fbb7a6c5a78a5f618f4bf3061dd074c2807/packages/rainbowkit/src/components/ConnectOptions/DesktopOptions.tsx#L115
-        connectAsync({ connector: wcConnector })
+        void connectAsync({ connector: wcConnector }).catch(() => undefined)
         const uri = await getWalletConnectUri(wcConnector)
 
         if (uri) {

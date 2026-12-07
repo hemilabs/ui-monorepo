@@ -1,36 +1,40 @@
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { isAddress, parseEther, toHex, type Address, type Hex } from 'viem'
+import {
+  type Address,
+  encodeAbiParameters,
+  erc20Abi,
+  isAddress,
+  keccak256,
+  parseEther,
+  parseUnits,
+  toHex,
+} from 'viem'
 
-import { loadArtifact } from './artifacts.ts'
 import { scriptArgs } from './cli.ts'
-import { defaultDeployerPk, defaultForkUrl, gatewayProd } from './constants.ts'
+import {
+  defaultDeployerPk,
+  defaultForkUrl,
+  gatewayProd,
+  hemiBtcProd,
+} from './constants.ts'
 import { anvilRpc, buildClients } from './rpcClients.ts'
+
+const hemiBtcBalancesSlot = 0n
 
 export async function fundAccount({
   address,
-  cbBtc,
-  deployerPk = defaultDeployerPk,
   forkUrl = defaultForkUrl,
-  hemiBTC,
-  wbtc,
 }: {
   address: Address
-  cbBtc?: Address
-  deployerPk?: Hex
   forkUrl?: string
-  hemiBTC: Address
-  wbtc?: Address
 }) {
-  const { publicClient, walletClient } = await buildClients({
-    deployerPk,
+  const { publicClient } = await buildClients({
+    deployerPk: defaultDeployerPk,
     forkUrl,
   })
-  const account = walletClient.account!
-  const erc20Mock = loadArtifact('LabeledERC20Mock')
 
   console.log('\nFunding:')
-
   await anvilRpc({
     forkUrl,
     method: 'anvil_setBalance',
@@ -38,27 +42,44 @@ export async function fundAccount({
   })
   console.log(`  ✓ anvil_setBalance ${address} → 100 ETH`)
 
-  const mints: [string, Address, Address, bigint][] = [
-    ['hemiBTC (user)', hemiBTC, address, parseEther('10')],
-    ['hemiBTC (gateway liquidity)', hemiBTC, gatewayProd, parseEther('100')],
+  const balances: [string, Address, bigint][] = [
+    ['hemiBTC (user)', address, parseUnits('10', 8)],
+    ['hemiBTC (gateway liquidity)', gatewayProd, parseUnits('100', 8)],
   ]
-  if (wbtc) mints.push(['WBTC (user)', wbtc, address, parseEther('10')])
-  if (cbBtc) mints.push(['cbBTC (user)', cbBtc, address, parseEther('10')])
-
-  for (const [label, token, to, amount] of mints) {
-    const hash = await walletClient.writeContract({
-      abi: erc20Mock.abi,
-      account,
-      address: token,
-      args: [to, amount],
-      chain: walletClient.chain,
-      functionName: 'mint',
-    })
-    const receipt = await publicClient.waitForTransactionReceipt({ hash })
-    if (receipt.status !== 'success') {
-      throw new Error(`mint ${label} reverted (tx ${hash})`)
+  // eslint-disable-next-line no-restricted-syntax -- verify each balance after its sequential storage update
+  for (const [label, holder, amount] of balances) {
+    const getBalance = () =>
+      publicClient.readContract({
+        abi: erc20Abi,
+        address: hemiBtcProd,
+        args: [holder],
+        functionName: 'balanceOf',
+      })
+    if ((await getBalance()) >= amount) {
+      console.log(`  ✓ ${label} (already funded)`)
+      continue
     }
-    console.log(`  ✓ mint ${label}`)
+    await anvilRpc({
+      forkUrl,
+      method: 'anvil_setStorageAt',
+      params: [
+        hemiBtcProd,
+        keccak256(
+          encodeAbiParameters(
+            [{ type: 'address' }, { type: 'uint256' }],
+            [holder, hemiBtcBalancesSlot],
+          ),
+        ),
+        toHex(amount, { size: 32 }),
+      ],
+    })
+    const balance = await getBalance()
+    if (balance !== amount) {
+      throw new Error(
+        `Setting ${label} left a balance of ${balance}, expected ${amount}. hemiBTC's balances may no longer be at slot ${hemiBtcBalancesSlot}.`,
+      )
+    }
+    console.log(`  ✓ ${label}`)
   }
 }
 
@@ -67,32 +88,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     args: scriptArgs(),
     options: {
       'address': { short: 'a', type: 'string' },
-      'cbbtc': { type: 'string' },
-      'deployer-pk': { type: 'string' },
       'fork-url': { short: 'f', type: 'string' },
-      'hemibtc': { type: 'string' },
-      'wbtc': { type: 'string' },
     },
     strict: true,
   })
 
   if (!values.address || !isAddress(values.address, { strict: false })) {
-    console.error(
-      'Usage: node fundAccount.ts --address 0x... --hemibtc 0x... [--wbtc 0x...] [--cbbtc 0x...] [-f forkUrl]',
-    )
-    process.exit(1)
-  }
-  if (!values.hemibtc || !isAddress(values.hemibtc, { strict: false })) {
-    console.error('Missing or invalid --hemibtc address')
+    console.error('Usage: node fundAccount.ts --address 0x... [-f forkUrl]')
     process.exit(1)
   }
 
   await fundAccount({
     address: values.address as Address,
-    cbBtc: values.cbbtc as Address | undefined,
-    deployerPk: (values['deployer-pk'] as Hex | undefined) ?? undefined,
     forkUrl: values['fork-url'],
-    hemiBTC: values.hemibtc as Address,
-    wbtc: values.wbtc as Address | undefined,
   })
 }

@@ -20,7 +20,7 @@ type Props = {
 
 export function ClaimAllRewards({ positions }: Props) {
   const t = useTranslations('hemi-stake.table')
-  const isPaused = useRewardsPaused()
+  const { isBlocked, isPaused } = useRewardsPaused()
   const {
     collectRewardsDashboardOperation,
     updateCollectRewardsDashboardOperation,
@@ -66,7 +66,8 @@ export function ClaimAllRewards({ positions }: Props) {
     >
       <Button
         disabled={
-          showPaused || (isCollecting && !collectRewardsDashboardOperation)
+          (isBlocked && !isCollecting) ||
+          (isCollecting && !collectRewardsDashboardOperation)
         }
         onClick={handleClick}
         size="xSmall"

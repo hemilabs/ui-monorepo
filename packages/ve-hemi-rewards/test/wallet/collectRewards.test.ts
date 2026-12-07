@@ -1,8 +1,14 @@
 import { toPromiseEvent } from 'to-promise-event'
-import { type Address, TransactionReceipt, type WalletClient } from 'viem'
+import {
+  type Address,
+  decodeFunctionData,
+  TransactionReceipt,
+  type WalletClient,
+} from 'viem'
 import { waitForTransactionReceipt, writeContract } from 'viem/actions'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+import { veHemiRewardsAbi } from '../../abi'
 import {
   collectAllRewards,
   encodeCollectAllRewards,
@@ -25,8 +31,6 @@ describe('collectAllRewards', function () {
   }
 
   beforeEach(function () {
-    vi.clearAllMocks()
-
     mockWalletClient = {
       account: { address: mockAccount },
       chain: { id: 743111 },
@@ -246,25 +250,21 @@ describe('collectAllRewards', function () {
   })
 
   describe('encodeCollectAllRewards', function () {
-    it('should encode function data correctly', function () {
+    it('should encode arguments that decode back correctly', function () {
       const encoded = encodeCollectAllRewards({
         addToPositionBPS: 1000n,
         tokenId: 5n,
       })
 
-      expect(encoded).toBeDefined()
-      expect(typeof encoded).toBe('string')
-      expect(encoded.startsWith('0x')).toBe(true)
-    })
-
-    it('should encode with zero addToPositionBPS', function () {
-      const encoded = encodeCollectAllRewards({
-        addToPositionBPS: 0n,
-        tokenId: 1n,
+      expect(
+        decodeFunctionData({
+          abi: veHemiRewardsAbi,
+          data: encoded,
+        }),
+      ).toEqual({
+        args: [5n, 1000n],
+        functionName: 'collectAllRewards',
       })
-
-      expect(encoded).toBeDefined()
-      expect(typeof encoded).toBe('string')
     })
   })
 

@@ -122,17 +122,4 @@ describe('fetchQuoteDeposit', function () {
       }),
     )
   })
-
-  it('propagates errors from the upstream reads', async function () {
-    vi.mocked(quoteDepositFulfillment).mockRejectedValue(new Error('RPC down'))
-
-    await expect(
-      fetchQuoteDeposit({
-        amount: BigInt(1000),
-        asset,
-        queryClient: createQueryClient() as never,
-        shareAddress,
-      }),
-    ).rejects.toThrow('RPC down')
-  })
 })

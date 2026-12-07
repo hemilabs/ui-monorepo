@@ -5,19 +5,14 @@ import { ReactNode } from 'react'
 import { Badge } from '../badge'
 import { HomeLink } from '../homeLink'
 
-import { BitcoinKitLink } from './_components/bitcoinKitLink'
 import { Dex } from './_components/dex'
-import { DocsLink } from './_components/docsLink'
 import { EcosystemLink } from './_components/ecosystemLink'
 import { GetStarted } from './_components/getStarted'
 import { HelpButton } from './_components/help/helpButton'
 import { HemiEarn } from './_components/hemiEarn'
-import { HemiExplorerLink } from './_components/hemiExplorerLink'
 import { HemiStake } from './_components/hemiStake'
-import { HemiStatusLink } from './_components/hemiStatusLink'
 import { MainnetOnly } from './_components/mainnetOnly'
-import { NetworkSwitch } from './_components/networkSwitch'
-import { SocialLinks } from './_components/socialLinks'
+import { MorePanel } from './_components/morePanel'
 import { TunnelLink } from './_components/tunnelLink'
 import { Tvl } from './_components/tvl'
 import { VideoAsset } from './_components/videoAsset'
@@ -70,22 +65,10 @@ export const NavbarDesktop = () => (
         <EcosystemLink />
       </PaddedListItem>
       <PaddedListItem>
-        <BitcoinKitLink />
-      </PaddedListItem>
-      <PaddedListItem>
-        <DocsLink />
-      </PaddedListItem>
-      <PaddedListItem>
         <Separator />
       </PaddedListItem>
       <PaddedListItem>
-        <HemiExplorerLink />
-      </PaddedListItem>
-      <PaddedListItem>
-        <HemiStatusLink />
-      </PaddedListItem>
-      <PaddedListItem>
-        <NetworkSwitch />
+        <MorePanel />
       </PaddedListItem>
     </ul>
     <div className="relative w-full px-3">
@@ -98,13 +81,8 @@ export const NavbarDesktop = () => (
             <GetStarted />
           </div>
         </li>
-        <li>
+        <li className="mb-3">
           <Tvl />
-        </li>
-        <li>
-          <div className="flex flex-wrap items-center justify-between overflow-visible p-3">
-            <SocialLinks />
-          </div>
         </li>
       </ul>
     </div>

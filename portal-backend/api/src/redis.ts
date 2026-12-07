@@ -2,7 +2,7 @@ import { createClient } from 'redis'
 
 export type RedisOptions = { url: string }
 
-function createRedisCache({ url }: RedisOptions) {
+export function createRedisCache({ url }: RedisOptions) {
   const client = createClient({ url })
   client.connect()
 
@@ -42,5 +42,3 @@ function createRedisCache({ url }: RedisOptions) {
 }
 
 export type Cache = ReturnType<typeof createRedisCache>
-
-export { createRedisCache }

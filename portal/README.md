@@ -8,13 +8,13 @@ The Portal is a Vite app. `main.tsx` is the entry, the react-router route table 
 
 Some relevant folders are:
 
-- [/app](./app/) folder, which holds the pages and their co-located `_components`/`_hooks`/`_utils`. The `[locale]` folder name is historical and does not drive routing; `utils/routes.ts` does.
+- [/app](./app/) folder, which holds the pages and their co-located private folders, including `_components`, `_context`, `_fetchers`, `_hooks`, `_types` and `_utils`. The `[locale]` folder name is historical and does not drive routing; `utils/routes.ts` does.
 - [/components](./components/) folder, which contains reusable components to the entire app that are not tied to a specific page.
 - [/hooks](./hooks/) folder, which contains reusable hooks to the entire app that are not tied to a specific page.
 - [/messages/](./messages/) folder, which contain a file per locale with all the translated resources.
 - [/public](./public/) folder, which is served verbatim at the site root.
 - [worker/index.ts](./worker/index.ts), the Cloudflare Worker that serves the built assets, sets the security headers on every response, and stamps a meta tag telling the app whether the visitor is in a country Hemi Earn cannot serve.
-- [/test](./test/) folder, which contains some tests for different portal files. These tests are for plain Typescript functions, and not for components.
+- [/test](./test/) folder, which contains tests for different portal files, including unit tests for plain TypeScript functions and integration tests for components.
 - [/types](./types/) folder, which contains many reusable Typescript types across the entire app
 - [/utils](./utils/) folder, which contains most of the logic that is not tied to UI.
 
@@ -50,6 +50,7 @@ VITE_ANALYTICS_WEBSITE_ID=<string> # Umami website ID
 # These env variables are required for enabling the following features
 VITE_DISABLE_HEMI_EARN_DEPOSITS=<true|false> # Pause new Hemi Earn deposits. Unset means deposits are open
 VITE_ENABLE_HEMI_EARN_PAGE=<true|false> # Enable the Hemi Earn page
+VITE_ENABLE_HEMI_STAKE_AUTO_RELOCK=<true|false> # Enable auto-relock on Hemi Stake. Keep it off until the veHEMI contract supports it
 VITE_ENABLE_HEMI_STAKE_CALCULATOR=<true|false> # Enable the Hemi Stake calculator
 VITE_ENABLE_SAFE_WALLET=<true|false> # Enable the Safe connector, needed to run the Portal as a Safe App
 VITE_ENABLE_STAKE_GOVERNANCE_TESTNET=<true|false> # Enable stake governance on Testnet, for local development
@@ -102,6 +103,8 @@ pnpm test
 ```
 
 This runs the unit tests (`*.test.ts`, in Node) and the integration tests (`*.test.tsx`, in Chromium). To run only one of them, use `pnpm test:unit` or `pnpm test:integration`. Before it runs, `test:integration` installs Chromium with Playwright.
+
+The end-to-end tests in [/e2e](./e2e/) run separately with `pnpm test:e2e`. They start an Anvil fork of Hemi mainnet on port 8547, fund Anvil's first test account with HEMI, and load the portal with [`@hemilabs/mock-wallet`](https://github.com/hemilabs/mock-wallet), which connects and signs as that account with no popup. Calls to the portal API are stubbed. To fork from another RPC, set `HEMI_FORK_URL`.
 
 ## Local sandbox for Hemi Earn
 

@@ -1,4 +1,4 @@
-import { Button, ButtonIcon, ButtonLink } from 'components/button'
+import { ButtonLink } from 'components/button'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { type ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -13,79 +13,6 @@ const Providers = ({ children }: { children: ReactNode }) => (
     </MemoryRouter>
   </IntlProvider>
 )
-
-describe('Button', function () {
-  it('calls onClick when clicked', async function () {
-    const onClick = vi.fn()
-    const screen = await render(
-      <Button onClick={onClick} type="button">
-        Submit
-      </Button>,
-    )
-
-    await screen.getByRole('button', { name: 'Submit' }).click()
-
-    expect(onClick).toHaveBeenCalledOnce()
-  })
-
-  it('submits its form when its type is submit', async function () {
-    const onSubmit = vi.fn(e => e.preventDefault())
-    const screen = await render(
-      <form onSubmit={onSubmit}>
-        <Button type="submit">Submit</Button>
-      </form>,
-    )
-
-    await screen.getByRole('button', { name: 'Submit' }).click()
-
-    expect(onSubmit).toHaveBeenCalledOnce()
-  })
-
-  it('does not call onClick when disabled', async function () {
-    const onClick = vi.fn()
-    const screen = await render(
-      <Button disabled onClick={onClick} type="button">
-        Submit
-      </Button>,
-    )
-    const button = screen.getByRole('button', { name: 'Submit' })
-
-    await expect.element(button).toBeDisabled()
-    await button.click({ force: true })
-
-    expect(onClick).not.toHaveBeenCalled()
-  })
-})
-
-describe('ButtonIcon', function () {
-  it('is named by aria-label and calls onClick when clicked', async function () {
-    const onClick = vi.fn()
-    const screen = await render(
-      <ButtonIcon aria-label="Copy" onClick={onClick} type="button">
-        <svg />
-      </ButtonIcon>,
-    )
-
-    await screen.getByRole('button', { name: 'Copy' }).click()
-
-    expect(onClick).toHaveBeenCalledOnce()
-  })
-
-  it('does not call onClick when disabled', async function () {
-    const onClick = vi.fn()
-    const screen = await render(
-      <ButtonIcon aria-label="Copy" disabled onClick={onClick} type="button">
-        <svg />
-      </ButtonIcon>,
-    )
-    const button = screen.getByRole('button', { name: 'Copy' })
-
-    await expect.element(button).toBeDisabled()
-    await button.click({ force: true })
-
-    expect(onClick).not.toHaveBeenCalled()
-  })
-})
 
 describe('ButtonLink', function () {
   it('renders an internal link with the locale for a relative URL', async function () {

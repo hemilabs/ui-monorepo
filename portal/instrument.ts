@@ -12,6 +12,8 @@ import { isWalletNoise } from 'utils/sentry'
 const unsupportedWalletErrors = [
   '@polkadot/keyring requires direct dependencies',
   '[binance-w3w] callback id',
+  '[binance-w3w] User closed modal',
+  '[binance-w3w] User rejected connection',
   "Backpack couldn't override `window.ethereum`.",
   'Cannot redefine property: ethereum',
   // Nightly wallet

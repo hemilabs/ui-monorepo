@@ -17,7 +17,10 @@ const Page = function () {
       <button onClick={() => navigate('/other')} type="button">
         To other
       </button>
-      <button onClick={() => navigate('/page?tab=manual')} type="button">
+      <button
+        onClick={() => navigate('/page?tab=manual', { replace: true })}
+        type="button"
+      >
         Switch tab
       </button>
       <button onClick={() => navigate(-1)} type="button">
@@ -70,6 +73,31 @@ describe('useScrollOnNavigation', function () {
     const screen = await renderPage('/page#target')
 
     await expect.poll(() => getScrollTop(screen)).toBe(1000)
+  })
+
+  it('should scroll to the hash target when a link drops the query', async function () {
+    const screen = await renderPage('/page?tab=manual#target')
+    await expect.poll(() => getScrollTop(screen)).toBe(1000)
+    screen.getByTestId('container').element().scrollTop = 0
+
+    await screen.getByRole('button', { name: 'To target' }).click()
+
+    await expect.poll(() => getScrollTop(screen)).toBe(1000)
+  })
+
+  it('should leave the scroll alone when going back to a hash', async function () {
+    const screen = await renderPage()
+
+    await screen.getByRole('button', { name: 'To target' }).click()
+    await expect.poll(() => getScrollTop(screen)).toBe(1000)
+    await screen.getByRole('button', { name: 'To other' }).click()
+    await expect.poll(() => getScrollTop(screen)).toBe(0)
+    screen.getByTestId('container').element().scrollTop = 200
+    await screen.getByRole('button', { name: 'Back' }).click()
+    // Lets React commit a scroll, if any, before checking it stayed.
+    await new Promise(requestAnimationFrame)
+
+    expect(getScrollTop(screen)).toBe(200)
   })
 
   it('should leave the scroll alone when only the query changes', async function () {

@@ -79,6 +79,25 @@ describe('AccountPanel', function () {
     await expect.element(screen.getByText('BTC Wallet')).not.toBeInTheDocument()
   })
 
+  it('should reopen without the submenu left open before a wallet was clicked', async function () {
+    const screen = await renderPanel()
+
+    await screen.getByText('Account').click()
+    clickInPanel(screen.getByRole('button', { name: /Language/ }))
+    await expect
+      .element(screen.getByRole('button', { name: 'español' }))
+      .toBeVisible()
+    clickInPanel(screen.getByRole('button', { name: /BTC Wallet/ }))
+    await expect.element(screen.getByText('BTC Wallet')).not.toBeInTheDocument()
+
+    await screen.getByText('Account').click()
+
+    await expect.element(screen.getByText('BTC Wallet')).toBeVisible()
+    await expect
+      .element(screen.getByRole('button', { name: 'español' }))
+      .not.toBeInTheDocument()
+  })
+
   it('should change the locale from the Language submenu', async function () {
     const screen = await renderPanel()
 

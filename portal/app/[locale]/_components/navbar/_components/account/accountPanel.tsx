@@ -18,7 +18,11 @@ import { GroupItems, GroupTitle } from '../panelGroup'
 import { PanelSubmenu } from './panelSubmenu'
 import { WalletRow } from './walletRow'
 
-export const AccountPanel = function () {
+type Props = {
+  close: VoidFunction
+}
+
+const AccountPanelContent = function ({ close }: Props) {
   const locale = useLocale()
   const [openSubmenu, setOpenSubmenu] = useState<string>()
   const t = useTranslations()
@@ -35,51 +39,56 @@ export const AccountPanel = function () {
       : undefined
 
   return (
-    <NavFlyout icon={<UserIcon />} text={t('navbar.account')}>
-      {close => (
-        <>
-          <GroupTitle text={t('connect-wallets.wallets')} />
-          <GroupItems>
-            <WalletRow
-              address={evmWalletAddress}
-              close={close}
-              text={t('connect-wallets.evm-wallet')}
-            />
-            <WalletRow
-              address={btcWalletAddress}
-              close={close}
-              text={t('connect-wallets.btc-wallet')}
-            />
-          </GroupItems>
-          <GroupTitle text={t('navbar.settings')} />
-          <GroupItems>
-            <PanelSubmenu
-              event="nav - language"
-              icon={<LanguageIcon />}
-              id="language"
-              openSubmenu={openSubmenu}
-              setOpenSubmenu={setOpenSubmenu}
-              text={t('navbar.help.language')}
-              value={getLocalizedLocaleName(locale)}
-            >
-              <LanguageList />
-            </PanelSubmenu>
-            <PanelSubmenu
-              event="nav - legal and privacy"
-              icon={<LegalIcon />}
-              id="legal"
-              openSubmenu={openSubmenu}
-              setOpenSubmenu={setOpenSubmenu}
-              text={t('navbar.help.legal-and-privacy')}
-            >
-              <div className="p-3">
-                <LegalText />
-              </div>
-            </PanelSubmenu>
-          </GroupItems>
-          <BuildInfo />
-        </>
-      )}
+    <>
+      <GroupTitle text={t('connect-wallets.wallets')} />
+      <GroupItems>
+        <WalletRow
+          address={evmWalletAddress}
+          close={close}
+          text={t('connect-wallets.evm-wallet')}
+        />
+        <WalletRow
+          address={btcWalletAddress}
+          close={close}
+          text={t('connect-wallets.btc-wallet')}
+        />
+      </GroupItems>
+      <GroupTitle text={t('navbar.settings')} />
+      <GroupItems>
+        <PanelSubmenu
+          event="nav - language"
+          icon={<LanguageIcon />}
+          id="language"
+          openSubmenu={openSubmenu}
+          setOpenSubmenu={setOpenSubmenu}
+          text={t('navbar.help.language')}
+          value={getLocalizedLocaleName(locale)}
+        >
+          <LanguageList />
+        </PanelSubmenu>
+        <PanelSubmenu
+          event="nav - legal and privacy"
+          icon={<LegalIcon />}
+          id="legal"
+          openSubmenu={openSubmenu}
+          setOpenSubmenu={setOpenSubmenu}
+          text={t('navbar.help.legal-and-privacy')}
+        >
+          <div className="p-3">
+            <LegalText />
+          </div>
+        </PanelSubmenu>
+      </GroupItems>
+      <BuildInfo />
+    </>
+  )
+}
+
+export const AccountPanel = function () {
+  const t = useTranslations('navbar')
+  return (
+    <NavFlyout icon={<UserIcon />} text={t('account')}>
+      {close => <AccountPanelContent close={close} />}
     </NavFlyout>
   )
 }

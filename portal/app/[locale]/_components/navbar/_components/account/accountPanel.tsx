@@ -1,13 +1,12 @@
-import { useAccount as useBtcAccount } from 'btc-wallet/hooks/useAccount'
 import { LanguageIcon } from 'components/icons/languageIcon'
 import { LegalIcon } from 'components/icons/legalIcon'
 import { UserIcon } from 'components/icons/userIcon'
+import { useAccounts } from 'hooks/useAccounts'
 import { getLocalizedLocaleName } from 'i18n/routing'
 import { useState } from 'react'
 import { useLocale, useTranslations } from 'use-intl'
 import { formatBtcAddress, formatEvmAddress } from 'utils/format'
 import { walletIsConnected } from 'utils/wallet'
-import { useAccount as useEvmAccount } from 'wagmi'
 
 import { BuildInfo } from '../help/buildInfo'
 import { LanguageList } from '../help/languageList'
@@ -26,15 +25,15 @@ const AccountPanelContent = function ({ close }: Props) {
   const locale = useLocale()
   const [openSubmenu, setOpenSubmenu] = useState<string>()
   const t = useTranslations()
-  const { address: btcAddress, status: btcStatus } = useBtcAccount()
-  const { address: evmAddress, status: evmStatus } = useEvmAccount()
+  const { btcAddress, btcWalletStatus, evmAddress, evmWalletStatus } =
+    useAccounts()
 
   const btcWalletAddress =
-    walletIsConnected(btcStatus) && btcAddress
+    walletIsConnected(btcWalletStatus) && btcAddress
       ? formatBtcAddress(btcAddress)
       : undefined
   const evmWalletAddress =
-    walletIsConnected(evmStatus) && evmAddress
+    walletIsConnected(evmWalletStatus) && evmAddress
       ? formatEvmAddress(evmAddress)
       : undefined
 

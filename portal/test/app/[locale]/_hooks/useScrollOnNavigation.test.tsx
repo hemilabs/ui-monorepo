@@ -59,11 +59,15 @@ describe('useScrollOnNavigation', function () {
     await expect.poll(() => getScrollTop(screen)).toBe(1000)
   })
 
-  it('should scroll to the hash target again when its link is clicked again', async function () {
+  it('should scroll to the hash target each time its link is clicked again', async function () {
     const screen = await renderPage()
 
     await screen.getByRole('link', { name: 'To target' }).click()
     await expect.poll(() => getScrollTop(screen)).toBe(1000)
+    screen.getByTestId('container').element().scrollTop = 0
+    await screen.getByRole('link', { name: 'To target' }).click()
+    await expect.poll(() => getScrollTop(screen)).toBe(1000)
+    // From the third click on, only the location key changes.
     screen.getByTestId('container').element().scrollTop = 0
     await screen.getByRole('link', { name: 'To target' }).click()
 

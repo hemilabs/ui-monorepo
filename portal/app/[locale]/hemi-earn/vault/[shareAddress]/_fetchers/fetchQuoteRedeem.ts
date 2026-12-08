@@ -68,7 +68,7 @@ export type QuoteRedeemHookParams = Omit<
   account: Address | undefined
 }
 
-const getQuoteRedeemQueryKey = ({
+export const getQuoteRedeemQueryKey = ({
   account,
   asset,
   shareAddress,

@@ -221,33 +221,6 @@ describe('getSupplyHistory', function () {
     expect(query).toContain('complete: { _eq: true }')
   })
 
-  it('falls back to block filters when complete is not in the indexer schema', async function () {
-    requestHemiSupply
-      .mockResolvedValueOnce({
-        errors: [
-          {
-            message:
-              "field 'complete' not found in type: 'DailySupplySnapshot_bool_exp'",
-          },
-        ],
-      })
-      .mockResolvedValueOnce({
-        data: { DailySupplySnapshot: [row] },
-      })
-    const { getSupplyHistory } = createIndexer('0', 50)
-
-    await getSupplyHistory('1m')
-
-    const [[{ query: completeQuery }], [{ query: legacyQuery }]] =
-      requestHemiSupply.mock.calls
-    expect(completeQuery).toContain('complete: { _eq: true }')
-    expect(legacyQuery).toContain('baseBlock: { _is_null: false }')
-    expect(legacyQuery).toContain('date: { _lt: "2025-12-29" }')
-    expect(legacyQuery).toContain('bnbBlock: { _is_null: false }')
-    expect(legacyQuery).toContain('ethBlock: { _is_null: false }')
-    expect(legacyQuery).toContain('hemiBlock: { _is_null: false }')
-  })
-
   it('rejects a period it does not know', async function () {
     const { getSupplyHistory } = createIndexer('0', 50)
 
@@ -299,7 +272,7 @@ describe('getCirculatingSupply', function () {
     expect(query).toContain('complete: { _eq: true }')
   })
 
-  it('does not retry errors other than a missing complete field', async function () {
+  it('propagates upstream errors', async function () {
     requestHemiSupply.mockResolvedValue({
       errors: [{ message: 'validation failed for another field' }],
     })
@@ -309,34 +282,6 @@ describe('getCirculatingSupply', function () {
       'validation failed for another field',
     )
     expect(requestHemiSupply).toHaveBeenCalledTimes(1)
-  })
-
-  it('falls back to block filters when complete is not in the indexer schema', async function () {
-    requestHemiSupply
-      .mockResolvedValueOnce({
-        errors: [
-          {
-            message:
-              "field 'complete' not found in type: 'DailySupplySnapshot_bool_exp'",
-          },
-        ],
-      })
-      .mockResolvedValueOnce({
-        data: { DailySupplySnapshot: [row] },
-      })
-    const { getCirculatingSupply } = createIndexer(hemi('7'), 50)
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-
-    expect(await getCirculatingSupply()).toBe('45.000000000000000000')
-    expect(warn).toHaveBeenCalledWith(
-      'HEMI supply indexer does not support complete; using legacy snapshot filters',
-    )
-
-    const [[{ query: completeQuery }], [{ query: legacyQuery }]] =
-      requestHemiSupply.mock.calls
-    expect(completeQuery).toContain('complete: { _eq: true }')
-    expect(legacyQuery).toContain('baseBlock: { _is_null: false }')
-    expect(legacyQuery).toContain('date: { _lt: "2025-12-29" }')
   })
 
   it('fails when the indexer has no day that every chain has reached', async function () {

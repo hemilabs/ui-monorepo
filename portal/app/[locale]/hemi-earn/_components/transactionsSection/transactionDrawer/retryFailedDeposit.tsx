@@ -21,6 +21,7 @@ import {
 } from '../../../types'
 import { useDeposit } from '../../../vault/[shareAddress]/_hooks/useDeposit'
 import { useDepositShares } from '../../../vault/[shareAddress]/_hooks/useDepositShares'
+import { useInsufficientNativeFeeError } from '../../../vault/[shareAddress]/_hooks/useInsufficientNativeFeeError'
 import { useQuoteDeposit } from '../../../vault/[shareAddress]/_hooks/useQuoteDeposit'
 import { type DepositOperationRunning } from '../../../vault/[shareAddress]/_types/operations'
 
@@ -74,6 +75,11 @@ export const RetryFailedDeposit = function ({
     ? applySlippage(shares, percentToBps(slippage))
     : BigInt(0)
 
+  const nativeFeeError = useInsufficientNativeFeeError({
+    chainId: asset.token.chainId,
+    nativeFee: quote?.nativeFee,
+  })
+
   const { mutate: runDeposit } = useDeposit({
     callbackFee: quote?.callbackFee ?? BigInt(0),
     input,
@@ -88,6 +94,11 @@ export const RetryFailedDeposit = function ({
         setOperationRunning('failed'),
       )
       emitter.on('user-signing-deposit-error', () =>
+        setOperationRunning('failed'),
+      )
+      emitter.on('quote-failed', () => setOperationRunning('failed'))
+      emitter.on('deposit-failed', () => setOperationRunning('failed'))
+      emitter.on('deposit-failed-validation', () =>
         setOperationRunning('failed'),
       )
       emitter.on('unexpected-error', () => setOperationRunning('failed'))
@@ -105,17 +116,21 @@ export const RetryFailedDeposit = function ({
   })
 
   const isDepositing = operationRunning === 'depositing'
+  const canRetry =
+    depositGate.canDeposit &&
+    !!quote &&
+    !!shares &&
+    shares > BigInt(0) &&
+    !nativeFeeError
+
+  const getLabel = () =>
+    isDepositing
+      ? t('common.depositing')
+      : (nativeFeeError ?? t('common.try-again'))
 
   const handleRetry = async function (e: FormEvent) {
     e.preventDefault()
-    if (
-      isDepositing ||
-      !depositGate.canDeposit ||
-      !quote ||
-      !shares ||
-      shares <= BigInt(0)
-    )
-      return
+    if (isDepositing || !canRetry) return
     if (termsStep !== 'accepted') {
       onTermsRequired()
       return
@@ -146,17 +161,10 @@ export const RetryFailedDeposit = function ({
             variant="simple"
           >
             <Button
-              disabled={
-                !depositGate.canDeposit ||
-                isDepositing ||
-                termsStep === undefined ||
-                !quote ||
-                !shares ||
-                shares <= BigInt(0)
-              }
+              disabled={isDepositing || termsStep === undefined || !canRetry}
               size="small"
             >
-              {t(isDepositing ? 'common.depositing' : 'common.try-again')}
+              {getLabel()}
             </Button>
           </Tooltip>
         }

@@ -89,22 +89,6 @@
     },
     "wallets": "Wallets"
   },
-  "ecosystem": {
-    "bitcoin-kit": {
-      "heading": "Hemi Bitcoin Kit Demo",
-      "sub-heading": "Demonstration of building on Bitcoin with Hemi using the Bitcoin Kit"
-    },
-    "demos": {
-      "heading": "Demos",
-      "sub-heading": "Biometric verification solutions for Web3 applications."
-    },
-    "heading": "Demos",
-    "purefinance": {
-      "heading": "Pure Finance",
-      "sub-heading": "Utility and smart contract interaction built directly into the Hemi network"
-    },
-    "sub-heading": "Learn and explore with Hemi developer demos"
-  },
   "error-pages": {
     "not-found": {
       "action": "Go back home",
@@ -115,6 +99,32 @@
       "description": "An unexpected error has occurred. Please try again or <link>contact us</link> if the problem persists.",
       "title": "Something Went Wrong"
     }
+  },
+  "explore": {
+    "bitcoin-kit": {
+      "heading": "Hemi Bitcoin Kit Demo",
+      "sub-heading": "Demonstration of building on Bitcoin with Hemi using the Bitcoin Kit"
+    },
+    "categories": {
+      "aggregator": "Aggregator",
+      "dex": "DEX",
+      "dex-uniswap": "DEX, Uniswap"
+    },
+    "demos": {
+      "heading": "Demos",
+      "sub-heading": "Biometric verification solutions for Web3 applications."
+    },
+    "heading": "Explore",
+    "purefinance": {
+      "heading": "Pure Finance",
+      "sub-heading": "Utility and smart contract interaction built directly into the Hemi network"
+    },
+    "sections": {
+      "demos": "Demos",
+      "swap": "Swap"
+    },
+    "sub-heading": "DEXs and demos on Hemi.",
+    "sub-heading-testnet": "Demos on Hemi."
   },
   "get-started": {
     "action": "Action",
@@ -695,13 +705,8 @@
     "community": "Community",
     "connect": "Connect",
     "data-attribution": "Data provided by <link>CoinMarketCap.com</link>",
-    "dex": {
-      "aggregators": "Aggregators",
-      "subtitle": "DEXs",
-      "title": "DEXs"
-    },
     "docs": "Documentation",
-    "ecosystem": "Demos",
+    "explore": "Explore",
     "explorer": "Explorer",
     "follow-us": "Follow us",
     "get-started": "Get started",

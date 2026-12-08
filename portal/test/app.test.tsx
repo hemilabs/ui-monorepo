@@ -24,10 +24,8 @@ vi.mock('components/errorBoundary', () => ({
 vi.mock('components/error500', () => ({ UntranslatedError500: () => null }))
 
 vi.mock('app/[locale]/layout', () => layout('LocaleLayout'))
-vi.mock('app/[locale]/ecosystem/layout', () => layout('EcosystemLayout'))
-vi.mock('app/[locale]/ecosystem/page', () =>
-  page('EcosystemPage', 'ecosystem page'),
-)
+vi.mock('app/[locale]/explore/layout', () => layout('ExploreLayout'))
+vi.mock('app/[locale]/explore/page', () => page('ExplorePage', 'explore page'))
 vi.mock('app/[locale]/get-started/layout', () => layout('GetStartedLayout'))
 vi.mock('app/[locale]/get-started/page', () =>
   page('GetStartedPage', 'get started page'),
@@ -69,7 +67,7 @@ describe('App', function () {
   it.each([
     ['/en/tunnel', 'tunnel page'],
     ['/en/tunnel/transaction-history', 'transaction history page'],
-    ['/en/ecosystem', 'ecosystem page'],
+    ['/en/explore', 'explore page'],
     ['/en/get-started', 'get started page'],
     ['/en/hemi-earn', 'hemi earn page'],
     ['/en/hemi-earn/vault/0x123', 'vault page'],
@@ -107,10 +105,18 @@ describe('App', function () {
     ['/en/stake', '/en/stake/dashboard', 'stake dashboard page'],
     ['/staking-dashboard', '/en/hemi-stake', 'hemi stake page'],
     ['/en/staking-dashboard', '/en/hemi-stake', 'hemi stake page'],
-    ['/en/demos', '/en/ecosystem', 'ecosystem page'],
+    ['/en/demos', '/en/explore', 'explore page'],
+    ['/en/ecosystem', '/en/explore', 'explore page'],
+    ['/en/Ecosystem', '/en/explore', 'explore page'],
   ])('should redirect %s to %s', async function (url, target, text) {
     const screen = await renderAt(url)
     await expect.element(screen.getByText(text)).toBeVisible()
     expect(window.location.pathname).toBe(target)
+  })
+
+  it('should keep the network when redirecting to explore', async function () {
+    const screen = await renderAt('/en/ecosystem?networkType=testnet')
+    await expect.element(screen.getByText('explore page')).toBeVisible()
+    expect(window.location.search).toBe('?networkType=testnet')
   })
 })

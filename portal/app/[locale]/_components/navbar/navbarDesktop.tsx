@@ -5,12 +5,10 @@ import { Badge } from '../badge'
 import { HomeLink } from '../homeLink'
 
 import { AccountPanel } from './_components/account/accountPanel'
-import { Dex } from './_components/dex'
-import { EcosystemLink } from './_components/ecosystemLink'
+import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
 import { HemiEarn } from './_components/hemiEarn'
 import { HemiStake } from './_components/hemiStake'
-import { MainnetOnly } from './_components/mainnetOnly'
 import { MorePanel } from './_components/morePanel'
 import { TunnelLink } from './_components/tunnelLink'
 import { Tvl } from './_components/tvl'
@@ -46,16 +44,8 @@ export const NavbarDesktop = () => (
       <PaddedListItem>
         <TunnelLink />
       </PaddedListItem>
-      <MainnetOnly>
-        <PaddedListItem>
-          <Dex />
-        </PaddedListItem>
-      </MainnetOnly>
       <PaddedListItem>
-        <Separator />
-      </PaddedListItem>
-      <PaddedListItem>
-        <EcosystemLink />
+        <ExploreLink />
       </PaddedListItem>
       <PaddedListItem>
         <Separator />

@@ -30,11 +30,12 @@ export const routes = [
         path: 'tunnel',
       },
       {
-        children: [{ id: 'ecosystemPage', index: true }],
-        id: 'ecosystemLayout',
-        path: 'ecosystem',
+        children: [{ id: 'explorePage', index: true }],
+        id: 'exploreLayout',
+        path: 'explore',
       },
       { id: 'demosRedirect', path: 'demos', redirect: true },
+      { id: 'ecosystemRedirect', path: 'ecosystem', redirect: true },
       {
         children: [{ id: 'getStartedPage', index: true }],
         id: 'getStartedLayout',

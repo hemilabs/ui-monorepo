@@ -114,7 +114,7 @@ const ToExplore = function () {
       replace
       to={{
         hash,
-        pathname: pathname.replace(/\/(demos|ecosystem)\/?$/, '/explore'),
+        pathname: pathname.replace(/\/(demos|ecosystem)\/?$/i, '/explore'),
         search,
       }}
     />

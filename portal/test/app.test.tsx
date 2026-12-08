@@ -107,6 +107,7 @@ describe('App', function () {
     ['/en/staking-dashboard', '/en/hemi-stake', 'hemi stake page'],
     ['/en/demos', '/en/explore', 'explore page'],
     ['/en/ecosystem', '/en/explore', 'explore page'],
+    ['/en/Ecosystem', '/en/explore', 'explore page'],
   ])('should redirect %s to %s', async function (url, target, text) {
     const screen = await renderAt(url)
     await expect.element(screen.getByText(text)).toBeVisible()

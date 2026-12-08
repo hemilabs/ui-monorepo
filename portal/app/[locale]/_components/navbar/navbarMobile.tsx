@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl'
 import { BitcoinKitLink } from './_components/bitcoinKitLink'
 import { Dex } from './_components/dex'
 import { DocsLink } from './_components/docsLink'
-import { EcosystemLink } from './_components/ecosystemLink'
+import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
 import { HelpButton } from './_components/help/helpButton'
 import { HemiEarn } from './_components/hemiEarn'
@@ -76,7 +76,7 @@ export const NavbarMobile = function () {
             </SmallBox>
           </MainnetOnly>
           <SmallBox>
-            <EcosystemLink />
+            <ExploreLink />
           </SmallBox>
           <FullItem>
             <BitcoinKitLink

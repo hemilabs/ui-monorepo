@@ -2,7 +2,7 @@ import { umamiAnalyticsContextFactory } from 'umami-analytics'
 
 // all analytic events
 const analyticsEvents = [
-  // /ecosystem
+  // /explore demos, named after the old /ecosystem page to keep their history
   'ecosystem - bitcoinkit',
   'ecosystem - DEMOS',
   'ecosystem - pure finance',
@@ -67,7 +67,7 @@ const analyticsEvents = [
   // nav bar
   'nav - hemi earn',
   'nav - docs',
-  'nav - ecosystem',
+  'nav - explore',
   'nav - explorer',
   'nav - hbk',
   'nav - get started',

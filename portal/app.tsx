@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/react'
-import { EcosystemLayout } from 'app/[locale]/ecosystem/layout'
-import { EcosystemPage } from 'app/[locale]/ecosystem/page'
+import { ExploreLayout } from 'app/[locale]/explore/layout'
+import { ExplorePage } from 'app/[locale]/explore/page'
 import { GetStartedLayout } from 'app/[locale]/get-started/layout'
 import { GetStartedPage } from 'app/[locale]/get-started/page'
 import { HemiEarnLayout } from 'app/[locale]/hemi-earn/layout'
@@ -106,7 +106,7 @@ const ToStakeDashboard = function () {
   )
 }
 
-const ToEcosystem = function () {
+const ToExplore = function () {
   const { hash, pathname, search } = useLocation()
 
   return (
@@ -114,7 +114,7 @@ const ToEcosystem = function () {
       replace
       to={{
         hash,
-        pathname: pathname.replace(/\/demos\/?$/, '/ecosystem'),
+        pathname: pathname.replace(/\/(demos|ecosystem)\/?$/, '/explore'),
         search,
       }}
     />
@@ -123,9 +123,10 @@ const ToEcosystem = function () {
 
 // A Record, so a route added to utils/routes.ts without an element fails typecheck.
 const elements: Record<RouteId, ReactElement> = {
-  demosRedirect: <ToEcosystem />,
-  ecosystemLayout: <EcosystemLayout />,
-  ecosystemPage: <EcosystemPage />,
+  demosRedirect: <ToExplore />,
+  ecosystemRedirect: <ToExplore />,
+  exploreLayout: <ExploreLayout />,
+  explorePage: <ExplorePage />,
   getStartedLayout: <GetStartedLayout />,
   getStartedPage: <GetStartedPage />,
   hemiEarnLayout: <HemiEarnLayout />,

@@ -59,7 +59,7 @@ describe('utils/sitemapRoutes', function () {
 
   it('should return the routes served today', function () {
     const common = [
-      '/ecosystem',
+      '/explore',
       '/get-started',
       '/hemi-stake',
       '/hemi-stake/analytics',

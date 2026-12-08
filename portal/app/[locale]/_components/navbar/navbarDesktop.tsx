@@ -6,7 +6,7 @@ import { HomeLink } from '../homeLink'
 
 import { AccountPanel } from './_components/account/accountPanel'
 import { Dex } from './_components/dex'
-import { EcosystemLink } from './_components/ecosystemLink'
+import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
 import { HemiEarn } from './_components/hemiEarn'
 import { HemiStake } from './_components/hemiStake'
@@ -55,7 +55,7 @@ export const NavbarDesktop = () => (
         <Separator />
       </PaddedListItem>
       <PaddedListItem>
-        <EcosystemLink />
+        <ExploreLink />
       </PaddedListItem>
       <PaddedListItem>
         <Separator />

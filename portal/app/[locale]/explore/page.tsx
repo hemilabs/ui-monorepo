@@ -11,8 +11,8 @@ import demosIcon from './_images/demos_small.png'
 import pureFinanceImg from './_images/pure_finance_large.png'
 import pureFinanceIcon from './_images/pure_finance_small.svg'
 
-export const EcosystemPage = function () {
-  const t = useTranslations('ecosystem')
+export const ExplorePage = function () {
+  const t = useTranslations('explore')
   const [networkType] = useNetworkType()
 
   return (

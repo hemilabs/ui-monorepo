@@ -89,22 +89,6 @@
     },
     "wallets": "Carteiras"
   },
-  "ecosystem": {
-    "bitcoin-kit": {
-      "heading": "Demonstração do Hemi Bitcoin Kit",
-      "sub-heading": "Demonstração de construção em Bitcoin com Hemi utilizando o Bitcoin Kit"
-    },
-    "demos": {
-      "heading": "Demos",
-      "sub-heading": "Soluções de verificação biométrica para aplicações Web3."
-    },
-    "heading": "Demonstrações",
-    "purefinance": {
-      "heading": "Pure Finance",
-      "sub-heading": "Utilidade e interação com contratos inteligentes diretamente na rede Hemi"
-    },
-    "sub-heading": "Aprenda e explore com as demonstrações para programadores Hemi"
-  },
   "error-pages": {
     "not-found": {
       "action": "Voltar à página inicial",
@@ -115,6 +99,22 @@
       "description": "Ocorreu um erro inesperado. Por favor, tente novamente ou <link>contacte-nos</link> se o problema persistir.",
       "title": "Algo correu mal"
     }
+  },
+  "explore": {
+    "bitcoin-kit": {
+      "heading": "Demonstração do Hemi Bitcoin Kit",
+      "sub-heading": "Demonstração de construção em Bitcoin com Hemi utilizando o Bitcoin Kit"
+    },
+    "demos": {
+      "heading": "Demos",
+      "sub-heading": "Soluções de verificação biométrica para aplicações Web3."
+    },
+    "heading": "Explorar",
+    "purefinance": {
+      "heading": "Pure Finance",
+      "sub-heading": "Utilidade e interação com contratos inteligentes diretamente na rede Hemi"
+    },
+    "sub-heading": "Aprenda e explore com as demonstrações para programadores Hemi"
   },
   "get-started": {
     "action": "Ação",
@@ -700,7 +700,7 @@
       "title": "DEX"
     },
     "docs": "Documentação",
-    "ecosystem": "Demonstrações",
+    "explore": "Explorar",
     "explorer": "Explorador",
     "follow-us": "Siga-nos",
     "get-started": "Começar",

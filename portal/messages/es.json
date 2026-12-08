@@ -685,12 +685,14 @@
     "title": "Portal de Hemi"
   },
   "navbar": {
+    "account": "Cuenta",
     "agree-to-terms-and-policy": "Al usar esta aplicación, usted acepta los <terms>Términos de Uso</terms> y la <policy>Política de Privacidad</policy>",
     "bitcoinkit": "Kit de Hemi Bitcoin",
     "boost-staking": "Boost staking",
     "build": "Desarrollar",
     "by-vetro": "por Vetro",
     "community": "Comunidad",
+    "connect": "Conectar",
     "data-attribution": "Datos proporcionados por <link>CoinMarketCap.com</link>",
     "dex": {
       "aggregators": "Agregadores",
@@ -706,12 +708,16 @@
       "language": "Idioma",
       "legal-and-privacy": "Privacidad y Legales"
     },
+    "help-group": "Ayuda",
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
     "more": "Más",
     "network": "Red",
     "network-status": "Estado de la red",
+    "settings": "Configuración",
+    "token-addresses": "Direcciones de tokens",
     "tunnel": "Túnel",
+    "tutorials": "Tutoriales",
     "tvl": "TVL en Hemi"
   },
   "stake-page": {

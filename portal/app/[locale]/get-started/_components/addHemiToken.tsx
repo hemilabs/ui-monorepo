@@ -129,7 +129,7 @@ export const AddHemiToken = function () {
   }
 
   return (
-    <Section card={false} step={{ position: 2 }}>
+    <Section card={false} id="token-addresses" step={{ position: 2 }}>
       <Card>
         <div className="p-4 font-medium lg:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

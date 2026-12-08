@@ -78,6 +78,25 @@ describe('NavFlyout', function () {
     }
   })
 
+  it('should close when content rendered as a function calls close', async function () {
+    const screen = await render(
+      <NavFlyout icon={null} text="Open">
+        {close => (
+          <button onClick={close} type="button">
+            Done
+          </button>
+        )}
+      </NavFlyout>,
+    )
+
+    await screen.getByText('Open').click()
+    await expect.element(screen.getByText('Done')).toBeVisible()
+    // Native click: a locator click would scroll the page, and scrolling closes it.
+    ;(screen.getByText('Done').element() as HTMLElement).click()
+
+    await expect.element(screen.getByText('Done')).not.toBeInTheDocument()
+  })
+
   it('should keep the Escape that closes it from reaching keyup listeners', async function () {
     const onKeyUp = vi.fn()
     document.addEventListener('keyup', onKeyUp)

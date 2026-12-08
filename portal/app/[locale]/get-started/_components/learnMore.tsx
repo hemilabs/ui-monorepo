@@ -93,7 +93,7 @@ export const LearnMore = function () {
     enabled ? () => track('tut - learn more') : undefined
 
   return (
-    <Section card={false} step={{ position: 3 }}>
+    <Section card={false} id="tutorials" step={{ position: 3 }}>
       <Card>
         <div className="grid w-full grid-cols-1 font-medium lg:grid-cols-[396px_1fr] lg:items-start">
           <div className="p-6">

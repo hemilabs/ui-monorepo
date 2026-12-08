@@ -685,12 +685,14 @@
     "title": "Hemi Portal"
   },
   "navbar": {
+    "account": "Account",
     "agree-to-terms-and-policy": "By using this application, you agree to the <terms>Terms of Use</terms> and <policy>Privacy Policy</policy>",
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
     "build": "Build",
     "by-vetro": "by Vetro",
     "community": "Community",
+    "connect": "Connect",
     "data-attribution": "Data provided by <link>CoinMarketCap.com</link>",
     "dex": {
       "aggregators": "Aggregators",
@@ -706,12 +708,16 @@
       "language": "Language",
       "legal-and-privacy": "Legal and Privacy"
     },
+    "help-group": "Help",
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
     "more": "More",
     "network": "Network",
     "network-status": "Network status",
+    "settings": "Settings",
+    "token-addresses": "Token addresses",
     "tunnel": "Tunnel",
+    "tutorials": "Tutorials",
     "tvl": "TVL on Hemi"
   },
   "stake-page": {

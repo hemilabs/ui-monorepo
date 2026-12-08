@@ -79,6 +79,8 @@ const analyticsEvents = [
   'nav - faucet',
   'nav - pure finance',
   'nav - tunnel',
+  'nav - tutorials',
+  'nav - token addresses',
   'nav - language',
   'nav - legal and privacy',
   // socials

@@ -11,8 +11,9 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { useLocation, useNavigationType } from 'react-router'
 import { screenBreakpoints } from 'styles'
+
+import { useScrollOnNavigation } from '../_hooks/useScrollOnNavigation'
 
 import { AppLayoutContainer } from './appLayoutContainer'
 import { Header } from './header'
@@ -49,20 +50,9 @@ export const AppLayout = function ({ children }: Props) {
   const [navbarDrawerMounted, setNavbarDrawerMounted] = useState(false)
   const { width } = useWindowSize()
   const { closeDrawer, isDrawerOpen } = useDrawerContext()
-  const { pathname } = useLocation()
-  const navigationType = useNavigationType()
   const scrollContainer = useRef<HTMLDivElement>(null)
 
-  // Skipped on a pop so the browser's own scroll restoration survives Back.
-  useEffect(
-    function scrollToTopOnNavigation() {
-      if (navigationType === 'POP') {
-        return
-      }
-      scrollContainer.current?.scrollTo({ top: 0 })
-    },
-    [navigationType, pathname],
-  )
+  useScrollOnNavigation(scrollContainer)
 
   const openNavbar = useCallback(function openNavbar() {
     setIsNavbarOpen(true)

@@ -1,3 +1,4 @@
+import { ExternalLink } from 'components/externalLink'
 import { InfoIcon } from 'components/icons/infoIcon'
 import { Tooltip } from 'components/tooltip'
 import { useTranslations } from 'use-intl'
@@ -17,9 +18,24 @@ export const ApySourceLabel = function ({ stakingVault }: Props) {
     <>
       {t('apy-provided-by-vetro')}
       <Tooltip
-        text={t('apy-source', {
-          fees: metadata?.apyIncludesFees ? 'included' : 'excluded',
-        })}
+        text={
+          <>
+            {t('apy-source', {
+              fees: metadata?.apyIncludesFees ? 'included' : 'excluded',
+            })}
+            {metadata?.feeScheduleUrl ? (
+              <>
+                {' '}
+                <ExternalLink
+                  className="hoverable-text underline"
+                  href={metadata.feeScheduleUrl}
+                >
+                  {t('view-fees')}
+                </ExternalLink>
+              </>
+            ) : null}
+          </>
+        }
         variant="info"
       >
         <div className="group/icon flex items-center">

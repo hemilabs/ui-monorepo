@@ -551,6 +551,7 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
   const getBelowAmount = () =>
     isAboutToSign ? (
       <VetroFeeRow
+        feeScheduleUrl={vaultMetadata?.feeScheduleUrl}
         isError={isVetroFeeError}
         label={tSuccess('form.vetro-withdrawal-fee')}
         percentage={vetroFee}

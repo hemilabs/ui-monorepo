@@ -76,6 +76,7 @@ import {
 import { VetroFeeRow } from '../vetroFeeRow'
 
 import { ConfirmDeposit } from './confirmDeposit'
+import { InsufficientNativeFeeBanner } from './insufficientNativeFeeBanner'
 import { ReviewIntro } from './reviewIntro'
 
 type Props = {
@@ -414,6 +415,11 @@ export const ReviewDeposit = function ({ onClose }: Props) {
   const getAboveCallToAction = () => (
     <>
       {isRetryable && <RiskWarningBanner />}
+      <InsufficientNativeFeeBanner
+        chainId={chainId}
+        failureReason={depositOperation?.failureReason}
+        nativeFee={quote?.nativeFee}
+      />
       <SettleBanner transaction={settledRow} />
       <RemoteFailedBanner transaction={settledRow} />
       <TransferDelayedBanner

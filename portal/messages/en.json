@@ -381,6 +381,7 @@
         "funds-to-recover": "Funds to recover",
         "get-share-tokens": "Get share tokens",
         "in-transit": "Your transfer is in progress between networks. This usually takes {duration} but can take longer. You can close this page; the status will update in My earn transactions.",
+        "insufficient-native-fee": "You don't have enough {symbol} on Hemi to pay the bridging fee. Add more {symbol} and try again.",
         "receive-token": "Receive {symbol}",
         "review-fallback": "Review the details below before you confirm in your wallet.",
         "shares-returned": "Shares returned",

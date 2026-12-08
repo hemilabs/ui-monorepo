@@ -235,9 +235,10 @@ export const useDeposit = function ({
         // No initiateTxHash was produced, so there's no row to upsert.
       })
 
-      emitter.on('deposit-failed-validation', function () {
+      emitter.on('deposit-failed-validation', function (reason) {
         track?.('hemi earn - deposit failed')
         updateDepositOperation?.({
+          failureReason: reason,
           status: DepositStatus.DEPOSIT_TX_FAILED,
         })
       })

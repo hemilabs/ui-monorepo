@@ -7,6 +7,7 @@ import { getExtraApprovalAmount } from 'utils/approval'
 import { applySlippage } from '../../../../_constants/slippage'
 import { percentToBps } from '../../../../_utils/slippage'
 import { useVaultForm } from '../../_context/vaultFormContext'
+import { useInsufficientNativeFeeError } from '../../_hooks/useInsufficientNativeFeeError'
 import { useQuoteRedeem } from '../../_hooks/useQuoteRedeem'
 import { useSharesToAssets } from '../../_hooks/useSharesToAssets'
 import { useSlippage } from '../../_hooks/useSlippage'
@@ -110,13 +111,31 @@ export const ConfirmWithdraw = function ({ shares }: { shares: bigint }) {
   const isApproving = operationRunning === 'approving'
   const isWithdrawing = operationRunning === 'withdrawing'
 
-  const canSubmit = !!quote && shares > BigInt(0) && assetOut > BigInt(0)
+  const nativeFeeError = useInsufficientNativeFeeError({
+    chainId: selectedAsset.token.chainId,
+    nativeFee: quote?.nativeFee,
+  })
+  const canSubmit =
+    !!quote && shares > BigInt(0) && assetOut > BigInt(0) && !nativeFeeError
   const isRetry = withdrawOperation !== undefined
+
+  const getLabel = function () {
+    if (isApproving || isWithdrawing || !nativeFeeError) {
+      return t(getLabelKey({ isApproving, isRetry, isWithdrawing }))
+    }
+    return nativeFeeError
+  }
 
   const handleSubmit = function (e: FormEvent) {
     e.preventDefault()
     if (isApproving || isWithdrawing || !canSubmit) return
     setOperationRunning('withdrawing')
+    if (withdrawOperation) {
+      updateWithdrawOperation({
+        failureReason: undefined,
+        status: withdrawOperation.status,
+      })
+    }
     runWithdraw(undefined, {
       onError: () => setOperationRunning('idle'),
     })
@@ -130,7 +149,7 @@ export const ConfirmWithdraw = function ({ shares }: { shares: bigint }) {
             disabled={isApproving || isWithdrawing || !canSubmit}
             size="small"
           >
-            {t(getLabelKey({ isApproving, isRetry, isWithdrawing }))}
+            {getLabel()}
           </Button>
         }
         submitButtonSize="small"

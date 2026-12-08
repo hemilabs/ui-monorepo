@@ -280,9 +280,10 @@ export const useWithdraw = function ({
         updateNativeBalanceAfterFees(receipt)
       })
 
-      emitter.on('withdraw-failed-validation', function () {
+      emitter.on('withdraw-failed-validation', function (reason) {
         track?.('hemi earn - withdraw failed')
         updateWithdrawOperation?.({
+          failureReason: reason,
           status: WithdrawStatus.WITHDRAW_TX_FAILED,
         })
       })

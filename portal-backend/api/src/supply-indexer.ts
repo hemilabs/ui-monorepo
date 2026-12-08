@@ -41,16 +41,7 @@ type SupplyRow = {
   totalSupply: string | null
 }
 
-const hemiOnBaseFrom = '2025-12-29'
 const completeFilter = 'complete: { _eq: true }'
-const legacyCompleteFilter = `
-  _or: [
-    { baseBlock: { _is_null: false } }
-    { date: { _lt: "${hemiOnBaseFrom}" } }
-  ]
-  bnbBlock: { _is_null: false }
-  ethBlock: { _is_null: false }
-  hemiBlock: { _is_null: false }`
 
 const fields = `
   baseOpBalances
@@ -98,30 +89,6 @@ export function createSupplyIndexer({
     return response.data
   }
 
-  async function queryWithCompleteFallback<T>(
-    graphQuery: string,
-    legacyGraphQuery: string,
-    variables?: Record<string, string>,
-  ) {
-    try {
-      return await query<T>(graphQuery, variables)
-    } catch (error) {
-      if (
-        !(error instanceof UpstreamGraphQLError) ||
-        !error.message.startsWith('GraphQL Error:') ||
-        !/(?:field ['"]complete['"] (?:not found|is not defined)|cannot query field ['"]complete['"])/i.test(
-          error.message,
-        )
-      ) {
-        throw error
-      }
-      console.warn(
-        'HEMI supply indexer does not support complete; using legacy snapshot filters',
-      )
-      return query<T>(legacyGraphQuery, variables)
-    }
-  }
-
   const getCorrection = (date: string) =>
     corrections.findLast(({ from }) => from <= date)?.amount ?? '0'
 
@@ -152,23 +119,13 @@ export function createSupplyIndexer({
   }
 
   async function getCirculatingSupply() {
-    const data = await queryWithCompleteFallback<{
+    const data = await query<{
       DailySupplySnapshot: SupplyRow[]
     }>(
       `query GetLatestSupplySnapshots {
         DailySupplySnapshot(
           where: {
             ${completeFilter}
-          }
-          order_by: { date: desc }
-          limit: 1
-        ) {${fields}
-        }
-      }`,
-      `query GetLatestSupplySnapshots {
-        DailySupplySnapshot(
-          where: {
-            ${legacyCompleteFilter}
           }
           order_by: { date: desc }
           limit: 1
@@ -193,21 +150,11 @@ export function createSupplyIndexer({
     }
     const { firstDate, lastDate } = getPeriodDates(period)
     const [data, prices] = await Promise.all([
-      queryWithCompleteFallback<{ DailySupplySnapshot: SupplyRow[] }>(
+      query<{ DailySupplySnapshot: SupplyRow[] }>(
         `query GetDailySupplySnapshots($firstDate: String!, $lastDate: String!) {
           DailySupplySnapshot(
             where: {
               ${completeFilter}
-              date: { _gte: $firstDate, _lte: $lastDate }
-            }
-            order_by: { date: asc }
-          ) {${fields}
-          }
-        }`,
-        `query GetDailySupplySnapshots($firstDate: String!, $lastDate: String!) {
-          DailySupplySnapshot(
-            where: {
-              ${legacyCompleteFilter}
               date: { _gte: $firstDate, _lte: $lastDate }
             }
             order_by: { date: asc }

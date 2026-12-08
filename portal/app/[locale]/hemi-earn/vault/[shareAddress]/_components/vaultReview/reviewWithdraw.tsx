@@ -667,7 +667,6 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
           <InsufficientNativeFeeBanner
             chainId={chainId}
             failureReason={withdrawOperation?.failureReason}
-            nativeFee={quote?.nativeFee}
           />
           <SettleBanner transaction={settledRow} />
           <ClaimFromVaultBanner transaction={settledRow} />

@@ -418,7 +418,6 @@ export const ReviewDeposit = function ({ onClose }: Props) {
       <InsufficientNativeFeeBanner
         chainId={chainId}
         failureReason={depositOperation?.failureReason}
-        nativeFee={quote?.nativeFee}
       />
       <SettleBanner transaction={settledRow} />
       <RemoteFailedBanner transaction={settledRow} />

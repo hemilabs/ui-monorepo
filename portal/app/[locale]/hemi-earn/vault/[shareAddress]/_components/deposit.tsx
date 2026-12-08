@@ -27,9 +27,9 @@ import { useVetroFee } from '../_hooks/useVetroFee'
 import {
   computeIsLoading,
   resolveErrorKey,
+  resolveInsufficientNativeFeeError,
   resolvePreviewIssue,
   resolveValidationError,
-  resolveZeroNativeBalanceError,
 } from '../_utils/formState'
 
 import { AdvancedSettings } from './advancedSettings'
@@ -122,11 +122,12 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
   const nativeToken = getNativeToken(selectedAsset.token.chainId) as EvmToken
   const { data: nativeTokenBalance, isLoading: isNativeBalancePending } =
     useNativeBalance(selectedAsset.token.chainId)
-  const zeroBalanceError = resolveZeroNativeBalanceError({
-    nativeBalance: nativeTokenBalance?.value,
-    zeroBalanceMessage: t('common.insufficient-balance', {
+  const nativeFeeError = resolveInsufficientNativeFeeError({
+    message: t('common.insufficient-balance', {
       symbol: nativeToken.symbol,
     }),
+    nativeBalance: nativeTokenBalance?.value,
+    nativeFee: quote?.nativeFee,
   })
 
   const { setDrawerQueryString } = useDrawerQueryString()
@@ -137,7 +138,7 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
       !depositGate.canDeposit ||
       !canDeposit ||
       !quote ||
-      zeroBalanceError ||
+      nativeFeeError ||
       isRunningOperation
     ) {
       return
@@ -157,11 +158,11 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
     validInput,
   })
   const effectiveValidationError = resolveValidationError({
+    nativeFeeError,
     previewIssueMessage: previewIssue
       ? t(`hemi-earn.vault.form.${previewIssue}`)
       : undefined,
     validationError,
-    zeroBalanceError,
   })
   const displayedErrorKey = resolveErrorKey(
     walletIsConnected(status),

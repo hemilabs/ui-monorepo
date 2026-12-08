@@ -184,7 +184,7 @@ const analyticsEvents = [
   'evm connected',
   'evm copy',
   'evm disconnected',
-  // dex's
+  // /explore swap apps, named after the old navbar dropdown to keep their history
   'nav - jumper',
   'nav - dzap',
   'nav - 1delta',

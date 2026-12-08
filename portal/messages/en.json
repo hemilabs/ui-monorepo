@@ -105,6 +105,11 @@
       "heading": "Hemi Bitcoin Kit Demo",
       "sub-heading": "Demonstration of building on Bitcoin with Hemi using the Bitcoin Kit"
     },
+    "categories": {
+      "aggregator": "Aggregator",
+      "dex": "DEX",
+      "dex-uniswap": "DEX, Uniswap"
+    },
     "demos": {
       "heading": "Demos",
       "sub-heading": "Biometric verification solutions for Web3 applications."
@@ -114,7 +119,12 @@
       "heading": "Pure Finance",
       "sub-heading": "Utility and smart contract interaction built directly into the Hemi network"
     },
-    "sub-heading": "Learn and explore with Hemi developer demos"
+    "sections": {
+      "demos": "Demos",
+      "swap": "Swap"
+    },
+    "sub-heading": "DEXs and demos on Hemi.",
+    "sub-heading-testnet": "Demos on Hemi."
   },
   "get-started": {
     "action": "Action",
@@ -694,11 +704,6 @@
     "community": "Community",
     "connect": "Connect",
     "data-attribution": "Data provided by <link>CoinMarketCap.com</link>",
-    "dex": {
-      "aggregators": "Aggregators",
-      "subtitle": "DEXs",
-      "title": "DEXs"
-    },
     "docs": "Documentation",
     "explore": "Explore",
     "explorer": "Explorer",

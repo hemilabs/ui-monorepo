@@ -4,7 +4,6 @@ import { ComponentProps } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { BitcoinKitLink } from './_components/bitcoinKitLink'
-import { Dex } from './_components/dex'
 import { DocsLink } from './_components/docsLink'
 import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
@@ -14,7 +13,6 @@ import { HemiExplorerLink } from './_components/hemiExplorerLink'
 import { HemiStake } from './_components/hemiStake'
 import { HemiStatusLink } from './_components/hemiStatusLink'
 import { IconContainer as BaseIconContainer } from './_components/iconContainer'
-import { MainnetOnly } from './_components/mainnetOnly'
 import { ItemContainer, ItemText } from './_components/navItem'
 import { NetworkSwitch } from './_components/networkSwitch'
 import { SocialLinks } from './_components/socialLinks'
@@ -70,11 +68,6 @@ export const NavbarMobile = function () {
           <SmallBox>
             <TunnelLink />
           </SmallBox>
-          <MainnetOnly>
-            <SmallBox>
-              <Dex />
-            </SmallBox>
-          </MainnetOnly>
           <SmallBox>
             <ExploreLink />
           </SmallBox>

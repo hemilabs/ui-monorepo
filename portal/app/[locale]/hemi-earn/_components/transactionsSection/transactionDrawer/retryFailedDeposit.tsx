@@ -142,7 +142,9 @@ export const RetryFailedDeposit = function ({
       onTermsRequired()
       return
     }
-    runDeposit()
+    runDeposit(undefined, {
+      onError: () => setOperationRunning('idle'),
+    })
   }
 
   return (

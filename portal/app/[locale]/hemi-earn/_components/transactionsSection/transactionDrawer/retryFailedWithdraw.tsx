@@ -118,7 +118,9 @@ export const RetryFailedWithdraw = function ({
     e.preventDefault()
     if (!canRetry) return
     setOperationRunning('withdrawing')
-    runWithdraw()
+    runWithdraw(undefined, {
+      onError: () => setOperationRunning('idle'),
+    })
   }
 
   return (

@@ -57,6 +57,18 @@ describe('isSnapshotComplete', function () {
     ).toBe(false)
   })
 
+  it('is complete on the Base deployment day when all chains have blocks', function () {
+    expect(
+      isSnapshotComplete({
+        baseBlock: 1,
+        bnbBlock: 2,
+        date: '2025-12-29',
+        ethBlock: 3,
+        hemiBlock: 4,
+      }),
+    ).toBe(true)
+  })
+
   it.each([
     ['Base', { baseBlock: null }],
     ['BNB', { bnbBlock: null }],

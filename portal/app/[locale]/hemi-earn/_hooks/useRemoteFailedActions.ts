@@ -10,14 +10,11 @@ import {
 import {
   cancelRequest,
   getFailedRequest,
-  quoteDepositFulfillment,
-  quoteRedeemFulfillment,
   retryRequest,
 } from '@vetro-protocol/hemi-earn/actions'
 import { type EventEmitter } from 'events'
 import { useUmami } from 'hooks/useUmami'
 import { mainnet } from 'networks/mainnet'
-import { maxBigInt } from 'utils/bigint'
 import { getEvmL1PublicClient } from 'utils/chainClients'
 import { isAddressEqual, zeroAddress } from 'viem'
 import { useAccount, useWalletClient } from 'wagmi'
@@ -25,7 +22,6 @@ import { useAccount, useWalletClient } from 'wagmi'
 import { earnTransactionsKeyPrefix } from '../_fetchers/fetchEarnTransactions'
 import { type EarnSettlement, type EarnTransaction } from '../types'
 
-import { assetDataQueryOptions } from './useAssetData'
 import { getFailedRequestQueryKey } from './useFailedRequest'
 import { useLocalEarnOperations } from './useLocalEarnOperations'
 
@@ -73,7 +69,7 @@ const useRemoteFailedAction = function ({
   )
   const { queryKey: nativeTokenBalanceQueryKey } = useNativeBalance(mainnet.id)
 
-  const { asset, requestId, requestTxHash } = transaction
+  const { requestId, requestTxHash } = transaction
 
   return useMutation({
     async mutationFn() {
@@ -95,32 +91,10 @@ const useRemoteFailedAction = function ({
         })
       }
 
-      const { remoteAsset, remoteShare } = await queryClient.ensureQueryData(
-        assetDataQueryOptions(asset),
-      )
-      // Quote the OFT the action actually sends: retry sends the fulfillment token
-      // (deposit → share, redeem → asset), cancel returns tokenIn (deposit → asset,
-      // redeem → share). Sizing against the wrong OFT would under/over-fund the top-up.
-      const isRetry = kind === 'RETRY'
-      const isDeposit = transaction.kind === 'DEPOSIT'
-      const usesShareOft = (isDeposit && isRetry) || (!isDeposit && !isRetry)
-      const quote = usesShareOft
-        ? await quoteDepositFulfillment(client, {
-            address: agentAddress,
-            remoteShare,
-          })
-        : await quoteRedeemFulfillment(client, {
-            address: agentAddress,
-            remoteAsset,
-          })
-      // retry/cancel run with failedRequest.nativeFee + msg.value on-chain, so only top up the shortfall.
-      const nativeFee = maxBigInt(BigInt(0), quote - failedRequest.nativeFee)
-
       await ensureConnectedTo(mainnet.id)
 
       const { emitter, promise } = action(l1WalletClient!, {
         address: agentAddress,
-        nativeFee,
         requestId: id,
       })
 
@@ -154,6 +128,7 @@ const useRemoteFailedAction = function ({
       })
       emitter.on('tx-failed', fail)
       emitter.on('tx-failed-validation', fail)
+      emitter.on('quote-failed', fail)
       emitter.on('user-signing-tx-error', markFailed)
       emitter.on('unexpected-error', fail)
 

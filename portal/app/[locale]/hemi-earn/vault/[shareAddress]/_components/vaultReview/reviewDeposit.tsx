@@ -439,6 +439,7 @@ export const ReviewDeposit = function ({ onClose }: Props) {
   const getBelowAmount = () =>
     isAboutToSign ? (
       <VetroFeeRow
+        feeScheduleUrl={vaultMetadata?.feeScheduleUrl}
         isError={isVetroFeeError}
         label={tSuccess('form.vetro-deposit-fee')}
         percentage={vetroFee}

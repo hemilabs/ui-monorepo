@@ -443,7 +443,8 @@
       "vault-contract": "Contrato do fundo",
       "your-deposits": "Seus depósitos"
     },
-    "vetro-data-disclaimer": "Dados fornecidos pela Vetro. Os valores podem estar atrasados e não foram verificados pela Hemi."
+    "vetro-data-disclaimer": "Dados fornecidos pela Vetro. Os valores podem estar atrasados e não foram verificados pela Hemi.",
+    "view-fees": "Ver taxas"
   },
   "hemi-stake": {
     "amount": "Quantidade",

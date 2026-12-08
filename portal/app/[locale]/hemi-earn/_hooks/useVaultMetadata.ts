@@ -16,6 +16,7 @@ export const useVaultMetadata = function (stakingVault: Address) {
         metadata.typicalTransferTime * maxTransferTimeFactor
       return {
         apyIncludesFees: metadata.apyIncludesFees,
+        feeScheduleUrl: metadata.feeScheduleUrl,
         maxDuration: formatDuration(maxTransferSeconds),
         maxTransferSeconds,
         operator: metadata.operator,

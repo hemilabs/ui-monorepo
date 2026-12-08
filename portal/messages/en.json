@@ -443,7 +443,8 @@
       "vault-contract": "Vault contract",
       "your-deposits": "Your deposits"
     },
-    "vetro-data-disclaimer": "Data provided by Vetro. Figures may be delayed and have not been verified by Hemi."
+    "vetro-data-disclaimer": "Data provided by Vetro. Figures may be delayed and have not been verified by Hemi.",
+    "view-fees": "View fees"
   },
   "hemi-stake": {
     "amount": "Amount",

@@ -23,8 +23,8 @@ const PageLinkUI = ({
   selected,
   text,
 }: Omit<Props, 'event'>) => (
-  <ContainerComponent onClick={onClick} selected={selected}>
-    <Link className="w-full" href={href}>
+  <ContainerComponent selected={selected}>
+    <Link className="w-full" href={href} onClick={onClick}>
       <RowComponent>
         <IconContainer selected={selected}>
           {isValidElement(icon)

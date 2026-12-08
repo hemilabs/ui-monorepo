@@ -1,6 +1,6 @@
 import { useScrollOnNavigation } from 'app/[locale]/_hooks/useScrollOnNavigation'
 import { useRef } from 'react'
-import { MemoryRouter, useNavigate } from 'react-router'
+import { Link, MemoryRouter, useNavigate } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 
@@ -11,9 +11,7 @@ const Page = function () {
 
   return (
     <>
-      <button onClick={() => navigate('/page#target')} type="button">
-        To target
-      </button>
+      <Link to="/page#target">To target</Link>
       <button onClick={() => navigate('/other')} type="button">
         To other
       </button>
@@ -56,7 +54,7 @@ describe('useScrollOnNavigation', function () {
   it('should scroll the hash target into view', async function () {
     const screen = await renderPage()
 
-    await screen.getByRole('button', { name: 'To target' }).click()
+    await screen.getByRole('link', { name: 'To target' }).click()
 
     await expect.poll(() => getScrollTop(screen)).toBe(1000)
   })
@@ -64,10 +62,10 @@ describe('useScrollOnNavigation', function () {
   it('should scroll to the hash target again when its link is clicked again', async function () {
     const screen = await renderPage()
 
-    await screen.getByRole('button', { name: 'To target' }).click()
+    await screen.getByRole('link', { name: 'To target' }).click()
     await expect.poll(() => getScrollTop(screen)).toBe(1000)
     screen.getByTestId('container').element().scrollTop = 0
-    await screen.getByRole('button', { name: 'To target' }).click()
+    await screen.getByRole('link', { name: 'To target' }).click()
 
     await expect.poll(() => getScrollTop(screen)).toBe(1000)
   })
@@ -83,7 +81,7 @@ describe('useScrollOnNavigation', function () {
     await expect.poll(() => getScrollTop(screen)).toBe(1000)
     screen.getByTestId('container').element().scrollTop = 0
 
-    await screen.getByRole('button', { name: 'To target' }).click()
+    await screen.getByRole('link', { name: 'To target' }).click()
 
     await expect.poll(() => getScrollTop(screen)).toBe(1000)
   })
@@ -91,7 +89,7 @@ describe('useScrollOnNavigation', function () {
   it('should leave the scroll alone when going back to a hash', async function () {
     const screen = await renderPage()
 
-    await screen.getByRole('button', { name: 'To target' }).click()
+    await screen.getByRole('link', { name: 'To target' }).click()
     await expect.poll(() => getScrollTop(screen)).toBe(1000)
     await screen.getByRole('button', { name: 'To other' }).click()
     await expect.poll(() => getScrollTop(screen)).toBe(0)

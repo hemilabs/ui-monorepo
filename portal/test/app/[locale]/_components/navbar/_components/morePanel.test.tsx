@@ -98,6 +98,21 @@ describe('MorePanel', function () {
       .not.toBeInTheDocument()
   })
 
+  it('should stay open when a Help row is clicked outside its link', async function () {
+    const screen = await renderPanel()
+
+    await screen.getByText('More').click()
+    await expect.element(screen.getByText('Documentation')).toBeVisible()
+    ;(
+      screen.getByRole('link', { name: 'Tutorials' }).element()
+        .parentElement as HTMLElement
+    ).click()
+    // Lets React commit a close, if any, before checking it stayed open.
+    await new Promise(requestAnimationFrame)
+
+    await expect.element(screen.getByText('Documentation')).toBeVisible()
+  })
+
   it('should close when clicking outside', async function () {
     const screen = await renderPanel()
 

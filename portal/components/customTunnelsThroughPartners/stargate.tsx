@@ -1,15 +1,11 @@
 import { useChain } from 'hooks/useChain'
 import { Token } from 'types/token'
 import { useTranslations } from 'use-intl'
-import { isNativeAddress } from 'utils/nativeToken'
-import { queryStringObjectToString } from 'utils/url'
+import { getStargateUrl } from 'utils/partnerBridgeUrls'
 
 import { PartnerImage } from './partnerImage'
 import { PartnerLink } from './partnerLink'
 import stargateLogo from './partnerLogos/stargate.svg'
-
-// Stargate uses this address for ETH
-const stargateEthereumAddress = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
 
 type Props = {
   fromToken: Token
@@ -23,26 +19,17 @@ export const Stargate = function ({ fromToken, label, toToken }: Props) {
   const fromChain = useChain(fromToken.chainId)
   const toChain = useChain(toToken.chainId)
 
-  const dstTokenOverride = fromToken.extensions?.tunnelDstAddress
-  const dstTokenAddress = dstTokenOverride ?? toToken.address
-
-  const url = `https://stargate.finance/bridge${queryStringObjectToString({
-    dstChain: toChain!.name.toLowerCase(),
-    dstToken: isNativeAddress(toToken.address)
-      ? stargateEthereumAddress
-      : dstTokenAddress,
-    srcChain: fromChain!.name.toLowerCase(),
-    srcToken: isNativeAddress(fromToken.address)
-      ? stargateEthereumAddress
-      : fromToken.address,
-  })}`
-
   return (
     <PartnerLink
       icon={<PartnerImage alt="Stargate logo" src={stargateLogo} />}
       partner="stargate"
       text={label ?? t('tunnel-with-our-partner', { partner: 'Stargate' })}
-      url={url}
+      url={getStargateUrl({
+        fromChain: fromChain!,
+        fromToken,
+        toChain: toChain!,
+        toToken,
+      })}
     />
   )
 }

@@ -4,7 +4,6 @@ import cors from 'cors'
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
 
 import { getBtcVaultsData } from './src/btc-vaults.ts'
-import { createDune, type DuneOptions } from './src/dune.ts'
 import { BadRequestError } from './src/errors.ts'
 import { globToRegExp } from './src/glob-to-regexp.ts'
 import { createNetStats, type NetStatsOptions } from './src/net-stats.ts'
@@ -21,14 +20,16 @@ import {
   type SupplyIndexerOptions,
 } from './src/supply-indexer.ts'
 import { toJsonMiddleware, toTextMiddleware } from './src/to-middleware.ts'
+import { createTvl } from './src/tvl.ts'
 import { getHemiStake } from './src/ve-hemi/stake.ts'
 import { createHemiStakeRewards } from './src/ve-hemi/stakeRewards.ts'
 
-const { getTvl } = createDune(config.get<DuneOptions>('tvl.dune'))
 const { getNetStats } = createNetStats(config.get<NetStatsOptions>('rpcUrl'))
 const cache = createRedisCache(config.get<RedisOptions>('redis'))
 
 const { getHemiStakeRewards } = createHemiStakeRewards({ cache })
+
+const { getTvl } = createTvl({ cache })
 
 const { getPriceHistory } = createPriceHistory({ cache })
 

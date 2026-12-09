@@ -62,14 +62,22 @@ function watchDeposit({
     focusedDepositHash,
   })
 
-  return queue
-    .add(() => watchEvmDeposit(deposit).then(postUpdates(deposit)), {
+  return queue.add(
+    () =>
+      watchEvmDeposit(deposit)
+        .then(postUpdates(deposit))
+        .catch(function (error) {
+          debug(
+            'Polling failed for deposit %s: %O',
+            deposit.transactionHash,
+            error,
+          )
+          postUpdates(deposit)()
+        }),
+    {
       priority,
-    })
-    .catch(function (error) {
-      debug('Polling failed for deposit %s: %O', deposit.transactionHash, error)
-      postUpdates(deposit)()
-    })
+    },
+  )
 }
 
 // wait for the UI to send chain and address once ready

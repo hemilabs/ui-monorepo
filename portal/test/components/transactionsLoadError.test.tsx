@@ -7,10 +7,7 @@ import { render } from 'vitest-browser-react'
 describe('TransactionsLoadError', function () {
   it('renders the supplied heading and retries when clicked', async function () {
     const onRetry = vi.fn()
-    const heading =
-      en['tunnel-page']['transaction-history'][
-        'could-not-load-all-transactions'
-      ]
+    const heading = 'Test heading'
     const screen = await render(
       <IntlProvider locale="en" messages={en}>
         <TransactionsLoadError heading={heading} onRetry={onRetry} />

@@ -5,7 +5,8 @@ import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
-const { resyncHistory, track } = vi.hoisted(() => ({
+const { dispatch, resyncHistory, track } = vi.hoisted(() => ({
+  dispatch: vi.fn(),
   resyncHistory: vi.fn(),
   track: vi.fn(),
 }))
@@ -34,10 +35,23 @@ describe('TransactionHistory', function () {
     { hasRows: false, key: 'could-not-load-transactions' },
     { hasRows: true, key: 'could-not-load-all-transactions' },
   ] as const)(
-    'retries and tracks refresh from $key',
+    'retries only failed chains and tracks refresh from $key',
     async function ({ hasRows, key }) {
       vi.mocked(useTunnelHistory).mockReturnValue({
         deposits: hasRows ? [{ transactionHash: '0x1234' }] : [],
+        dispatch,
+        history: {
+          deposits: [
+            { chainId: 1, status: 'error' },
+            { chainId: 11155111, status: 'finished' },
+          ],
+          status: 'error',
+          withdrawals: [
+            { chainId: 1, status: 'error' },
+            { chainId: 'livenet', status: 'error' },
+            { chainId: 11155111, status: 'finished' },
+          ],
+        },
         resyncHistory,
         syncStatus: 'error',
         withdrawals: [],
@@ -65,7 +79,11 @@ describe('TransactionHistory', function () {
         .toBeVisible()
       await screen.getByRole('button', { name: en.common['try-again'] }).click()
 
-      expect(resyncHistory).toHaveBeenCalledOnce()
+      expect(dispatch.mock.calls).toEqual([
+        [{ payload: { chainId: 1 }, type: 'sync' }],
+        [{ payload: { chainId: 'livenet' }, type: 'sync' }],
+      ])
+      expect(resyncHistory).not.toHaveBeenCalled()
       expect(track).toHaveBeenCalledExactlyOnceWith('txn refresh')
     },
   )

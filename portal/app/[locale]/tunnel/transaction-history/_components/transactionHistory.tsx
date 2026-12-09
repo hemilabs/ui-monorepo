@@ -89,11 +89,18 @@ export const TransactionHistory = function ({
   const { data, hasHistory, hasLoadError, isSettled, loading } =
     useTransactionsHistory(filterOption)
   const { updateTxHash } = useTunnelOperation()
-  const { resyncHistory } = useTunnelHistory()
+  const { dispatch, history } = useTunnelHistory()
   const { track } = useUmami()
 
-  const onResync = function () {
-    resyncHistory()
+  const onRetry = function () {
+    const failedChainIds = new Set(
+      [...history.deposits, ...history.withdrawals]
+        .filter(chain => chain.status === 'error')
+        .map(chain => chain.chainId),
+    )
+    failedChainIds.forEach(chainId =>
+      dispatch({ payload: { chainId }, type: 'sync' }),
+    )
     track?.('txn refresh')
   }
 
@@ -132,7 +139,7 @@ export const TransactionHistory = function ({
         <TableCard>
           {hasLoadError ? (
             <DataUnavailable
-              onRetry={onResync}
+              onRetry={onRetry}
               title={t('could-not-load-transactions')}
             />
           ) : (
@@ -148,7 +155,7 @@ export const TransactionHistory = function ({
           {hasLoadError ? (
             <TransactionsLoadError
               heading={t('could-not-load-all-transactions')}
-              onRetry={onResync}
+              onRetry={onRetry}
             />
           ) : null}
           <Table

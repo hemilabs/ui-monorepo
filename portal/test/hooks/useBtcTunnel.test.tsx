@@ -3,8 +3,10 @@ import { RetryBtcDeposit } from 'app/[locale]/tunnel/_components/retryBtcDeposit
 import { ReviewBtcDeposit } from 'app/[locale]/tunnel/_components/reviewOperation/reviewBtcDeposit'
 import { ReviewBtcWithdrawal } from 'app/[locale]/tunnel/_components/reviewOperation/reviewBtcWithdrawal'
 import { ProgressStatus } from 'components/reviewOperation/progressStatus'
+import { TunnelHistoryProvider } from 'context/tunnelHistoryContext'
+import { useTunnelHistory } from 'hooks/useTunnelHistory'
 import en from 'messages/en.json'
-import { createContext, useContext, useState } from 'react'
+import { useEffect } from 'react'
 import { BtcDepositStatus, BtcWithdrawStatus } from 'types/tunnel'
 import { IntlProvider } from 'use-intl'
 import { zeroAddress } from 'viem'
@@ -12,8 +14,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
 import { createTestQueryClient } from '../createTestQueryClient'
-
-const HistoryContext = createContext({})
 
 const {
   captureException,
@@ -106,8 +106,8 @@ vi.mock('hooks/useHemiClient', () => ({
     hemiWalletClient: { challengeWithdrawal },
   }),
 }))
-vi.mock('hooks/useTunnelHistory', () => ({
-  useTunnelHistory: () => useContext(HistoryContext),
+vi.mock('context/tunnelHistoryContext/historyLoader', () => ({
+  HistoryLoader: () => null,
 }))
 vi.mock('hooks/useUmami', () => ({ useUmami: () => ({}) }))
 vi.mock('hooks/useWaitForTransactionReceipt', () => ({
@@ -139,37 +139,69 @@ const renderAction = async function (
   }))
   const queryClient = createTestQueryClient()
   const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
+  const advanceStatus = vi.fn()
 
   const Action = function () {
-    const [deposit, setDeposit] = useState({
-      grossAmount: '10000',
-      l1ChainId: 'testnet',
-      l2ChainId: 743111,
-      status:
-        action === 'retry'
-          ? BtcDepositStatus.BTC_TX_FAILED
-          : BtcDepositStatus.READY_TO_MANUAL_CONFIRM,
-      transactionHash: '0x1234',
-    })
-    const [withdrawal, setWithdrawal] = useState({
-      l2ChainId: 743111,
-      l2Token: zeroAddress,
-      status: BtcWithdrawStatus.READY_TO_CHALLENGE,
-      transactionHash: '0x5678',
-      uuid: '1',
-    })
+    const { deposits, dispatch, updateDeposit, updateWithdrawal, withdrawals } =
+      useTunnelHistory()
+    const deposit = deposits[0]
+    const withdrawal = withdrawals[0]
+
+    useEffect(
+      function restoreHistory() {
+        dispatch({
+          payload: {
+            deposits: [
+              {
+                chainId: 'testnet',
+                content: [
+                  {
+                    grossAmount: '10000',
+                    l1ChainId: 'testnet',
+                    l2ChainId: 743111,
+                    status:
+                      action === 'retry'
+                        ? BtcDepositStatus.BTC_TX_FAILED
+                        : BtcDepositStatus.READY_TO_MANUAL_CONFIRM,
+                    transactionHash: '0x1234',
+                  },
+                ],
+              },
+            ],
+            withdrawals: [
+              {
+                chainId: 'testnet',
+                content: [
+                  {
+                    l1ChainId: 'testnet',
+                    l2ChainId: 743111,
+                    l2Token: zeroAddress,
+                    status: BtcWithdrawStatus.READY_TO_CHALLENGE,
+                    transactionHash: '0x5678',
+                    uuid: '1',
+                  },
+                ],
+              },
+            ],
+          },
+          type: 'restore',
+        })
+      },
+      [dispatch],
+    )
+
+    if (!deposit || !withdrawal) {
+      return null
+    }
+
+    advanceStatus.mockImplementation(status =>
+      action === 'challenge'
+        ? updateWithdrawal(withdrawal, { status })
+        : updateDeposit(deposit, { status }),
+    )
 
     return (
-      <HistoryContext.Provider
-        value={{
-          updateDeposit(_, updates) {
-            setDeposit(old => ({ ...old, ...updates }))
-          },
-          updateWithdrawal(_, updates) {
-            setWithdrawal(old => ({ ...old, ...updates }))
-          },
-        }}
-      >
+      <>
         {action === 'challenge' && (
           <ReviewBtcWithdrawal onClose={vi.fn()} withdrawal={withdrawal} />
         )}
@@ -181,16 +213,20 @@ const renderAction = async function (
         <output aria-label="Stored status">
           {action === 'challenge' ? withdrawal.status : deposit.status}
         </output>
-      </HistoryContext.Provider>
+      </>
     )
   }
 
   return {
+    advanceStatus,
     invalidateQueries,
+    queryClient,
     screen: await render(
       <QueryClientProvider client={queryClient}>
         <IntlProvider locale="en" messages={en}>
-          <Action />
+          <TunnelHistoryProvider>
+            <Action />
+          </TunnelHistoryProvider>
         </IntlProvider>
       </QueryClientProvider>,
     ),
@@ -198,6 +234,62 @@ const renderAction = async function (
 }
 
 describe('BTC action failures', function () {
+  it.each([
+    {
+      action: 'confirm',
+      error: { code: 4001 },
+      name: 'cancelled confirmation',
+      status: BtcDepositStatus.BTC_DEPOSITED,
+    },
+    {
+      action: 'confirm',
+      error: new Error('Send failed'),
+      name: 'failed confirmation',
+      status: BtcDepositStatus.BTC_DEPOSITED,
+    },
+    {
+      action: 'challenge',
+      error: { code: 4001 },
+      name: 'cancelled challenge',
+      status: BtcWithdrawStatus.WITHDRAWAL_SUCCEEDED,
+    },
+    {
+      action: 'challenge',
+      error: new Error('Send failed'),
+      name: 'failed challenge',
+      status: BtcWithdrawStatus.WITHDRAWAL_SUCCEEDED,
+    },
+  ] as const)(
+    'preserves a completed operation after a $name',
+    async function ({ action, error, status }) {
+      const pending = Promise.withResolvers()
+      const send =
+        action === 'confirm' ? confirmBtcDeposit : challengeWithdrawal
+      send.mockReturnValueOnce(pending.promise)
+      const { advanceStatus, queryClient, screen } = await renderAction(action)
+
+      await screen.getByRole('button').click()
+      await expect.poll(() => send).toHaveBeenCalledOnce()
+
+      advanceStatus(status)
+      await expect
+        .element(screen.getByLabelText('Stored status'))
+        .toHaveTextContent(String(status))
+      await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
+      pending.reject(error)
+
+      await expect
+        .poll(
+          () => queryClient.getMutationCache().getAll().at(-1)?.state.status,
+        )
+        .toBe('error')
+      await expect
+        .element(screen.getByLabelText('Stored status'))
+        .toHaveTextContent(String(status))
+      await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
+    },
+  )
+
   it.each(['challenge', 'confirm'] as const)(
     'shows and logs %s receipt failures, then clears the message for a rejected retry',
     async function (action) {

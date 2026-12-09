@@ -3,8 +3,10 @@ import {
   createContext,
   Dispatch,
   ReactNode,
+  useLayoutEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
 } from 'react'
 import {
@@ -27,6 +29,7 @@ type TunnelHistoryContext = {
   ) => void
   deposits: DepositTunnelOperation[]
   dispatch: Dispatch<HistoryActions>
+  getHistory: () => HistoryReducerState
   history: HistoryReducerState
   resyncHistory: () => void
   syncStatus: HistoryReducerState['status']
@@ -46,6 +49,7 @@ export const TunnelHistoryContext = createContext<TunnelHistoryContext>({
   addWithdrawalToTunnelHistory: () => undefined,
   deposits: [],
   dispatch: () => undefined,
+  getHistory: () => ({ deposits: [], status: 'idle', withdrawals: [] }),
   history: { deposits: [], status: 'idle', withdrawals: [] },
   resyncHistory: () => undefined,
   syncStatus: 'idle',
@@ -63,6 +67,14 @@ export const TunnelHistoryProvider = function ({ children }: Props) {
   const [forceResync, setForceResync] = useState(false)
 
   const [history, dispatch] = useReducer(historyReducer, initialState)
+  const historyRef = useRef(history)
+
+  useLayoutEffect(
+    function updateLatestHistory() {
+      historyRef.current = history
+    },
+    [history],
+  )
 
   const historyContext = useMemo(
     () => ({
@@ -72,6 +84,7 @@ export const TunnelHistoryProvider = function ({ children }: Props) {
         dispatch({ payload: withdrawal, type: 'add-withdraw' }),
       deposits: history.deposits.flatMap(d => d.content),
       dispatch,
+      getHistory: () => historyRef.current,
       history,
       resyncHistory: () => setForceResync(true),
       syncStatus: history.status,

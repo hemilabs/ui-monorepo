@@ -46,7 +46,7 @@ export const useConfirmBitcoinDeposit = function (
   const hemi = useHemi()
   const queryClient = useQueryClient()
   const { hemiWalletClient } = useHemiWalletClient()
-  const { updateDeposit } = useTunnelHistory()
+  const { getHistory, updateDeposit } = useTunnelHistory()
   const ensureConnectedTo = useEnsureConnectedTo()
   const { queryKey: btcBalanceQueryKey } = useBitcoinBalance()
 
@@ -67,10 +67,18 @@ export const useConfirmBitcoinDeposit = function (
       })
     },
     mutationKey: [hemiClient, hemiWalletClient],
-    onError: () =>
-      updateDeposit(deposit, {
-        status: BtcDepositStatus.READY_TO_MANUAL_CONFIRM,
-      }),
+    onError() {
+      const currentDeposit = getHistory()
+        .deposits.flatMap(chain => chain.content)
+        .find(d => d.transactionHash === deposit.transactionHash)
+      if (
+        currentDeposit?.status === BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMING
+      ) {
+        updateDeposit(currentDeposit, {
+          status: BtcDepositStatus.READY_TO_MANUAL_CONFIRM,
+        })
+      }
+    },
     async onSuccess(confirmationResult) {
       if (typeof confirmationResult === 'number') {
         updateDeposit(deposit, {
@@ -489,7 +497,7 @@ export const useChallengeBitcoinWithdrawal = function (
   const { address: hemiAddress } = useEvmAccount()
   const { hemiWalletClient } = useHemiWalletClient()
   const hemi = useHemi()
-  const { updateWithdrawal } = useTunnelHistory()
+  const { getHistory, updateWithdrawal } = useTunnelHistory()
   const queryClient = useQueryClient()
   const ensureConnectedTo = useEnsureConnectedTo()
 
@@ -514,10 +522,18 @@ export const useChallengeBitcoinWithdrawal = function (
         uuid: BigInt(withdrawal.uuid),
       })
     },
-    onError: () =>
-      updateWithdrawal(withdrawal, {
-        status: BtcWithdrawStatus.READY_TO_CHALLENGE,
-      }),
+    onError() {
+      const currentWithdrawal = getHistory()
+        .withdrawals.flatMap(chain => chain.content)
+        .find(w => w.transactionHash === withdrawal.transactionHash)
+      if (
+        currentWithdrawal?.status === BtcWithdrawStatus.CHALLENGE_IN_PROGRESS
+      ) {
+        updateWithdrawal(currentWithdrawal, {
+          status: BtcWithdrawStatus.READY_TO_CHALLENGE,
+        })
+      }
+    },
     onSuccess: challengeTxHash =>
       updateWithdrawal(withdrawal, {
         challengeTxHash,

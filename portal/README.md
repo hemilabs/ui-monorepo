@@ -30,6 +30,8 @@ only mark the transaction step as failed.
 An unsent Bitcoin confirmation or challenge stays ready for chain-status polling
 after a cancellation or RPC failure. Only the open drawer's step shows the failed
 attempt; terminal transaction-failure statuses are not stored for unsent actions.
+If polling advances an operation while its wallet prompt is open, a later
+cancellation or send error preserves that newer status.
 
 ## Setup
 

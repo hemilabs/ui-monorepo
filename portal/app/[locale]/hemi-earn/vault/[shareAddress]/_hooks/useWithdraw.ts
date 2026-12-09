@@ -26,8 +26,10 @@ import { earnPositionsKeyPrefix } from '../../../_fetchers/fetchEarnPositions'
 import { earnTvlQueryKey } from '../../../_hooks/useEarnTvl'
 import { useLocalEarnOperations } from '../../../_hooks/useLocalEarnOperations'
 import { type EarnAsset, type EarnVault } from '../../../types'
+import { getQuoteRedeemQueryKey } from '../_fetchers/fetchQuoteRedeem'
 import { getUserShareValueQueryKey } from '../_fetchers/fetchUserShareValue'
 import { type WithdrawOperation, WithdrawStatus } from '../_types/operations'
+import { isInsufficientNativeFee } from '../_utils/failureReason'
 
 type UseWithdraw = {
   // Allowance to request when approving; defaults to the redeemed shares.
@@ -280,9 +282,20 @@ export const useWithdraw = function ({
         updateNativeBalanceAfterFees(receipt)
       })
 
-      emitter.on('withdraw-failed-validation', function () {
+      emitter.on('withdraw-failed-validation', function (reason) {
         track?.('hemi earn - withdraw failed')
+        if (isInsufficientNativeFee(reason)) {
+          queryClient.invalidateQueries({
+            queryKey: getQuoteRedeemQueryKey({
+              account: address,
+              asset: selectedAsset.address,
+              shareAddress: vault.shareAddress,
+              shares,
+            }),
+          })
+        }
         updateWithdrawOperation?.({
+          failureReason: reason,
           status: WithdrawStatus.WITHDRAW_TX_FAILED,
         })
       })

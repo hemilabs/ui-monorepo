@@ -72,11 +72,11 @@ export async function fetchQuoteDeposit({
   return { callbackFee, nativeFee, peggedAmount }
 }
 
-const getQuoteDepositQueryKey = ({
+export const getQuoteDepositQueryKey = ({
   amount,
   asset,
   shareAddress,
-}: QuoteDepositParams) =>
+}: Omit<QuoteDepositParams, 'queryClient'>) =>
   [
     'hemi-earn',
     'quote-deposit',

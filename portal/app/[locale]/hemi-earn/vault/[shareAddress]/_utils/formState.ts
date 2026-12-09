@@ -51,20 +51,30 @@ export const computeIsLoading = ({
   isNativeBalancePending ||
   (validInput && isPreviewLoading)
 
-export const resolveZeroNativeBalanceError = ({
+export const resolveInsufficientNativeFeeError = function ({
+  message,
   nativeBalance,
-  zeroBalanceMessage,
+  nativeFee,
 }: {
+  message: string
   nativeBalance: bigint | undefined
-  zeroBalanceMessage: string
-}) => (nativeBalance === BigInt(0) ? zeroBalanceMessage : undefined)
+  nativeFee: bigint | undefined
+}) {
+  if (nativeBalance === undefined) {
+    return undefined
+  }
+  return nativeBalance === BigInt(0) ||
+    (nativeFee !== undefined && nativeBalance < nativeFee)
+    ? message
+    : undefined
+}
 
 export const resolveValidationError = ({
+  nativeFeeError,
   previewIssueMessage,
   validationError,
-  zeroBalanceError,
 }: {
+  nativeFeeError: string | undefined
   previewIssueMessage: string | undefined
   validationError: string | undefined
-  zeroBalanceError: string | undefined
-}) => previewIssueMessage ?? validationError ?? zeroBalanceError
+}) => previewIssueMessage ?? validationError ?? nativeFeeError

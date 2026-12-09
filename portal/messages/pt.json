@@ -381,6 +381,7 @@
         "funds-to-recover": "Fundos a recuperar",
         "get-share-tokens": "Receber share tokens",
         "in-transit": "Sua transferência está em andamento entre redes. Isso costuma levar {duration}, mas pode demorar mais. Você pode fechar esta página; o status será atualizado em Minhas transações de earn.",
+        "insufficient-native-fee": "Você não tem {symbol} suficiente na Hemi para pagar a taxa de bridge. Adicione mais {symbol} e tente novamente.",
         "receive-token": "Receber {symbol}",
         "review-fallback": "Revise os detalhes abaixo antes de confirmar na sua carteira.",
         "shares-returned": "Shares devolvidas",

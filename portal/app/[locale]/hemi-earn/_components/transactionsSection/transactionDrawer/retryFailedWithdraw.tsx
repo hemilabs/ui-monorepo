@@ -13,6 +13,7 @@ import {
   type EarnTransaction,
   type EarnVault,
 } from '../../../types'
+import { useInsufficientNativeFeeError } from '../../../vault/[shareAddress]/_hooks/useInsufficientNativeFeeError'
 import { useQuoteRedeem } from '../../../vault/[shareAddress]/_hooks/useQuoteRedeem'
 import { useSharesToAssets } from '../../../vault/[shareAddress]/_hooks/useSharesToAssets'
 import { useWithdraw } from '../../../vault/[shareAddress]/_hooks/useWithdraw'
@@ -84,6 +85,11 @@ export const RetryFailedWithdraw = function ({
       emitter.on('user-signing-withdraw-error', () =>
         setOperationRunning('failed'),
       )
+      emitter.on('quote-failed', () => setOperationRunning('failed'))
+      emitter.on('withdraw-failed', () => setOperationRunning('failed'))
+      emitter.on('withdraw-failed-validation', () =>
+        setOperationRunning('failed'),
+      )
       emitter.on('unexpected-error', () => setOperationRunning('failed'))
       emitter.on('user-signed-withdraw', function (newInitiateTxHash) {
         setTxDrawerQueryString(newInitiateTxHash)
@@ -99,14 +105,22 @@ export const RetryFailedWithdraw = function ({
     vault,
   })
 
+  const nativeFeeError = useInsufficientNativeFeeError({
+    chainId: asset.token.chainId,
+    nativeFee: quote?.nativeFee,
+  })
+
   const isWithdrawing = operationRunning === 'withdrawing'
-  const canRetry = !!quote && shares > BigInt(0) && assetOut > BigInt(0)
+  const canRetry =
+    !!quote && shares > BigInt(0) && assetOut > BigInt(0) && !nativeFeeError
 
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
     if (!canRetry) return
     setOperationRunning('withdrawing')
-    runWithdraw()
+    runWithdraw(undefined, {
+      onError: () => setOperationRunning('idle'),
+    })
   }
 
   return (
@@ -114,7 +128,9 @@ export const RetryFailedWithdraw = function ({
       <SubmitWhenConnected
         submitButton={
           <Button disabled={isWithdrawing || !canRetry} size="small">
-            {t(isWithdrawing ? 'common.withdrawing' : 'common.try-again')}
+            {isWithdrawing
+              ? t('common.withdrawing')
+              : (nativeFeeError ?? t('common.try-again'))}
           </Button>
         }
         submitButtonSize="small"

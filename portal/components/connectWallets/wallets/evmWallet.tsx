@@ -109,24 +109,30 @@ export const EvmWallet = function () {
     )
   }
 
-  if (status === 'connecting' && !isConnectingWithQrCode) {
-    return <Skeleton className="h-16 w-full rounded-lg" />
-  }
+  const showConnectingSkeleton =
+    status === 'connecting' && !isConnectingWithQrCode
 
   return (
-    <ConnectWalletAccordion
-      event="evm connect"
-      getWalletState={getEvmWalletState}
-      icon={<EthLogo />}
-      onConnect={onConnect}
-      renderDetailView={(wallet, onBack) => (
-        <WalletQRCodeView onBack={onBack} wallet={wallet} />
+    <>
+      {showConnectingSkeleton && (
+        <Skeleton className="h-16 w-full rounded-lg" />
       )}
-      renderLogo={wallet => (
-        <EvmWalletLogo className="size-14" walletName={wallet.name} />
-      )}
-      text={t('connect-evm-wallet')}
-      wallets={evmWallets}
-    />
+      <div className="w-full" hidden={showConnectingSkeleton}>
+        <ConnectWalletAccordion
+          event="evm connect"
+          getWalletState={getEvmWalletState}
+          icon={<EthLogo />}
+          onConnect={onConnect}
+          renderDetailView={(wallet, onBack) => (
+            <WalletQRCodeView onBack={onBack} wallet={wallet} />
+          )}
+          renderLogo={wallet => (
+            <EvmWalletLogo className="size-14" walletName={wallet.name} />
+          )}
+          text={t('connect-evm-wallet')}
+          wallets={evmWallets}
+        />
+      </div>
+    </>
   )
 }

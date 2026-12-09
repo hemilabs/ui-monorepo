@@ -71,6 +71,7 @@ export const ConfirmBtcDeposit = function ({
   useEffect(
     function handleTransactionFailure() {
       if (confirmBitcoinDepositReceiptError && isConfirming) {
+        setOperationStatus('unexpected')
         updateDeposit(deposit, {
           status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED,
         })

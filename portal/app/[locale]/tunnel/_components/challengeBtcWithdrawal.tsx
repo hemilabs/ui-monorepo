@@ -95,6 +95,7 @@ export const ChallengeBtcWithdrawal = function ({
   useEffect(
     function handleTxFailure() {
       if (challengeReceiptError && isChallenging) {
+        setOperationStatus('unexpected')
         updateWithdrawal(withdrawal, {
           status: BtcWithdrawStatus.CHALLENGE_FAILED,
         })

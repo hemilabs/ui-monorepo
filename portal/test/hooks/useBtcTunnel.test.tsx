@@ -20,11 +20,13 @@ const {
   challengeWithdrawal,
   confirmBtcDeposit,
   initiateBtcDeposit,
+  waitForEvmReceipt,
 } = vi.hoisted(() => ({
   captureException: vi.fn(),
   challengeWithdrawal: vi.fn(),
   confirmBtcDeposit: vi.fn(),
   initiateBtcDeposit: vi.fn(),
+  waitForEvmReceipt: vi.fn(),
 }))
 
 vi.mock('@sentry/react', () => ({ captureException }))
@@ -124,12 +126,17 @@ vi.mock('wagmi', async importOriginal => ({
     isConnected: true,
     status: 'connected',
   }),
-  useWaitForTransactionReceipt: () => ({ queryKey: ['evm-receipt'] }),
+  useWaitForTransactionReceipt: waitForEvmReceipt,
 }))
 
 const renderAction = async function (
   action: 'challenge' | 'confirm' | 'retry',
+  receiptError?: Error,
 ) {
+  waitForEvmReceipt.mockImplementation(({ hash }) => ({
+    error: hash ? receiptError : undefined,
+    queryKey: ['evm-receipt'],
+  }))
   const queryClient = createTestQueryClient()
   const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
 
@@ -191,6 +198,43 @@ const renderAction = async function (
 }
 
 describe('BTC action failures', function () {
+  it.each(['challenge', 'confirm'] as const)(
+    'shows and logs %s receipt failures, then clears the message for a rejected retry',
+    async function (action) {
+      const error = new Error('Receipt RPC unavailable')
+      const send =
+        action === 'challenge' ? challengeWithdrawal : confirmBtcDeposit
+      const retry = Promise.withResolvers()
+      send.mockResolvedValueOnce('0xabcd').mockReturnValueOnce(retry.promise)
+      const { screen } = await renderAction(action, error)
+
+      await screen.getByRole('button').click()
+
+      await expect
+        .element(screen.getByRole('alert'))
+        .toHaveTextContent(en.common['unexpected-error'])
+      expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+      await expect
+        .element(screen.getByLabelText('Step 3'))
+        .toHaveTextContent(String(ProgressStatus.FAILED))
+
+      await screen.getByRole('button', { name: /try again/i }).click()
+
+      await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+      await expect
+        .element(screen.getByLabelText('Step 3'))
+        .toHaveTextContent(String(ProgressStatus.PROGRESS))
+      retry.reject({ code: 4001 })
+
+      await expect
+        .element(screen.getByRole('button', { name: /try again/i }))
+        .toBeEnabled()
+      await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+      expect(send).toHaveBeenCalledTimes(2)
+      expect(captureException).toHaveBeenCalledTimes(1)
+    },
+  )
+
   it('reports challenge errors after the status changes, and clears them for a rejected retry', async function () {
     const error = new Error('Insufficient gas')
     const retry = Promise.withResolvers()

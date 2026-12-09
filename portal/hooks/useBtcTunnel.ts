@@ -30,6 +30,7 @@ import {
 } from 'wagmi'
 
 import { useBitcoin } from './useBitcoin'
+import { useBitcoinBalance } from './useBitcoinBalance'
 import { useBtcDeposits } from './useBtcDeposits'
 import { useBtcWithdrawals } from './useBtcWithdrawals'
 import { useHemi } from './useHemi'
@@ -47,6 +48,7 @@ export const useConfirmBitcoinDeposit = function (
   const { hemiWalletClient } = useHemiWalletClient()
   const { updateDeposit } = useTunnelHistory()
   const ensureConnectedTo = useEnsureConnectedTo()
+  const { queryKey: btcBalanceQueryKey } = useBitcoinBalance()
 
   const {
     data: confirmBitcoinDepositResult,
@@ -65,11 +67,20 @@ export const useConfirmBitcoinDeposit = function (
       })
     },
     mutationKey: [hemiClient, hemiWalletClient],
-    onSuccess(confirmationResult) {
+    onError: () =>
+      updateDeposit(deposit, {
+        status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED,
+      }),
+    async onSuccess(confirmationResult) {
       if (typeof confirmationResult === 'number') {
         updateDeposit(deposit, {
           status: confirmationResult,
         })
+        if (confirmationResult === BtcDepositStatus.BTC_DEPOSITED) {
+          await queryClient.invalidateQueries({
+            queryKey: btcBalanceQueryKey,
+          })
+        }
         return
       }
       updateDeposit(deposit, {
@@ -136,7 +147,10 @@ export const useConfirmBitcoinDeposit = function (
   )
 
   const handleConfirmManually = function () {
-    if (deposit.status !== BtcDepositStatus.READY_TO_MANUAL_CONFIRM) {
+    if (
+      deposit.status !== BtcDepositStatus.READY_TO_MANUAL_CONFIRM &&
+      deposit.status !== BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED
+    ) {
       return
     }
     clearConfirmBitcoinDepositState()
@@ -502,8 +516,7 @@ export const useChallengeBitcoinWithdrawal = function (
     },
     onError: () =>
       updateWithdrawal(withdrawal, {
-        // Error here means rejection and that the TX wasn't generated
-        status: BtcWithdrawStatus.READY_TO_CHALLENGE,
+        status: BtcWithdrawStatus.CHALLENGE_FAILED,
       }),
     onSuccess: challengeTxHash =>
       updateWithdrawal(withdrawal, {

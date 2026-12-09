@@ -18,6 +18,13 @@ Some relevant folders are:
 - [/types](./types/) folder, which contains many reusable Typescript types across the entire app
 - [/utils](./utils/) folder, which contains most of the logic that is not tied to UI.
 
+## Wallet action errors
+
+Wallet cancellations (viem's `UserRejectedRequestError` or provider code `4001`)
+stay silent and allow retry. Other connection, chain-change, boost-unstake and
+Bitcoin tunnel action failures show `common.unexpected-error` beside the action
+and are reported to Sentry. Each new attempt clears the message.
+
 ## Setup
 
 Follow the steps in the [main README](../README.md). No extra actions are needed.

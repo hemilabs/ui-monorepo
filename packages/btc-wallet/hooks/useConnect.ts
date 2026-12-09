@@ -10,7 +10,7 @@ export const useConnect = function () {
   const { setConnectionStatus, setCurrentConnector } = useContext(GlobalContext)
   const queryClient = useQueryClient()
 
-  const { mutate: connect } = useMutation({
+  const { mutate: connect, mutateAsync: connectAsync } = useMutation({
     mutationFn(connector: WalletConnector) {
       setConnectionStatus('connecting')
       return connector.connect()
@@ -31,5 +31,6 @@ export const useConnect = function () {
 
   return {
     connect,
+    connectAsync,
   }
 }

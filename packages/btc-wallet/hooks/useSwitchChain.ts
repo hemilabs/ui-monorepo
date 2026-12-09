@@ -32,7 +32,10 @@ export const useSwitchChain = function () {
     [currentConnector, reset],
   )
 
-  const switchChain = function ({ chainId }: { chainId: BtcChain['id'] }) {
+  const switchChain = function (
+    { chainId }: { chainId: BtcChain['id'] },
+    options?: Parameters<typeof trySwitch>[1],
+  ) {
     if (!currentConnector || connectionStatus !== 'connected') {
       throw new Error('Not Connected')
     }
@@ -43,7 +46,7 @@ export const useSwitchChain = function () {
       // already connected - do nothing
       return
     }
-    trySwitch(chainId)
+    trySwitch(chainId, options)
   }
 
   return {

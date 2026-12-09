@@ -12,7 +12,7 @@ import { isUserRejection } from 'utils/isUserRejection'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
-type OperationStatus = 'idle' | 'rejected' | 'unexpected'
+type OperationStatus = 'idle' | 'rejected' | 'submitting' | 'unexpected'
 
 type Props = {
   deposit: BtcDepositOperation
@@ -39,30 +39,19 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
 
   useEffect(
     function handleTransactionSuccess() {
-      if (
-        confirmBitcoinDepositReceipt?.status === 'success' ||
-        deposit.status === BtcDepositStatus.BTC_DEPOSITED
-      ) {
+      if (confirmBitcoinDepositReceipt?.status === 'success') {
         // This is needed to invalidate the balance query
         // so the balance is updated in the UI instantly
         queryClient.invalidateQueries({ queryKey: btcBalanceQueryKey })
-        if (confirmBitcoinDepositReceipt?.status === 'success') {
-          track?.('btc - confirm dep success')
-        }
+        track?.('btc - confirm dep success')
       }
     },
-    [
-      btcBalanceQueryKey,
-      confirmBitcoinDepositReceipt,
-      deposit.status,
-      queryClient,
-      track,
-    ],
+    [btcBalanceQueryKey, confirmBitcoinDepositReceipt, queryClient, track],
   )
 
   useEffect(
     function handleMutationFailure() {
-      if (confirmBitcoinDepositError && isConfirming) {
+      if (confirmBitcoinDepositError && operationStatus === 'submitting') {
         if (isUserRejection(confirmBitcoinDepositError)) {
           setOperationStatus('rejected')
           return
@@ -71,7 +60,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
         Sentry.captureException(confirmBitcoinDepositError)
       }
     },
-    [confirmBitcoinDepositError, isConfirming, setOperationStatus],
+    [confirmBitcoinDepositError, operationStatus],
   )
 
   useEffect(
@@ -103,7 +92,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
     if (!isReadyToConfirm) {
       return
     }
-    setOperationStatus('idle')
+    setOperationStatus('submitting')
     updateDeposit(deposit, {
       // clear any past confirmation transaction hashes, in case user is retrying.
       confirmationTransactionHash: undefined,

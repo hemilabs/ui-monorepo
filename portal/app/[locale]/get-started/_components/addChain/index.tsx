@@ -1,11 +1,14 @@
+import * as Sentry from '@sentry/react'
 import { useMutation } from '@tanstack/react-query'
+import { UnexpectedError } from 'components/unexpectedError'
 import { useDrawerContext } from 'hooks/useDrawerContext'
 import { useIsConnectedToExpectedNetwork } from 'hooks/useIsConnectedToExpectedNetwork'
 import { useUmami } from 'hooks/useUmami'
 import { hemiMainnet } from 'networks/hemiMainnet'
 import { hemiTestnet } from 'networks/hemiTestnet'
 import { sepolia } from 'networks/sepolia'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { isUserRejection } from 'utils/isUserRejection'
 import { Chain } from 'viem'
 import { useAccount, useWalletClient } from 'wagmi'
 
@@ -22,6 +25,7 @@ export const AddChain = function ({ chain, children }: Props) {
   const isConnectedToChain = useIsConnectedToExpectedNetwork(chain.id)
   const { enabled, track } = useUmami()
   const { data: walletClient } = useWalletClient()
+  const [unexpectedError, setUnexpectedError] = useState(false)
 
   const { isPending, mutate: addChain } = useMutation({
     mutationFn(c: Chain) {
@@ -31,6 +35,15 @@ export const AddChain = function ({ chain, children }: Props) {
       return walletClient.addChain({ chain: c })
     },
     mutationKey: ['add-chain-mutation', chain.id],
+    onError(error) {
+      if (!isUserRejection(error)) {
+        setUnexpectedError(true)
+        Sentry.captureException(error)
+      }
+    },
+    onMutate() {
+      setUnexpectedError(false)
+    },
     onSuccess() {
       setIsChainAdded(true)
       if (!enabled) {
@@ -84,6 +97,7 @@ export const AddChain = function ({ chain, children }: Props) {
       onClick={onClick}
     >
       {children}
+      <UnexpectedError show={unexpectedError} />
     </Container>
   )
 }

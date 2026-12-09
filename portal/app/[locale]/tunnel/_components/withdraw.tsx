@@ -7,6 +7,7 @@ import { WarningIcon } from 'components/icons/warningIcon'
 import { lazyWithFallback } from 'components/lazyWithFallback'
 import { SetMaxEvmBalance } from 'components/setMaxBalance'
 import { Spinner } from 'components/spinner'
+import { UnexpectedError } from 'components/unexpectedError'
 import { useAccounts } from 'hooks/useAccounts'
 import { useTokenBalance } from 'hooks/useBalance'
 import { useWithdrawBitcoin } from 'hooks/useBtcTunnel'
@@ -338,17 +339,13 @@ const BtcWithdraw = function ({ state }: BtcWithdrawProps) {
       onSubmit={disableForm ? undefined : handleWithdraw}
       submitButton={
         <div className="flex w-full flex-col gap-y-2">
-          {unexpectedError && (
-            <p className="text-sm text-rose-500">
-              {t('common.unexpected-error')}
-            </p>
-          )}
           <SubmitWithTwoWallets
             btcWalletRequired={btcWalletRequired}
             disabled={disableForm}
             text={getSubmitText()}
             validationError={getValidationError()}
           />
+          <UnexpectedError show={unexpectedError} />
         </div>
       }
     />

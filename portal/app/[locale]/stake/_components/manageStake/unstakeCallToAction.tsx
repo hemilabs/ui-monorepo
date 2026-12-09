@@ -1,4 +1,5 @@
 import { Button } from 'components/button'
+import { UnexpectedError } from 'components/unexpectedError'
 import { UnstakeStatusEnum, type UnstakeStatusEnumType } from 'types/stake'
 import { useTranslations } from 'use-intl'
 
@@ -40,14 +41,10 @@ export const UnstakeCallToAction = function ({
     <CallToAction
       submitButton={
         <div className="flex flex-col gap-y-2">
-          {unstakeError && (
-            <p className="text-sm text-rose-500">
-              {t('common.unexpected-error')}
-            </p>
-          )}
           <Button disabled={isSubmitting} size="small" type="submit">
             {t('common.try-again')}
           </Button>
+          <UnexpectedError show={unstakeError} />
         </div>
       }
     />

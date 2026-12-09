@@ -6,8 +6,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 
-const { track } = vi.hoisted(() => ({ track: vi.fn() }))
+const { captureException, track } = vi.hoisted(() => ({
+  captureException: vi.fn(),
+  track: vi.fn(),
+}))
 
+vi.mock('@sentry/react', () => ({ captureException }))
 vi.mock('hooks/useUmami', () => ({ useUmami: () => ({ track }) }))
 
 type Wallet = {
@@ -65,6 +69,42 @@ const getWalletNames = (container: HTMLElement) =>
     .filter(text => wallets.some(({ name }) => name === text))
 
 describe('ConnectWalletAccordion', function () {
+  it('shows and reports connection failures, then clears the message on retry', async function () {
+    const error = new Error('RPC unavailable')
+    const pending = Promise.withResolvers<boolean>()
+    const onConnect = vi
+      .fn()
+      .mockRejectedValueOnce(error)
+      .mockReturnValueOnce(pending.promise)
+    const screen = await renderAccordion({ onConnect })
+    const wallet = screen.getByRole('button', { name: 'MetaMask' })
+
+    await wallet.click()
+
+    await expect
+      .element(screen.getByRole('alert'))
+      .toHaveTextContent(en.common['unexpected-error'])
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+
+    await wallet.click()
+
+    await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+    pending.resolve(false)
+  })
+
+  it('keeps wallet rejections silent and permits retry', async function () {
+    const onConnect = vi.fn().mockRejectedValue({ code: 4001 })
+    const screen = await renderAccordion({ onConnect })
+    const wallet = screen.getByRole('button', { name: 'MetaMask' })
+
+    await wallet.click()
+    await expect.poll(() => onConnect).toHaveBeenCalledOnce()
+    await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+    expect(captureException).not.toHaveBeenCalled()
+    await wallet.click()
+    expect(onConnect).toHaveBeenCalledTimes(2)
+  })
+
   it('starts expanded and toggles from the header', async function () {
     const screen = await renderAccordion()
     const header = screen.getByRole('button', { name: headerText })

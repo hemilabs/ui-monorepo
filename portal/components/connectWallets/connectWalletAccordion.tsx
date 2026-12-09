@@ -1,10 +1,13 @@
+import * as Sentry from '@sentry/react'
 import { AnalyticsEvent } from 'app/analyticsEvents'
 import { Chevron } from 'components/icons/chevron'
 import { OrangeCheckIcon } from 'components/icons/orangeCheckIcon'
 import { Tooltip } from 'components/tooltip'
+import { UnexpectedError } from 'components/unexpectedError'
 import { useUmami } from 'hooks/useUmami'
 import { ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'use-intl'
+import { isUserRejection } from 'utils/isUserRejection'
 
 import { DownloadIcon } from './icons/download'
 import { QrcodePlaceholderIcon } from './icons/qrcodePlaceholder'
@@ -56,6 +59,7 @@ export function ConnectWalletAccordion<T extends WalletItem>({
   const t = useTranslations('connect-wallets')
   const [isOpen, setIsOpen] = useState(true)
   const [selectedWallet, setSelectedWallet] = useState<T | null>(null)
+  const [unexpectedError, setUnexpectedError] = useState(false)
   const detailViewRef = useRef<HTMLDivElement>(null)
   const walletButtonRefs = useRef(new Map<string, HTMLButtonElement>())
   const showDetailView = selectedWallet && renderDetailView
@@ -67,6 +71,7 @@ export function ConnectWalletAccordion<T extends WalletItem>({
   }
 
   const handleWalletClick = async function (wallet: T) {
+    setUnexpectedError(false)
     try {
       const result = await onConnect(wallet)
 
@@ -76,8 +81,11 @@ export function ConnectWalletAccordion<T extends WalletItem>({
       if (renderDetailView && result !== false) {
         setSelectedWallet(wallet)
       }
-    } catch {
-      // Wallet rejection and cancellation are expected; leave the current view unchanged.
+    } catch (error) {
+      if (!isUserRejection(error)) {
+        setUnexpectedError(true)
+        Sentry.captureException(error)
+      }
     }
   }
 
@@ -214,6 +222,7 @@ export function ConnectWalletAccordion<T extends WalletItem>({
                 )
               })}
             </div>
+            <UnexpectedError show={unexpectedError} />
           </div>
           {renderDetailView && (
             <div

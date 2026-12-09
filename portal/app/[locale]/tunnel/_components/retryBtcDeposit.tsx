@@ -10,7 +10,7 @@ import { useAccount } from 'wagmi'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
-type OperationStatus = 'idle' | 'rejected' | 'unexpected'
+type OperationStatus = 'idle' | 'rejected' | 'submitting' | 'unexpected'
 
 type Props = {
   deposit: BtcDepositOperation
@@ -18,14 +18,18 @@ type Props = {
 
 export const RetryBtcDeposit = function ({ deposit }: Props) {
   const { address } = useAccount()
-  const { depositBitcoin, depositError, depositReceiptError } =
-    useDepositBitcoin()
+  const {
+    clearDepositState,
+    depositBitcoin,
+    depositError,
+    depositReceiptError,
+  } = useDepositBitcoin()
   const t = useTranslations('common')
   const [operationStatus, setOperationStatus] =
     useState<OperationStatus>('idle')
   const { track } = useUmami()
 
-  const isDepositing = deposit.status === BtcDepositStatus.BTC_TX_PENDING
+  const isDepositing = operationStatus === 'submitting'
 
   // Success and failure are not needed to be handled here, as a new tx hash is generated, so this component
   // is unmounted and a "new" withdrawal cycle starts
@@ -54,7 +58,8 @@ export const RetryBtcDeposit = function ({ deposit }: Props) {
 
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
-    setOperationStatus('idle')
+    clearDepositState()
+    setOperationStatus('submitting')
 
     depositBitcoin({
       hemiAddress: address!,

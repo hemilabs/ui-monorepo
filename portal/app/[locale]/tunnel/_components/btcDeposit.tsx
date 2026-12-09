@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/react'
 import { lazyWithFallback } from 'components/lazyWithFallback'
 import { SetMaxBtcBalance } from 'components/setMaxBalance'
 import { Spinner } from 'components/spinner'
+import { UnexpectedError } from 'components/unexpectedError'
 import { useAccounts } from 'hooks/useAccounts'
 import { useBitcoin } from 'hooks/useBitcoin'
 import { useBitcoinBalance } from 'hooks/useBitcoinBalance'
@@ -253,17 +254,13 @@ export const BtcDeposit = function ({ state }: BtcDepositProps) {
       onSubmit={handleDeposit}
       submitButton={
         <div className="flex w-full flex-col gap-y-2">
-          {unexpectedError && (
-            <p className="text-sm text-rose-500">
-              {t('common.unexpected-error')}
-            </p>
-          )}
           <SubmitWithTwoWallets
             btcWalletRequired
             disabled={!canDeposit || isDepositing}
             text={getSubmitText()}
             validationError={getValidationError()}
           />
+          <UnexpectedError show={unexpectedError} />
         </div>
       }
     />

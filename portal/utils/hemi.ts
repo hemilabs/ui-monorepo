@@ -15,14 +15,13 @@ import { HemiWalletClient } from 'hooks/useHemiClient'
 import {
   type BtcDepositOperation,
   BtcDepositStatus,
-  type BtcDepositStatusType,
   BtcWithdrawStatus,
   type ToBtcWithdrawOperation,
 } from 'types/tunnel'
 import {
   type Address,
+  BaseError,
   ContractFunctionRevertedError,
-  type Hash,
   parseEventLogs,
   type PublicClient,
   type TransactionReceipt,
@@ -55,20 +54,9 @@ export const getDepositVaultAddress = (hemiClient: PublicClient) =>
 
 const BitcoinConfirmationsOnHemi = 6
 
-const isContractFunctionRevertedError = function (error: unknown) {
-  if (error instanceof ContractFunctionRevertedError) {
-    return true
-  }
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'cause' in error &&
-    typeof error.cause === 'object' &&
-    error.cause !== null &&
-    'name' in error.cause &&
-    error.cause.name === 'ContractFunctionRevertedError'
-  )
-}
+const isContractFunctionRevertedError = (error: unknown) =>
+  error instanceof BaseError &&
+  !!error.walk(cause => cause instanceof ContractFunctionRevertedError)
 
 export const getHemiStatusOfBtcDeposit = ({
   deposit,
@@ -353,23 +341,25 @@ export const confirmBtcDeposit = async function ({
   from: Address
   hemiClient: PublicClient
   hemiWalletClient: HemiWalletClient
-}): Promise<Hash | BtcDepositStatusType> {
-  const [vaultIndex, currentStatus, outputIndex] = await Promise.all([
-    getBitcoinDepositVaultIndex(hemiClient),
-    getDepositVaultAddress(hemiClient).then(vaultAddress =>
-      getHemiStatusOfBtcDeposit({ deposit, hemiClient, vaultAddress }),
-    ),
-    createBtcApi(mapBitcoinNetwork(deposit.l1ChainId))
-      .getTransactionReceipt(deposit.transactionHash)
-      .then(receipt => calculateDepositOutputIndex(receipt!, deposit.to)),
-  ])
+}) {
+  const vaultAddress = await getDepositVaultAddress(hemiClient)
+  const currentStatus = await getHemiStatusOfBtcDeposit({
+    deposit,
+    hemiClient,
+    vaultAddress,
+  })
 
-  if (currentStatus === BtcDepositStatus.BTC_DEPOSITED) {
-    return BtcDepositStatus.BTC_DEPOSITED
-  }
   if (currentStatus !== BtcDepositStatus.READY_TO_MANUAL_CONFIRM) {
     return currentStatus
   }
+
+  const [vaultIndex, receipt] = await Promise.all([
+    getBitcoinDepositVaultIndex(hemiClient),
+    createBtcApi(mapBitcoinNetwork(deposit.l1ChainId)).getTransactionReceipt(
+      deposit.transactionHash,
+    ),
+  ])
+  const outputIndex = calculateDepositOutputIndex(receipt!, deposit.to)
 
   return hemiWalletClient!.confirmDeposit({
     // For current vault implementations, the field is not used... but required by

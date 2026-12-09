@@ -42,14 +42,14 @@ export const BtcWallet = function () {
   const bitcoin = useBitcoin()
   const { btcWallets } = useAllWallets()
   const chainSupported = useChainIsSupported(chainId)
-  const { connect } = useConnect()
+  const { connectAsync } = useConnect()
   const { disconnect } = useBtcDisconnect()
 
   const t = useTranslations('connect-wallets')
 
-  const handleConnect = function (wallet: BtcWalletData) {
+  const handleConnect = async function (wallet: BtcWalletData) {
     if (wallet.installed) {
-      connect(wallet.connector)
+      await connectAsync(wallet.connector)
     } else {
       const downloadUrl = getBtcWalletDownloadUrl(wallet)
       if (downloadUrl) {

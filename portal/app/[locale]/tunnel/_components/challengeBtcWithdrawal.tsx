@@ -14,7 +14,7 @@ import { useAccount } from 'wagmi'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
-type OperationStatus = 'idle' | 'rejected' | 'unexpected'
+type OperationStatus = 'idle' | 'rejected' | 'submitting' | 'unexpected'
 
 type Props = {
   withdrawal: ToBtcWithdrawOperation
@@ -75,7 +75,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
 
   useEffect(
     function handleMutationFailure() {
-      if (challengeError && isChallenging) {
+      if (challengeError && operationStatus === 'submitting') {
         if (isUserRejection(challengeError)) {
           setOperationStatus('rejected')
           return
@@ -84,7 +84,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
         Sentry.captureException(challengeError)
       }
     },
-    [challengeError, isChallenging, setOperationStatus],
+    [challengeError, operationStatus],
   )
 
   useEffect(
@@ -102,7 +102,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
 
   const handleChallenge = function (e: FormEvent) {
     e.preventDefault()
-    setOperationStatus('idle')
+    setOperationStatus('submitting')
     updateWithdrawal(withdrawal, {
       status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS,
     })

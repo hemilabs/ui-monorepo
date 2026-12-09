@@ -7,14 +7,21 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, type RenderResult } from 'vitest-browser-react'
 import { type UseAccountReturnType } from 'wagmi'
 
-const { chainId, switchChain, useAccount, useIsConnectedToExpectedNetwork } =
-  vi.hoisted(() => ({
-    chainId: 743111,
-    switchChain: vi.fn(),
-    useAccount: vi.fn(),
-    useIsConnectedToExpectedNetwork: vi.fn(),
-  }))
+const {
+  captureException,
+  chainId,
+  switchChain,
+  useAccount,
+  useIsConnectedToExpectedNetwork,
+} = vi.hoisted(() => ({
+  captureException: vi.fn(),
+  chainId: 743111,
+  switchChain: vi.fn(),
+  useAccount: vi.fn(),
+  useIsConnectedToExpectedNetwork: vi.fn(),
+}))
 
+vi.mock('@sentry/react', () => ({ captureException }))
 vi.mock('hooks/useChain', () => ({
   useChain: (id: number) =>
     id === chainId ? { name: 'Hemi Sepolia' } : undefined,
@@ -118,8 +125,47 @@ describe('SubmitWhenConnectedToChain', function () {
 
     await getSwitchChainButton(screen).click()
 
-    expect(switchChain).toHaveBeenCalledExactlyOnceWith({ chainId })
+    expect(switchChain).toHaveBeenCalledExactlyOnceWith(
+      { chainId },
+      { onError: expect.any(Function) },
+    )
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('shows and logs async switch failures and clears the error on retry', async function () {
+    const error = new Error('Switch failed')
+    switchChain.mockImplementationOnce(function (_, { onError }) {
+      queueMicrotask(() => onError(error))
+    })
+    const { screen } = await renderSubmit({
+      connectedToChain: false,
+      status: 'connected',
+    })
+
+    await getSwitchChainButton(screen).click()
+
+    await expect
+      .element(screen.getByRole('alert'))
+      .toHaveTextContent(en.common['unexpected-error'])
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+
+    await getSwitchChainButton(screen).click()
+    await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('keeps switch rejections silent', async function () {
+    switchChain.mockImplementationOnce(function (_, { onError }) {
+      queueMicrotask(() => onError({ code: 4001 }))
+    })
+    const { screen } = await renderSubmit({
+      connectedToChain: false,
+      status: 'connected',
+    })
+
+    await getSwitchChainButton(screen).click()
+
+    await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+    expect(captureException).not.toHaveBeenCalled()
   })
 
   it.for<[Status, boolean]>([

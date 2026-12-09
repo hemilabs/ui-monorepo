@@ -15,7 +15,10 @@ export const useSwitchChain = function () {
 
   return useMemo(
     () => ({
-      switchChain({ chainId }: { chainId: RemoteChain['id'] }) {
+      switchChain(
+        { chainId }: { chainId: RemoteChain['id'] },
+        options?: { onError: (error: Error) => void },
+      ) {
         const isEvm = typeof chainId === 'number'
         const walletTargetNetwork = isEvm
           ? evmChains.find(chain => chain.id === chainId)
@@ -26,9 +29,9 @@ export const useSwitchChain = function () {
         }
 
         if (isEvm) {
-          switchEvmChain({ chainId })
+          switchEvmChain({ chainId }, options)
         } else {
-          switchBtcChain({ chainId })
+          switchBtcChain({ chainId }, options)
         }
       },
     }),

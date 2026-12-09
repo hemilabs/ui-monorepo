@@ -5,10 +5,10 @@ import { Badge } from '../badge'
 import { HomeLink } from '../homeLink'
 
 import { AccountPanel } from './_components/account/accountPanel'
+import { EarnLink } from './_components/earnLink'
 import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
 import { HemiEarn } from './_components/hemiEarn'
-import { HemiStake } from './_components/hemiStake'
 import { MorePanel } from './_components/morePanel'
 import { TunnelLink } from './_components/tunnelLink'
 import { Tvl } from './_components/tvl'
@@ -34,7 +34,7 @@ export const NavbarDesktop = () => (
     </div>
     <ul className="z-10 flex h-full flex-col gap-y-0.5 overflow-y-auto overflow-x-hidden [&>li:not(.no-padding)]:px-3">
       <PaddedListItem>
-        <HemiStake />
+        <EarnLink />
       </PaddedListItem>
       {featureFlags.enableHemiEarnPage && (
         <PaddedListItem>

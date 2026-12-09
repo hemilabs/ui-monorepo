@@ -65,7 +65,6 @@
     "merkleLocked": 50
   },
   "tvl": {
-    "dune": {},
     "revalidateMin": 720
   }
 }

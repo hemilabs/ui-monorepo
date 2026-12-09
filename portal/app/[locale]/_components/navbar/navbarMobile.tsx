@@ -5,12 +5,12 @@ import { useTranslations } from 'use-intl'
 
 import { BitcoinKitLink } from './_components/bitcoinKitLink'
 import { DocsLink } from './_components/docsLink'
+import { EarnLink } from './_components/earnLink'
 import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
 import { HelpButton } from './_components/help/helpButton'
 import { HemiEarn } from './_components/hemiEarn'
 import { HemiExplorerLink } from './_components/hemiExplorerLink'
-import { HemiStake } from './_components/hemiStake'
 import { HemiStatusLink } from './_components/hemiStatusLink'
 import { IconContainer as BaseIconContainer } from './_components/iconContainer'
 import { ItemContainer, ItemText } from './_components/navItem'
@@ -58,7 +58,7 @@ export const NavbarMobile = function () {
       <div className="flex-1 overflow-y-auto px-5 py-6">
         <ul className="flex h-fit flex-wrap justify-start gap-2">
           <SmallBox>
-            <HemiStake />
+            <EarnLink />
           </SmallBox>
           {featureFlags.enableHemiEarnPage && (
             <SmallBox>

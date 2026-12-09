@@ -16,9 +16,13 @@ type OperationStatus = 'idle' | 'rejected' | 'submitting' | 'unexpected'
 
 type Props = {
   deposit: BtcDepositOperation
+  onFailureChange?: (failed: boolean) => void
 }
 
-export const ConfirmBtcDeposit = function ({ deposit }: Props) {
+export const ConfirmBtcDeposit = function ({
+  deposit,
+  onFailureChange,
+}: Props) {
   const {
     confirmBitcoinDeposit,
     confirmBitcoinDepositError,
@@ -52,6 +56,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
   useEffect(
     function handleMutationFailure() {
       if (confirmBitcoinDepositError && operationStatus === 'submitting') {
+        onFailureChange?.(true)
         if (isUserRejection(confirmBitcoinDepositError)) {
           setOperationStatus('rejected')
           return
@@ -60,7 +65,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
         Sentry.captureException(confirmBitcoinDepositError)
       }
     },
-    [confirmBitcoinDepositError, operationStatus],
+    [confirmBitcoinDepositError, onFailureChange, operationStatus],
   )
 
   useEffect(
@@ -92,6 +97,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
     if (!isReadyToConfirm) {
       return
     }
+    onFailureChange?.(false)
     setOperationStatus('submitting')
     updateDeposit(deposit, {
       // clear any past confirmation transaction hashes, in case user is retrying.

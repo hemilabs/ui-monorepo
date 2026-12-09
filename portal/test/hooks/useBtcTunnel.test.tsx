@@ -1,7 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { ChallengeBtcWithdrawal } from 'app/[locale]/tunnel/_components/challengeBtcWithdrawal'
-import { ConfirmBtcDeposit } from 'app/[locale]/tunnel/_components/confirmBtcDeposit'
 import { RetryBtcDeposit } from 'app/[locale]/tunnel/_components/retryBtcDeposit'
+import { ReviewBtcDeposit } from 'app/[locale]/tunnel/_components/reviewOperation/reviewBtcDeposit'
+import { ReviewBtcWithdrawal } from 'app/[locale]/tunnel/_components/reviewOperation/reviewBtcWithdrawal'
+import { ProgressStatus } from 'components/reviewOperation/progressStatus'
 import en from 'messages/en.json'
 import { createContext, useContext, useState } from 'react'
 import { BtcDepositStatus, BtcWithdrawStatus } from 'types/tunnel'
@@ -40,7 +41,7 @@ vi.mock('btc-wallet/hooks/useAccount', () => ({
   useAccount: () => ({ address: 'btc-address', connector: {} }),
 }))
 vi.mock('hooks/useBitcoin', () => ({
-  useBitcoin: () => ({ id: 'testnet' }),
+  useBitcoin: () => ({ id: 'testnet', name: 'Bitcoin Testnet' }),
 }))
 vi.mock('hooks/useBitcoinBalance', () => ({
   useBitcoinBalance: () => ({ queryKey: ['btc-balance'] }),
@@ -49,7 +50,53 @@ vi.mock('hooks/useBtcDeposits', () => ({
   useBtcDeposits: () => [],
 }))
 vi.mock('hooks/useHemi', () => ({
-  useHemi: () => ({ id: 743111 }),
+  useHemi: () => ({ id: 743111, nativeCurrency: { decimals: 18 } }),
+}))
+vi.mock('hooks/useChain', () => ({
+  useChain: id => ({
+    id,
+    name: 'Test chain',
+    nativeCurrency: { decimals: 18 },
+  }),
+}))
+vi.mock('hooks/useToken', () => ({
+  useToken: () => ({ data: { decimals: 8, symbol: 'BTC' } }),
+}))
+vi.mock('hooks/useEstimateBtcFees', () => ({
+  useGetFeePrices: () => ({}),
+}))
+vi.mock('hooks/useSimpleVaultGracePeriod', () => ({
+  useSimpleVaultGracePeriod: () => ({}),
+}))
+vi.mock('app/[locale]/tunnel/_hooks/useEstimateBtcDepositFees', () => ({
+  useEstimateBtcDepositFees: () => ({ fees: BigInt(0) }),
+}))
+vi.mock('app/[locale]/tunnel/_hooks/useEstimateBtcWithdrawFees', () => ({
+  useEstimateBtcWithdrawFees: () => ({ fees: BigInt(0) }),
+}))
+vi.mock(
+  'app/[locale]/tunnel/_hooks/useEstimateBtcChallengeWithdrawFees',
+  () => ({
+    useEstimateChallengeBtcWithdrawFees: () => ({ fees: BigInt(0) }),
+  }),
+)
+vi.mock('components/addTokenToWallet', () => ({
+  AddTokenToWallet: () => null,
+}))
+vi.mock('components/reviewOperation/chainLabel', () => ({
+  ChainLabel: ({ label }) => <span>{label}</span>,
+}))
+vi.mock('components/reviewOperation/operation', () => ({
+  Operation: ({ callToAction, steps }) => (
+    <>
+      {steps.map((step, index) => (
+        <output aria-label={`Step ${index + 1}`} key={index}>
+          {step.status}
+        </output>
+      ))}
+      {callToAction}
+    </>
+  ),
 }))
 vi.mock('hooks/useHemiClient', () => ({
   useHemiClient: () => ({}),
@@ -72,7 +119,11 @@ vi.mock('utils/hemi', async importOriginal => ({
 }))
 vi.mock('wagmi', async importOriginal => ({
   ...(await importOriginal()),
-  useAccount: () => ({ address: zeroAddress, status: 'connected' }),
+  useAccount: () => ({
+    address: zeroAddress,
+    isConnected: true,
+    status: 'connected',
+  }),
   useWaitForTransactionReceipt: () => ({ queryKey: ['evm-receipt'] }),
 }))
 
@@ -91,11 +142,13 @@ const renderAction = async function (
         action === 'retry'
           ? BtcDepositStatus.BTC_TX_FAILED
           : BtcDepositStatus.READY_TO_MANUAL_CONFIRM,
+      transactionHash: '0x1234',
     })
     const [withdrawal, setWithdrawal] = useState({
       l2ChainId: 743111,
       l2Token: zeroAddress,
       status: BtcWithdrawStatus.READY_TO_CHALLENGE,
+      transactionHash: '0x5678',
       uuid: '1',
     })
 
@@ -111,13 +164,16 @@ const renderAction = async function (
         }}
       >
         {action === 'challenge' && (
-          <ChallengeBtcWithdrawal withdrawal={withdrawal} />
+          <ReviewBtcWithdrawal onClose={vi.fn()} withdrawal={withdrawal} />
         )}
         {action === 'retry' && <RetryBtcDeposit deposit={deposit} />}
         {action === 'confirm' &&
           deposit.status !== BtcDepositStatus.BTC_DEPOSITED && (
-            <ConfirmBtcDeposit deposit={deposit} />
+            <ReviewBtcDeposit deposit={deposit} onClose={vi.fn()} />
           )}
+        <output aria-label="Stored status">
+          {action === 'challenge' ? withdrawal.status : deposit.status}
+        </output>
       </HistoryContext.Provider>
     )
   }
@@ -137,9 +193,10 @@ const renderAction = async function (
 describe('BTC action failures', function () {
   it('reports challenge errors after the status changes, and clears them for a rejected retry', async function () {
     const error = new Error('Insufficient gas')
-    challengeWithdrawal.mockRejectedValueOnce(error).mockRejectedValueOnce({
-      code: 4001,
-    })
+    const retry = Promise.withResolvers()
+    challengeWithdrawal
+      .mockRejectedValueOnce(error)
+      .mockReturnValueOnce(retry.promise)
     const { screen } = await renderAction('challenge')
 
     await screen.getByRole('button').click()
@@ -148,8 +205,19 @@ describe('BTC action failures', function () {
       .element(screen.getByRole('alert'))
       .toHaveTextContent(en.common['unexpected-error'])
     expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+    await expect
+      .element(screen.getByLabelText('Stored status'))
+      .toHaveTextContent(String(BtcWithdrawStatus.READY_TO_CHALLENGE))
+    await expect
+      .element(screen.getByLabelText('Step 3'))
+      .toHaveTextContent(String(ProgressStatus.FAILED))
 
     await screen.getByRole('button', { name: /try again/i }).click()
+
+    await expect
+      .element(screen.getByLabelText('Step 3'))
+      .toHaveTextContent(String(ProgressStatus.PROGRESS))
+    retry.reject({ code: 4001 })
 
     await expect.poll(() => challengeWithdrawal).toHaveBeenCalledTimes(2)
     await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
@@ -157,6 +225,12 @@ describe('BTC action failures', function () {
       .element(screen.getByRole('button', { name: /try again/i }))
       .toBeEnabled()
     expect(captureException).toHaveBeenCalledTimes(1)
+    await expect
+      .element(screen.getByLabelText('Stored status'))
+      .toHaveTextContent(String(BtcWithdrawStatus.READY_TO_CHALLENGE))
+    await expect
+      .element(screen.getByLabelText('Step 3'))
+      .toHaveTextContent(String(ProgressStatus.FAILED))
   })
 
   it('reports failed deposit retries and permits a silent rejected retry', async function () {
@@ -197,9 +271,10 @@ describe('BTC action failures', function () {
 
   it('allows confirmation to be retried after both a rejected and a failed send', async function () {
     const error = new Error('Simulation reverted')
+    const retry = Promise.withResolvers()
     confirmBtcDeposit
       .mockRejectedValueOnce({ code: 4001 })
-      .mockRejectedValueOnce(error)
+      .mockReturnValueOnce(retry.promise)
     const { screen } = await renderAction('confirm')
 
     await screen.getByRole('button').click()
@@ -209,13 +284,30 @@ describe('BTC action failures', function () {
       .toBeEnabled()
     await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
     expect(captureException).not.toHaveBeenCalled()
+    await expect
+      .element(screen.getByLabelText('Stored status'))
+      .toHaveTextContent(String(BtcDepositStatus.READY_TO_MANUAL_CONFIRM))
+    await expect
+      .element(screen.getByLabelText('Step 3'))
+      .toHaveTextContent(String(ProgressStatus.FAILED))
 
     await screen.getByRole('button', { name: /try again/i }).click()
+
+    await expect
+      .element(screen.getByLabelText('Step 3'))
+      .toHaveTextContent(String(ProgressStatus.PROGRESS))
+    retry.reject(error)
 
     await expect
       .element(screen.getByRole('alert'))
       .toHaveTextContent(en.common['unexpected-error'])
     expect(confirmBtcDeposit).toHaveBeenCalledTimes(2)
     expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+    await expect
+      .element(screen.getByLabelText('Stored status'))
+      .toHaveTextContent(String(BtcDepositStatus.READY_TO_MANUAL_CONFIRM))
+    await expect
+      .element(screen.getByLabelText('Step 3'))
+      .toHaveTextContent(String(ProgressStatus.FAILED))
   })
 })

@@ -9,6 +9,7 @@ import { WarningBox } from 'components/warningBox'
 import { useChain } from 'hooks/useChain'
 import { useSimpleVaultGracePeriod } from 'hooks/useSimpleVaultGracePeriod'
 import { useToken } from 'hooks/useToken'
+import { useState } from 'react'
 import Skeleton from 'react-loading-skeleton'
 import { EvmToken } from 'types/token'
 import {
@@ -26,14 +27,22 @@ import { useEstimateBtcWithdrawFees } from '../../_hooks/useEstimateBtcWithdrawF
 import { ChallengeBtcWithdrawal } from '../challengeBtcWithdrawal'
 import { RetryBtcWithdraw } from '../retryBtcWithdraw'
 
-const getCallToAction = function (withdrawal: ToBtcWithdrawOperation) {
+const getCallToAction = function (
+  withdrawal: ToBtcWithdrawOperation,
+  onFailureChange: (failed: boolean) => void,
+) {
   switch (withdrawal.status) {
     case BtcWithdrawStatus.WITHDRAWAL_FAILED:
       return <RetryBtcWithdraw withdrawal={withdrawal} />
     case BtcWithdrawStatus.CHALLENGE_FAILED:
     case BtcWithdrawStatus.CHALLENGE_IN_PROGRESS:
     case BtcWithdrawStatus.READY_TO_CHALLENGE:
-      return <ChallengeBtcWithdrawal withdrawal={withdrawal} />
+      return (
+        <ChallengeBtcWithdrawal
+          onFailureChange={onFailureChange}
+          withdrawal={withdrawal}
+        />
+      )
     default:
       return null
   }
@@ -49,6 +58,9 @@ const ReviewContent = function ({
   onClose,
   withdrawal,
 }: Props & { fromToken: EvmToken }) {
+  const [failedChallengeHash, setFailedChallengeHash] = useState<
+    ToBtcWithdrawOperation['transactionHash'] | undefined
+  >(undefined)
   const fromChain = useChain(withdrawal.l2ChainId)!
   const toChain = useChain(withdrawal.l1ChainId)!
 
@@ -159,6 +171,12 @@ const ReviewContent = function ({
 
   const addChallengeStep = function (): StepPropsWithoutPosition {
     const getChallengeStatus = function () {
+      if (
+        withdrawal.status === BtcWithdrawStatus.READY_TO_CHALLENGE &&
+        failedChallengeHash === withdrawal.transactionHash
+      ) {
+        return ProgressStatus.FAILED
+      }
       const map = {
         [BtcWithdrawStatus.INITIATE_WITHDRAW_PENDING]: ProgressStatus.NOT_READY,
         [BtcWithdrawStatus.INITIATE_WITHDRAW_CONFIRMED]:
@@ -250,7 +268,9 @@ const ReviewContent = function ({
     <Operation
       amount={withdrawal.amount}
       bottomSection={getBottomSection()}
-      callToAction={getCallToAction(withdrawal)}
+      callToAction={getCallToAction(withdrawal, failed =>
+        setFailedChallengeHash(failed ? withdrawal.transactionHash : undefined),
+      )}
       heading={t('heading')}
       onClose={onClose}
       steps={steps}

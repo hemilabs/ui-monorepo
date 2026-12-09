@@ -69,7 +69,7 @@ export const useConfirmBitcoinDeposit = function (
     mutationKey: [hemiClient, hemiWalletClient],
     onError: () =>
       updateDeposit(deposit, {
-        status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED,
+        status: BtcDepositStatus.READY_TO_MANUAL_CONFIRM,
       }),
     async onSuccess(confirmationResult) {
       if (typeof confirmationResult === 'number') {
@@ -516,7 +516,7 @@ export const useChallengeBitcoinWithdrawal = function (
     },
     onError: () =>
       updateWithdrawal(withdrawal, {
-        status: BtcWithdrawStatus.CHALLENGE_FAILED,
+        status: BtcWithdrawStatus.READY_TO_CHALLENGE,
       }),
     onSuccess: challengeTxHash =>
       updateWithdrawal(withdrawal, {

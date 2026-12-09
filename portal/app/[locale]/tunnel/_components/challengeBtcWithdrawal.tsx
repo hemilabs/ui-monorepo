@@ -17,10 +17,14 @@ import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 type OperationStatus = 'idle' | 'rejected' | 'submitting' | 'unexpected'
 
 type Props = {
+  onFailureChange?: (failed: boolean) => void
   withdrawal: ToBtcWithdrawOperation
 }
 
-export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
+export const ChallengeBtcWithdrawal = function ({
+  onFailureChange,
+  withdrawal,
+}: Props) {
   const {
     challengeError,
     challengeReceipt,
@@ -76,6 +80,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
   useEffect(
     function handleMutationFailure() {
       if (challengeError && operationStatus === 'submitting') {
+        onFailureChange?.(true)
         if (isUserRejection(challengeError)) {
           setOperationStatus('rejected')
           return
@@ -84,7 +89,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
         Sentry.captureException(challengeError)
       }
     },
-    [challengeError, operationStatus],
+    [challengeError, onFailureChange, operationStatus],
   )
 
   useEffect(
@@ -102,6 +107,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
 
   const handleChallenge = function (e: FormEvent) {
     e.preventDefault()
+    onFailureChange?.(false)
     setOperationStatus('submitting')
     updateWithdrawal(withdrawal, {
       status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS,

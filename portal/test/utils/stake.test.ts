@@ -90,6 +90,48 @@ describe('utils/stake', function () {
   })
 
   describe('unstake', function () {
+    it('calls the rejection callback only when the user cancels the transaction', async function () {
+      vi.mocked(stakedBalance).mockResolvedValue(parseTokenUnits('1', token))
+      vi.mocked(unstakeToken).mockRejectedValue({ code: 4001 })
+      const onUserRejectedUnstake = vi.fn()
+
+      await expect(
+        unstake({
+          amountInput: '1',
+          forAccount: zeroAddress,
+          hemiPublicClient,
+          hemiWalletClient,
+          onUserRejectedUnstake,
+          t,
+          token,
+        }),
+      ).resolves.toBeUndefined()
+      expect(unstakeToken).toHaveBeenCalledOnce()
+      expect(onUserRejectedUnstake).toHaveBeenCalledOnce()
+      expect(hemiPublicClient.waitForTransactionReceipt).not.toHaveBeenCalled()
+    })
+
+    it('rethrows send errors without calling the rejection callback', async function () {
+      vi.mocked(stakedBalance).mockResolvedValue(parseTokenUnits('1', token))
+      const error = new Error('Insufficient gas')
+      vi.mocked(unstakeToken).mockRejectedValue(error)
+      const onUserRejectedUnstake = vi.fn()
+
+      await expect(
+        unstake({
+          amountInput: '1',
+          forAccount: zeroAddress,
+          hemiPublicClient,
+          hemiWalletClient,
+          onUserRejectedUnstake,
+          t,
+          token,
+        }),
+      ).rejects.toBe(error)
+      expect(unstakeToken).toHaveBeenCalledOnce()
+      expect(onUserRejectedUnstake).not.toHaveBeenCalled()
+    })
+
     it('should throw error if chain ID does not match', async function () {
       const wrongChainClient = {
         ...hemiPublicClient,

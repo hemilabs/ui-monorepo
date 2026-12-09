@@ -25,6 +25,10 @@ stay silent and allow retry. Other connection, chain-change, boost-unstake and
 Bitcoin tunnel action failures show `common.unexpected-error` beside the action
 and are reported to Sentry. Each new attempt clears the message.
 
+An unsent Bitcoin confirmation or challenge stays ready for chain-status polling
+after a cancellation or RPC failure. Only the open drawer's step shows the failed
+attempt; terminal transaction-failure statuses are not stored for unsent actions.
+
 ## Setup
 
 Follow the steps in the [main README](../README.md). No extra actions are needed.

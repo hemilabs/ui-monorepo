@@ -13,6 +13,7 @@ import { useChain } from 'hooks/useChain'
 import { useGetFeePrices } from 'hooks/useEstimateBtcFees'
 import { useHemi } from 'hooks/useHemi'
 import { useToken } from 'hooks/useToken'
+import { useState } from 'react'
 import { EvmToken, type BtcToken } from 'types/token'
 import {
   type BtcDepositOperation,
@@ -28,14 +29,22 @@ import { useEstimateBtcDepositFees } from '../../_hooks/useEstimateBtcDepositFee
 import { ConfirmBtcDeposit } from '../confirmBtcDeposit'
 import { RetryBtcDeposit } from '../retryBtcDeposit'
 
-const getCallToAction = function (deposit: BtcDepositOperation) {
+const getCallToAction = function (
+  deposit: BtcDepositOperation,
+  onFailureChange: (failed: boolean) => void,
+) {
   switch (deposit.status) {
     case BtcDepositStatus.BTC_TX_FAILED:
       return <RetryBtcDeposit deposit={deposit} />
     case BtcDepositStatus.READY_TO_MANUAL_CONFIRM:
     case BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMING:
     case BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED:
-      return <ConfirmBtcDeposit deposit={deposit} />
+      return (
+        <ConfirmBtcDeposit
+          deposit={deposit}
+          onFailureChange={onFailureChange}
+        />
+      )
     default:
       return null
   }
@@ -55,6 +64,9 @@ const ReviewContent = function ({
   toToken,
 }: Props & { fromToken: BtcToken; toToken: EvmToken }) {
   const depositStatus = deposit.status ?? BtcDepositStatus.BTC_TX_PENDING
+  const [failedConfirmationHash, setFailedConfirmationHash] = useState<
+    BtcDepositOperation['transactionHash'] | undefined
+  >(undefined)
 
   const { isConnected } = useAccount()
   const bitcoin = useBitcoin()
@@ -168,6 +180,12 @@ const ReviewContent = function ({
 
   const getManualConfirmationStep = function (): StepPropsWithoutPosition {
     const getConfirmDepositStatus = function () {
+      if (
+        deposit.status === BtcDepositStatus.READY_TO_MANUAL_CONFIRM &&
+        failedConfirmationHash === deposit.transactionHash
+      ) {
+        return ProgressStatus.FAILED
+      }
       if (deposit.status === BtcDepositStatus.BTC_DEPOSITED_MANUALLY) {
         return ProgressStatus.COMPLETED
       }
@@ -253,7 +271,9 @@ const ReviewContent = function ({
     <Operation
       amount={deposit.amount}
       bottomSection={getBottomSection()}
-      callToAction={getCallToAction(deposit)}
+      callToAction={getCallToAction(deposit, failed =>
+        setFailedConfirmationHash(failed ? deposit.transactionHash : undefined),
+      )}
       heading={t('review-deposit')}
       onClose={onClose}
       steps={steps}

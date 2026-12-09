@@ -1,4 +1,4 @@
-import { type AnalyticsEvent } from 'app/analyticsEvents'
+import { type EventWithoutData } from 'app/analyticsEvents'
 
 import brownFiLogo from '../_images/brownFi.svg'
 import dodoLogo from '../_images/dodo.png'
@@ -13,7 +13,7 @@ import sushiLogo from '../_images/sushi.png'
 
 type SwapApp = {
   category: 'aggregator' | 'dex' | 'dex-uniswap'
-  event: AnalyticsEvent
+  event: EventWithoutData
   href: string
   logo: string
   name: string

@@ -247,5 +247,11 @@ export type EventDataMap = {
         : never
 }
 
+export type EventWithoutData = {
+  [E in AnalyticsEvent]: [EventDataMap[E]] extends [never] ? E : never
+}[AnalyticsEvent]
+
+export type EventWithData = Exclude<AnalyticsEvent, EventWithoutData>
+
 export const { UmamiAnalyticsProvider, useUmami } =
   umamiAnalyticsContextFactory<AnalyticsEvents, EventDataMap>(analyticsEvents)

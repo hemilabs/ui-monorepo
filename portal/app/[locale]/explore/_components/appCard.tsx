@@ -1,19 +1,35 @@
-import { type AnalyticsEvent } from 'app/analyticsEvents'
+import {
+  type EventDataMap,
+  type EventWithData,
+  type EventWithoutData,
+} from 'app/analyticsEvents'
 import { Card } from 'components/card'
 import { ExternalLink } from 'components/externalLink'
 import { ArrowDownLeftIcon } from 'components/icons/arrowDownLeftIcon'
 import { Image } from 'components/image'
 import { useUmami } from 'hooks/useUmami'
 
-type Props = {
+type Tracking =
+  | { event: EventWithoutData; eventData?: never }
+  | {
+      [E in EventWithData]: { event: E; eventData: EventDataMap[E] }
+    }[EventWithData]
+
+type Props = Tracking & {
   category: string
-  event: AnalyticsEvent
   href: string
   logo: string
   name: string
 }
 
-export const AppCard = function ({ category, event, href, logo, name }: Props) {
+export const AppCard = function ({
+  category,
+  event,
+  eventData,
+  href,
+  logo,
+  name,
+}: Props) {
   const { enabled, track } = useUmami()
 
   return (
@@ -21,7 +37,7 @@ export const AppCard = function ({ category, event, href, logo, name }: Props) {
       <ExternalLink
         className="group/app-card flex items-center gap-x-2.5 rounded-xl p-3 transition-colors hover:bg-neutral-50"
         href={href}
-        onClick={enabled ? () => track(event) : undefined}
+        onClick={enabled ? () => track(event, eventData) : undefined}
       >
         <Image alt="" className="size-8 rounded-md" src={logo} />
         <div className="flex min-w-0 flex-col">

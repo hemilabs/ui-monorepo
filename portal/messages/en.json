@@ -108,7 +108,8 @@
     "categories": {
       "aggregator": "Aggregator",
       "dex": "DEX",
-      "dex-uniswap": "DEX, Uniswap"
+      "dex-uniswap": "DEX, Uniswap",
+      "partner-bridge": "Partner bridge"
     },
     "demos": {
       "heading": "Demos",
@@ -120,11 +121,13 @@
       "sub-heading": "Utility and smart contract interaction built directly into the Hemi network"
     },
     "sections": {
+      "bridges": "Bridges",
       "demos": "Demos",
       "swap": "Swap"
     },
-    "sub-heading": "DEXs and demos on Hemi.",
-    "sub-heading-testnet": "Demos on Hemi."
+    "sub-heading": "DEXs, partner bridges and demos on Hemi.",
+    "sub-heading-testnet": "Demos on Hemi.",
+    "use-at-your-own-risk": "Use partner bridges at your own risk"
   },
   "get-started": {
     "action": "Action",

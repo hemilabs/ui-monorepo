@@ -1,3 +1,4 @@
+import { getInterportUrl } from 'utils/partnerBridgeUrls'
 import { Chain } from 'viem'
 
 import { PartnerImage } from './partnerImage'
@@ -9,15 +10,11 @@ type Props = {
   toChainId: Chain['id']
 }
 
-export const Interport = function ({ fromChainId, toChainId }: Props) {
-  const url = `https://app.interport.fi/bridge/${fromChainId}/${toChainId}`
-
-  return (
-    <PartnerLink
-      icon={<PartnerImage alt="Interport logo" src={interportLogo} />}
-      partner="interport"
-      text="Interport"
-      url={url}
-    />
-  )
-}
+export const Interport = ({ fromChainId, toChainId }: Props) => (
+  <PartnerLink
+    icon={<PartnerImage alt="Interport logo" src={interportLogo} />}
+    partner="interport"
+    text="Interport"
+    url={getInterportUrl({ fromChainId, toChainId })}
+  />
+)

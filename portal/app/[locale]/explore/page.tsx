@@ -1,3 +1,4 @@
+import { WarningIcon } from 'components/icons/warningIcon'
 import { PageLayout } from 'components/pageLayout'
 import { PageTitle } from 'components/pageTitle'
 import { useNetworkType } from 'hooks/useNetworkType'
@@ -12,6 +13,7 @@ import demosImg from './_images/demos_large.png'
 import demosIcon from './_images/demos_small.png'
 import pureFinanceImg from './_images/pure_finance_large.png'
 import pureFinanceIcon from './_images/pure_finance_small.svg'
+import { partnerBridges } from './_utils/partnerBridges'
 import { swapApps } from './_utils/swapApps'
 
 const Section = ({
@@ -25,6 +27,12 @@ const Section = ({
     <h3>{title}</h3>
     {children}
   </section>
+)
+
+const AppList = ({ children }: { children: ReactNode }) => (
+  <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    {children}
+  </ul>
 )
 
 export const ExplorePage = function () {
@@ -41,21 +49,43 @@ export const ExplorePage = function () {
           title={t('heading')}
         />
         {networkType === 'mainnet' && (
-          <Section title={t('sections.swap')}>
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {swapApps.map(({ category, event, href, logo, name }) => (
-                <li key={name}>
-                  <AppCard
-                    category={t(`categories.${category}`)}
-                    event={event}
-                    href={href}
-                    logo={logo}
-                    name={name}
-                  />
-                </li>
-              ))}
-            </ul>
-          </Section>
+          <>
+            <Section title={t('sections.swap')}>
+              <AppList>
+                {swapApps.map(({ category, event, href, logo, name }) => (
+                  <li key={name}>
+                    <AppCard
+                      category={t(`categories.${category}`)}
+                      event={event}
+                      href={href}
+                      logo={logo}
+                      name={name}
+                    />
+                  </li>
+                ))}
+              </AppList>
+            </Section>
+            <Section title={t('sections.bridges')}>
+              <AppList>
+                {partnerBridges.map(({ href, logo, name, partner }) => (
+                  <li key={name}>
+                    <AppCard
+                      category={t('categories.partner-bridge')}
+                      event="partner bridge"
+                      eventData={{ partner }}
+                      href={href}
+                      logo={logo}
+                      name={name}
+                    />
+                  </li>
+                ))}
+              </AppList>
+              <p className="flex items-center gap-x-1 text-sm text-neutral-500">
+                <WarningIcon className="shrink-0" />
+                {t('use-at-your-own-risk')}
+              </p>
+            </Section>
+          </>
         )}
         <Section title={t('sections.demos')}>
           <div className="flex flex-col flex-wrap gap-x-6 gap-y-4 md:flex-row md:gap-y-6">

@@ -90,7 +90,6 @@ export const ExplorePage = function () {
         <Section title={t('sections.demos')}>
           <div className="flex flex-col flex-wrap gap-x-6 gap-y-4 md:flex-row md:gap-y-6">
             <DemoCard
-              altText="DEMOS - Biometric Verification"
               bgImage={demosImg}
               event="ecosystem - DEMOS"
               heading={t('demos.heading')}
@@ -102,7 +101,6 @@ export const ExplorePage = function () {
               subHeadingColor="white"
             />
             <DemoCard
-              altText="Bitcoin Kit Demo"
               bgImage={bitcoinKitImg}
               event="ecosystem - bitcoinkit"
               heading={t('bitcoin-kit.heading')}
@@ -113,7 +111,6 @@ export const ExplorePage = function () {
               subHeadingColor="gray"
             />
             <DemoCard
-              altText="pure finance"
               bgImage={pureFinanceImg}
               event="ecosystem - pure finance"
               heading={t('purefinance.heading')}

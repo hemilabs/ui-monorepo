@@ -27,6 +27,11 @@ describe('ExplorePage', function () {
   it('should list the swap apps, the partner bridges and the demos on mainnet', async function () {
     const screen = await renderPage('mainnet')
 
+    expect(
+      Array.from(screen.container.querySelectorAll('img')).every(
+        image => image.getAttribute('alt') === '',
+      ),
+    ).toBe(true)
     await expect
       .element(screen.getByText('DEXs, partner bridges and demos on Hemi.'))
       .toBeVisible()

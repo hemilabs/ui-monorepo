@@ -1,14 +1,16 @@
+import * as Sentry from '@sentry/react'
 import { Button } from 'components/button'
 import { useDepositBitcoin } from 'hooks/useBtcTunnel'
 import { useUmami } from 'hooks/useUmami'
 import { type FormEvent, useEffect, useState } from 'react'
 import { BtcDepositOperation, BtcDepositStatus } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
+import { isUserRejection } from 'utils/isUserRejection'
 import { useAccount } from 'wagmi'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
-type OperationStatus = 'idle' | 'rejected'
+type OperationStatus = 'idle' | 'rejected' | 'unexpected'
 
 type Props = {
   deposit: BtcDepositOperation
@@ -30,7 +32,12 @@ export const RetryBtcDeposit = function ({ deposit }: Props) {
   useEffect(
     function handleUserRejection() {
       if (depositError && isDepositing) {
-        setOperationStatus('rejected')
+        if (isUserRejection(depositError)) {
+          setOperationStatus('rejected')
+        } else {
+          setOperationStatus('unexpected')
+          Sentry.captureException(depositError)
+        }
       }
     },
     [depositError, isDepositing, setOperationStatus],
@@ -47,6 +54,7 @@ export const RetryBtcDeposit = function ({ deposit }: Props) {
 
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
+    setOperationStatus('idle')
 
     depositBitcoin({
       hemiAddress: address!,
@@ -78,6 +86,7 @@ export const RetryBtcDeposit = function ({ deposit }: Props) {
           {t(getText())}
         </Button>
       }
+      unexpectedError={operationStatus === 'unexpected'}
     />
   )
 }

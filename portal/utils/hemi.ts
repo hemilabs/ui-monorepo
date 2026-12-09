@@ -15,11 +15,14 @@ import { HemiWalletClient } from 'hooks/useHemiClient'
 import {
   type BtcDepositOperation,
   BtcDepositStatus,
+  type BtcDepositStatusType,
   BtcWithdrawStatus,
   type ToBtcWithdrawOperation,
 } from 'types/tunnel'
 import {
   type Address,
+  ContractFunctionRevertedError,
+  type Hash,
   parseEventLogs,
   type PublicClient,
   type TransactionReceipt,
@@ -52,6 +55,21 @@ export const getDepositVaultAddress = (hemiClient: PublicClient) =>
 
 const BitcoinConfirmationsOnHemi = 6
 
+const isContractFunctionRevertedError = function (error: unknown) {
+  if (error instanceof ContractFunctionRevertedError) {
+    return true
+  }
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'cause' in error &&
+    typeof error.cause === 'object' &&
+    error.cause !== null &&
+    'name' in error.cause &&
+    error.cause.name === 'ContractFunctionRevertedError'
+  )
+}
+
 export const getHemiStatusOfBtcDeposit = ({
   deposit,
   hemiClient,
@@ -70,8 +88,12 @@ export const getHemiStatusOfBtcDeposit = ({
         bitcoinKitAddress,
         txId: deposit.transactionHash,
       })
-        // api throws if not found
-        .catch(() => undefined)
+        .catch(function (error) {
+          if (isContractFunctionRevertedError(error)) {
+            return undefined
+          }
+          throw error
+        })
         .then(txFound => !!txFound),
     ),
     // check if the deposit's been confirmed
@@ -87,9 +109,12 @@ export const getHemiStatusOfBtcDeposit = ({
       getTxConfirmations(hemiClient, {
         bitcoinKitAddress,
         txId: deposit.transactionHash,
-      })
-        // api throws if the tx Id is not found, which is the same as 0 confirmations from our POV.
-        .catch(() => 0),
+      }).catch(function (error) {
+        if (isContractFunctionRevertedError(error)) {
+          return 0
+        }
+        throw error
+      }),
     ),
   ]).then(function ([hemiAwareOfBtcTx, confirmed, confirmations]) {
     if (!hemiAwareOfBtcTx) {
@@ -318,7 +343,7 @@ export const initiateBtcDeposit = function ({
   )
 }
 
-export const confirmBtcDeposit = ({
+export const confirmBtcDeposit = async function ({
   deposit,
   from,
   hemiClient,
@@ -328,8 +353,8 @@ export const confirmBtcDeposit = ({
   from: Address
   hemiClient: PublicClient
   hemiWalletClient: HemiWalletClient
-}) =>
-  Promise.all([
+}): Promise<Hash | BtcDepositStatusType> {
+  const [vaultIndex, currentStatus, outputIndex] = await Promise.all([
     getBitcoinDepositVaultIndex(hemiClient),
     getDepositVaultAddress(hemiClient).then(vaultAddress =>
       getHemiStatusOfBtcDeposit({ deposit, hemiClient, vaultAddress }),
@@ -337,24 +362,25 @@ export const confirmBtcDeposit = ({
     createBtcApi(mapBitcoinNetwork(deposit.l1ChainId))
       .getTransactionReceipt(deposit.transactionHash)
       .then(receipt => calculateDepositOutputIndex(receipt!, deposit.to)),
-  ]).then(function ([vaultIndex, currentStatus, outputIndex]) {
-    if (currentStatus === BtcDepositStatus.BTC_DEPOSITED) {
-      throw new Error('Bitcoin Deposit already confirmed')
-    }
-    if (currentStatus !== BtcDepositStatus.READY_TO_MANUAL_CONFIRM) {
-      throw new Error('Bitcoin Deposit is not ready for confirmation!')
-    }
+  ])
 
-    return hemiWalletClient!.confirmDeposit({
-      // For current vault implementations, the field is not used... but required by
-      // the abi
-      extraInfo: '0x',
-      from,
-      outputIndex: BigInt(outputIndex),
-      txId: deposit.transactionHash,
-      vaultIndex,
-    })
+  if (currentStatus === BtcDepositStatus.BTC_DEPOSITED) {
+    return BtcDepositStatus.BTC_DEPOSITED
+  }
+  if (currentStatus !== BtcDepositStatus.READY_TO_MANUAL_CONFIRM) {
+    return currentStatus
+  }
+
+  return hemiWalletClient!.confirmDeposit({
+    // For current vault implementations, the field is not used... but required by
+    // the abi
+    extraInfo: '0x',
+    from,
+    outputIndex: BigInt(outputIndex),
+    txId: deposit.transactionHash,
+    vaultIndex,
   })
+}
 
 // The logs must be decoded as viem does not seem to do so automatically.
 const getWithdrawalInitiatedEvent = (receipt: TransactionReceipt) =>

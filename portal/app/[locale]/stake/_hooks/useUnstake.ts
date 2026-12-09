@@ -1,4 +1,5 @@
 import { useEnsureConnectedTo } from '@hemilabs/react-hooks/useEnsureConnectedTo'
+import * as Sentry from '@sentry/react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { getTokenBalanceQueryKey } from 'hooks/useBalance'
 import { useHemiClient, useHemiWalletClient } from 'hooks/useHemiClient'
@@ -11,6 +12,7 @@ import {
   type UnstakeStatusEnumType,
 } from 'types/stake'
 import { useTranslations } from 'use-intl'
+import { isUserRejection } from 'utils/isUserRejection'
 import { unstake } from 'utils/stake'
 import { parseTokenUnits } from 'utils/token'
 import { Hash } from 'viem'
@@ -42,6 +44,7 @@ export const useUnstake = function (token: StakeToken) {
   const [unStakeTransactionHash, setUnstakeTransactionHash] = useState<
     Hash | undefined
   >(undefined)
+  const [unstakeError, setUnstakeError] = useState(false)
 
   const queryClient = useQueryClient()
   const { track } = useUmami()
@@ -98,6 +101,16 @@ export const useUnstake = function (token: StakeToken) {
         token,
       })
     },
+    onError(error: unknown) {
+      setUnstakeStatus(UnstakeStatusEnum.UNSTAKE_TX_FAILED)
+      if (!isUserRejection(error)) {
+        setUnstakeError(true)
+        Sentry.captureException(error)
+      }
+    },
+    onMutate() {
+      setUnstakeError(false)
+    },
     onSettled() {
       setIsSubmitting(false)
       return Promise.all([
@@ -114,6 +127,7 @@ export const useUnstake = function (token: StakeToken) {
   return {
     isSubmitting,
     unstake: mutate,
+    unstakeError,
     unstakeStatus,
     unStakeTransactionHash,
   }

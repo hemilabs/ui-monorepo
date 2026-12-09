@@ -1,12 +1,14 @@
+import * as Sentry from '@sentry/react'
 import { Button } from 'components/button'
 import { useWithdrawBitcoin } from 'hooks/useBtcTunnel'
 import { type FormEvent, useEffect, useState } from 'react'
 import { ToBtcWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
+import { isUserRejection } from 'utils/isUserRejection'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
-type OperationStatus = 'idle' | 'withdrawing'
+type OperationStatus = 'idle' | 'unexpected' | 'withdrawing'
 
 type Props = {
   withdrawal: ToBtcWithdrawOperation
@@ -26,7 +28,12 @@ export const RetryBtcWithdraw = function ({ withdrawal }: Props) {
   useEffect(
     function handleUserRejection() {
       if (withdrawError && isWithdrawing) {
-        setOperationStatus('idle')
+        if (isUserRejection(withdrawError)) {
+          setOperationStatus('idle')
+        } else {
+          setOperationStatus('unexpected')
+          Sentry.captureException(withdrawError)
+        }
       }
     },
     [isWithdrawing, setOperationStatus, withdrawError],
@@ -57,6 +64,7 @@ export const RetryBtcWithdraw = function ({ withdrawal }: Props) {
           {t(isWithdrawing ? 'withdrawing' : 'try-again')}
         </Button>
       }
+      unexpectedError={operation === 'unexpected'}
     />
   )
 }

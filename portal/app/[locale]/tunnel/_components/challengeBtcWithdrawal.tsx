@@ -1,4 +1,5 @@
 import { useNativeBalance } from '@hemilabs/react-hooks/useNativeBalance'
+import * as Sentry from '@sentry/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from 'components/button'
 import { getTokenBalanceQueryKey } from 'hooks/useBalance'
@@ -8,11 +9,12 @@ import { useUmami } from 'hooks/useUmami'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { BtcWithdrawStatus, ToBtcWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
+import { isUserRejection } from 'utils/isUserRejection'
 import { useAccount } from 'wagmi'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
-type OperationStatus = 'idle' | 'rejected'
+type OperationStatus = 'idle' | 'rejected' | 'unexpected'
 
 type Props = {
   withdrawal: ToBtcWithdrawOperation
@@ -72,9 +74,14 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
   )
 
   useEffect(
-    function handleUserRejection() {
+    function handleMutationFailure() {
       if (challengeError && isChallenging) {
-        setOperationStatus('rejected')
+        if (isUserRejection(challengeError)) {
+          setOperationStatus('rejected')
+          return
+        }
+        setOperationStatus('unexpected')
+        Sentry.captureException(challengeError)
       }
     },
     [challengeError, isChallenging, setOperationStatus],
@@ -86,6 +93,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
         updateWithdrawal(withdrawal, {
           status: BtcWithdrawStatus.CHALLENGE_FAILED,
         })
+        Sentry.captureException(challengeReceiptError)
         track?.('btc - challenge failed')
       }
     },
@@ -94,6 +102,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
 
   const handleChallenge = function (e: FormEvent) {
     e.preventDefault()
+    setOperationStatus('idle')
     updateWithdrawal(withdrawal, {
       status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS,
     })
@@ -107,6 +116,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
     }
     if (
       operationStatus === 'rejected' ||
+      operationStatus === 'unexpected' ||
       withdrawal.status === BtcWithdrawStatus.CHALLENGE_FAILED
     ) {
       return 'try-again'
@@ -122,6 +132,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
           {t(`submit-button.${getText()}`)}
         </Button>
       }
+      unexpectedError={operationStatus === 'unexpected'}
     />
   )
 }

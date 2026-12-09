@@ -49,7 +49,7 @@ export const useConfirmBitcoinDeposit = function (
   const ensureConnectedTo = useEnsureConnectedTo()
 
   const {
-    data: confirmBitcoinDepositTxHash,
+    data: confirmBitcoinDepositResult,
     error: confirmBitcoinDepositError,
     mutate: confirmBitcoinDeposit,
     reset: resetConfirmBitcoinDeposit,
@@ -65,12 +65,24 @@ export const useConfirmBitcoinDeposit = function (
       })
     },
     mutationKey: [hemiClient, hemiWalletClient],
-    onSuccess: confirmationTransactionHash =>
+    onSuccess(confirmationResult) {
+      if (typeof confirmationResult === 'number') {
+        updateDeposit(deposit, {
+          status: confirmationResult,
+        })
+        return
+      }
       updateDeposit(deposit, {
-        confirmationTransactionHash,
+        confirmationTransactionHash: confirmationResult,
         status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMING,
-      }),
+      })
+    },
   })
+
+  const confirmBitcoinDepositTxHash =
+    typeof confirmBitcoinDepositResult === 'string'
+      ? confirmBitcoinDepositResult
+      : undefined
 
   const {
     data: confirmBitcoinDepositReceipt,

@@ -1,13 +1,31 @@
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
 import { FormEvent, ReactNode } from 'react'
+import { useTranslations } from 'use-intl'
 
 type Props = {
   onSubmit: (e: FormEvent) => void
   submitButton: ReactNode
+  unexpectedError?: boolean
 }
 
-export const DrawerCallToAction = ({ onSubmit, submitButton }: Props) => (
-  <form className="flex w-full [&>button]:w-full" onSubmit={onSubmit}>
-    <SubmitWhenConnected submitButton={submitButton} submitButtonSize="small" />
-  </form>
-)
+export function DrawerCallToAction({
+  onSubmit,
+  submitButton,
+  unexpectedError,
+}: Props) {
+  const t = useTranslations('common')
+  return (
+    <form
+      className="flex w-full flex-col gap-y-2 [&>button]:w-full"
+      onSubmit={onSubmit}
+    >
+      {unexpectedError && (
+        <p className="text-sm text-rose-500">{t('unexpected-error')}</p>
+      )}
+      <SubmitWhenConnected
+        submitButton={submitButton}
+        submitButtonSize="small"
+      />
+    </form>
+  )
+}

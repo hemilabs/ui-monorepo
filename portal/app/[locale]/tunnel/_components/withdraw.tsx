@@ -1,4 +1,5 @@
 import { useNativeBalance } from '@hemilabs/react-hooks/useNativeBalance'
+import * as Sentry from '@sentry/react'
 import { CustomTunnelsThroughPartners } from 'components/customTunnelsThroughPartners'
 import { EvmFeesSummary } from 'components/evmFeesSummary'
 import { FeesContainer } from 'components/feesContainer'
@@ -20,6 +21,7 @@ import { maxBigInt } from 'utils/bigint'
 import { isEvmNetwork } from 'utils/chain'
 import { formatBtcAddress, formatEvmAddress } from 'utils/format'
 import { getTotal } from 'utils/getTotal'
+import { isUserRejection } from 'utils/isUserRejection'
 import { getNativeToken, isNativeToken } from 'utils/nativeToken'
 import { parseTokenUnits, tunnelsThroughPartners } from 'utils/token'
 import { validateSubmit } from 'utils/validateSubmit'
@@ -70,6 +72,7 @@ type BtcWithdrawProps = {
 
 const BtcWithdraw = function ({ state }: BtcWithdrawProps) {
   const [isWithdrawing, setIsWithdrawing] = useState(false)
+  const [unexpectedError, setUnexpectedError] = useState(false)
 
   const {
     fromInput,
@@ -157,7 +160,17 @@ const BtcWithdraw = function ({ state }: BtcWithdrawProps) {
       if ((withdrawError || withdrawBitcoinReceiptError) && isWithdrawing) {
         setIsWithdrawing(false)
         if (withdrawBitcoinReceiptError) {
+          setUnexpectedError(!isUserRejection(withdrawBitcoinReceiptError))
+          if (!isUserRejection(withdrawBitcoinReceiptError)) {
+            Sentry.captureException(withdrawBitcoinReceiptError)
+          }
           track?.('btc - withdraw failed')
+        }
+        if (withdrawError) {
+          setUnexpectedError(!isUserRejection(withdrawError))
+          if (!isUserRejection(withdrawError)) {
+            Sentry.captureException(withdrawError)
+          }
         }
       }
     },
@@ -179,6 +192,7 @@ const BtcWithdraw = function ({ state }: BtcWithdrawProps) {
   } = useBtcWithdrawalTunnelFees(amount)
 
   const handleWithdraw = function () {
+    setUnexpectedError(false)
     clearWithdrawBitcoinState()
     withdrawBitcoin({
       amount,
@@ -323,12 +337,19 @@ const BtcWithdraw = function ({ state }: BtcWithdrawProps) {
       }
       onSubmit={disableForm ? undefined : handleWithdraw}
       submitButton={
-        <SubmitWithTwoWallets
-          btcWalletRequired={btcWalletRequired}
-          disabled={disableForm}
-          text={getSubmitText()}
-          validationError={getValidationError()}
-        />
+        <div className="flex w-full flex-col gap-y-2">
+          {unexpectedError && (
+            <p className="text-sm text-rose-500">
+              {t('common.unexpected-error')}
+            </p>
+          )}
+          <SubmitWithTwoWallets
+            btcWalletRequired={btcWalletRequired}
+            disabled={disableForm}
+            text={getSubmitText()}
+            validationError={getValidationError()}
+          />
+        </div>
       }
     />
   )

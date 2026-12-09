@@ -65,8 +65,10 @@ describe('utils/hemi', function () {
   describe('getHemiStatusOfBtcDeposit', function () {
     it(`should return ${BtcDepositStatus.BTC_TX_CONFIRMED} if Hemi is not aware of the bitcoin transaction`, async function () {
       vi.mocked(acknowledgedDeposits).mockResolvedValue(false)
-      vi.mocked(getTransactionByTxId).mockRejectedValue(undefined)
-      vi.mocked(getTxConfirmations).mockRejectedValue(undefined)
+      const revertedError = new Error('reverted')
+      revertedError.cause = { name: 'ContractFunctionRevertedError' }
+      vi.mocked(getTransactionByTxId).mockRejectedValue(revertedError)
+      vi.mocked(getTxConfirmations).mockRejectedValue(revertedError)
 
       const newStatus = await getHemiStatusOfBtcDeposit({
         deposit,
@@ -75,6 +77,19 @@ describe('utils/hemi', function () {
       })
 
       expect(newStatus).toBe(BtcDepositStatus.BTC_TX_CONFIRMED)
+    })
+
+    it('should rethrow transport errors', async function () {
+      const transportError = new Error('transport failed')
+      vi.mocked(getTransactionByTxId).mockRejectedValue(transportError)
+
+      await expect(
+        getHemiStatusOfBtcDeposit({
+          deposit,
+          hemiClient,
+          vaultAddress: zeroAddress,
+        }),
+      ).rejects.toBe(transportError)
     })
 
     it(`should return ${BtcDepositStatus.BTC_DEPOSITED} if Hemi is aware of the bitcoin transaction and the deposit is marked as acknowledged`, async function () {

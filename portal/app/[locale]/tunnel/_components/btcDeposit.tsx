@@ -1,4 +1,5 @@
 import { useDebounce } from '@hemilabs/react-hooks/useDebounce'
+import * as Sentry from '@sentry/react'
 import { lazyWithFallback } from 'components/lazyWithFallback'
 import { SetMaxBtcBalance } from 'components/setMaxBalance'
 import { Spinner } from 'components/spinner'
@@ -11,6 +12,7 @@ import { useEffect, useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { maxBigInt } from 'utils/bigint'
 import { formatEvmAddress } from 'utils/format'
+import { isUserRejection } from 'utils/isUserRejection'
 import { parseTokenUnits } from 'utils/token'
 import { validateSubmit } from 'utils/validateSubmit'
 import { walletIsConnected } from 'utils/wallet'
@@ -48,6 +50,7 @@ const canDepositBitcoin = ({
 
 export const BtcDeposit = function ({ state }: BtcDepositProps) {
   const [isDepositing, setIsDepositing] = useState(false)
+  const [unexpectedError, setUnexpectedError] = useState(false)
 
   const {
     fromInput,
@@ -144,7 +147,17 @@ export const BtcDeposit = function ({ state }: BtcDepositProps) {
       if (isDepositing && (depositError || depositReceiptError)) {
         setIsDepositing(false)
         if (depositReceiptError) {
+          setUnexpectedError(!isUserRejection(depositReceiptError))
+          if (!isUserRejection(depositReceiptError)) {
+            Sentry.captureException(depositReceiptError)
+          }
           track?.('btc - dep failed')
+        }
+        if (depositError) {
+          setUnexpectedError(!isUserRejection(depositError))
+          if (!isUserRejection(depositError)) {
+            Sentry.captureException(depositError)
+          }
         }
       }
     },
@@ -155,6 +168,7 @@ export const BtcDeposit = function ({ state }: BtcDepositProps) {
     if (!canDeposit) {
       return
     }
+    setUnexpectedError(false)
     clearDepositState()
     setIsDepositing(true)
     depositBitcoin({
@@ -238,12 +252,19 @@ export const BtcDeposit = function ({ state }: BtcDepositProps) {
       }
       onSubmit={handleDeposit}
       submitButton={
-        <SubmitWithTwoWallets
-          btcWalletRequired
-          disabled={!canDeposit || isDepositing}
-          text={getSubmitText()}
-          validationError={getValidationError()}
-        />
+        <div className="flex w-full flex-col gap-y-2">
+          {unexpectedError && (
+            <p className="text-sm text-rose-500">
+              {t('common.unexpected-error')}
+            </p>
+          )}
+          <SubmitWithTwoWallets
+            btcWalletRequired
+            disabled={!canDeposit || isDepositing}
+            text={getSubmitText()}
+            validationError={getValidationError()}
+          />
+        </div>
       }
     />
   )

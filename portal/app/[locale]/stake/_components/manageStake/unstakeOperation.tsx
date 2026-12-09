@@ -57,8 +57,13 @@ export const UnstakeOperation = function ({
     isSuccess: isStakedPositionSuccess,
   } = useStakedBalance(token)
   const t = useTranslations()
-  const { isSubmitting, unstake, unstakeStatus, unStakeTransactionHash } =
-    useUnstake(token)
+  const {
+    isSubmitting,
+    unstake,
+    unstakeError,
+    unstakeStatus,
+    unStakeTransactionHash,
+  } = useUnstake(token)
 
   const {
     canSubmit: isSubmitValid,
@@ -137,6 +142,7 @@ export const UnstakeOperation = function ({
         callToAction={
           <UnstakeCallToAction
             isSubmitting={isSubmitting}
+            unstakeError={unstakeError}
             unstakeStatus={unstakeStatus}
           />
         }

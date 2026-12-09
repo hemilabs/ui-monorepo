@@ -6,11 +6,13 @@ import { CallToAction } from './callToAction'
 
 type Props = {
   isSubmitting: boolean
+  unstakeError: boolean
   unstakeStatus: UnstakeStatusEnumType | undefined
 }
 
 export const UnstakeCallToAction = function ({
   isSubmitting,
+  unstakeError,
   unstakeStatus,
 }: Props) {
   const t = useTranslations()
@@ -37,9 +39,16 @@ export const UnstakeCallToAction = function ({
   return (
     <CallToAction
       submitButton={
-        <Button disabled={isSubmitting} size="small" type="submit">
-          {t('common.try-again')}
-        </Button>
+        <div className="flex flex-col gap-y-2">
+          {unstakeError && (
+            <p className="text-sm text-rose-500">
+              {t('common.unexpected-error')}
+            </p>
+          )}
+          <Button disabled={isSubmitting} size="small" type="submit">
+            {t('common.try-again')}
+          </Button>
+        </div>
       }
     />
   )

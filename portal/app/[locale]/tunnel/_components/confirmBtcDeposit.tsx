@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from 'components/button'
 import { useBitcoinBalance } from 'hooks/useBitcoinBalance'
@@ -7,10 +8,11 @@ import { useUmami } from 'hooks/useUmami'
 import { type FormEvent, useEffect, useState } from 'react'
 import { type BtcDepositOperation, BtcDepositStatus } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
+import { isUserRejection } from 'utils/isUserRejection'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
-type OperationStatus = 'idle' | 'rejected'
+type OperationStatus = 'idle' | 'rejected' | 'unexpected'
 
 type Props = {
   deposit: BtcDepositOperation
@@ -37,20 +39,36 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
 
   useEffect(
     function handleTransactionSuccess() {
-      if (confirmBitcoinDepositReceipt?.status === 'success') {
+      if (
+        confirmBitcoinDepositReceipt?.status === 'success' ||
+        deposit.status === BtcDepositStatus.BTC_DEPOSITED
+      ) {
         // This is needed to invalidate the balance query
         // so the balance is updated in the UI instantly
         queryClient.invalidateQueries({ queryKey: btcBalanceQueryKey })
-        track?.('btc - confirm dep success')
+        if (confirmBitcoinDepositReceipt?.status === 'success') {
+          track?.('btc - confirm dep success')
+        }
       }
     },
-    [btcBalanceQueryKey, confirmBitcoinDepositReceipt, queryClient, track],
+    [
+      btcBalanceQueryKey,
+      confirmBitcoinDepositReceipt,
+      deposit.status,
+      queryClient,
+      track,
+    ],
   )
 
   useEffect(
-    function handleUserRejection() {
+    function handleMutationFailure() {
       if (confirmBitcoinDepositError && isConfirming) {
-        setOperationStatus('rejected')
+        if (isUserRejection(confirmBitcoinDepositError)) {
+          setOperationStatus('rejected')
+          return
+        }
+        setOperationStatus('unexpected')
+        Sentry.captureException(confirmBitcoinDepositError)
       }
     },
     [confirmBitcoinDepositError, isConfirming, setOperationStatus],
@@ -62,6 +80,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
         updateDeposit(deposit, {
           status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED,
         })
+        Sentry.captureException(confirmBitcoinDepositReceiptError)
         track?.('btc - confirm dep failed')
       }
     },
@@ -84,6 +103,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
     if (!isReadyToConfirm) {
       return
     }
+    setOperationStatus('idle')
     updateDeposit(deposit, {
       // clear any past confirmation transaction hashes, in case user is retrying.
       confirmationTransactionHash: undefined,
@@ -100,6 +120,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
     }
     if (
       operationStatus === 'rejected' ||
+      operationStatus === 'unexpected' ||
       deposit.status === BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED
     ) {
       return 'try-again'
@@ -119,6 +140,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
           {t(`tunnel-page.submit-button.${getText()}`)}
         </Button>
       }
+      unexpectedError={operationStatus === 'unexpected'}
     />
   )
 }

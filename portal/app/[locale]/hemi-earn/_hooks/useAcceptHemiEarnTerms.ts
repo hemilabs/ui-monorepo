@@ -1,14 +1,11 @@
 import { useEnsureConnectedTo } from '@hemilabs/react-hooks/useEnsureConnectedTo'
+import * as Sentry from '@sentry/react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { hemi } from 'hemi-viem'
 import { useUmami } from 'hooks/useUmami'
 import { useRef, useState } from 'react'
-import {
-  type Address,
-  BaseError,
-  type Hex,
-  UserRejectedRequestError,
-} from 'viem'
+import { isUserRejection } from 'utils/isUserRejection'
+import { type Address, type Hex } from 'viem'
 import { useAccount, useConfig } from 'wagmi'
 import { getWalletClient } from 'wagmi/actions'
 
@@ -98,9 +95,7 @@ export const useAcceptHemiEarnTerms = function (terms: HemiEarnTerms) {
     },
     onError(error: Error & { status?: number }) {
       const nextFailure = classifyAcceptanceFailure({
-        isUserRejection:
-          error instanceof BaseError &&
-          !!error.walk(cause => cause instanceof UserRejectedRequestError),
+        isUserRejection: isUserRejection(error),
         status: error.status,
       })
       if (nextFailure === 'not-signed') {
@@ -112,6 +107,9 @@ export const useAcceptHemiEarnTerms = function (terms: HemiEarnTerms) {
       if (nextFailure === 'terms-changed') {
         setTermsChanged(true)
         queryClient.invalidateQueries({ queryKey: hemiEarnTermsKeyPrefix })
+      }
+      if (nextFailure === 'unexpected') {
+        Sentry.captureException(error)
       }
       setFailure(nextFailure)
     },

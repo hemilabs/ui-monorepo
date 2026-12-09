@@ -8,6 +8,7 @@ import { isNativeToken } from 'utils/nativeToken'
 import type { Address, Hash, PublicClient } from 'viem'
 
 import { findChainById } from './chain'
+import { isUserRejection } from './isUserRejection'
 import { parseTokenUnits } from './token'
 
 export const isStakeEnabledOnTestnet = (networkType: NetworkType) =>
@@ -176,7 +177,13 @@ export const unstake = async function ({
     amount,
     forAccount,
     tokenAddress: getTokenAddress(token),
-  }).catch(onUserRejectedUnstake)
+  }).catch(function (error) {
+    if (isUserRejection(error)) {
+      onUserRejectedUnstake?.()
+      return undefined
+    }
+    throw error
+  })
 
   if (!unstakeTransactionHash) {
     return

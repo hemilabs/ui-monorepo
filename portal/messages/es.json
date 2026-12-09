@@ -74,7 +74,7 @@
     "connect-evm-wallet": "Conecte su billetera EVM",
     "connect-to-see-balance": "Conéctese a una red soportada para ver su balance",
     "copy-link": "Copiar enlace",
-    "dont-have": "¿No tienes {wallet}?",
+    "dont-have": "¿No tiene {wallet}?",
     "evm-wallet": "Billetera EVM",
     "get": "Obtener",
     "install": "Instalar",
@@ -92,7 +92,7 @@
   "error-pages": {
     "not-found": {
       "action": "Volver al inicio",
-      "description": "No podemos encontrar la página que estás buscando.",
+      "description": "No podemos encontrar la página que está buscando.",
       "title": "¡Ups! Página no encontrada"
     },
     "unhandled-error": {

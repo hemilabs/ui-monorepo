@@ -12,7 +12,6 @@ const colorVariants = {
 type ColorVariant = keyof typeof colorVariants
 
 type Props = {
-  altText: string
   bgImage: string
   event: AnalyticsEvent
   heading: string
@@ -24,7 +23,6 @@ type Props = {
 }
 
 export const DemoCard = function ({
-  altText,
   bgImage,
   event,
   heading,
@@ -41,10 +39,10 @@ export const DemoCard = function ({
   return (
     <div className="solid group/demo-card relative h-[270px] flex-shrink flex-grow rounded-[17px] border border-neutral-300/55 hover:cursor-pointer md:h-56 md:w-[295px] md:flex-shrink-0 md:flex-grow-0">
       <div className="absolute left-6 top-5 -z-10 h-12 w-12">
-        <Image alt={altText} className="size-full" loading="eager" src={icon} />
+        <Image alt="" className="size-full" loading="eager" src={icon} />
       </div>
       <Image
-        alt={altText}
+        alt=""
         className="absolute inset-0 -z-20 size-full rounded-2xl object-cover duration-150 group-hover/demo-card:opacity-88"
         loading="eager"
         src={bgImage}

@@ -872,6 +872,8 @@
         "tx-hash": "Hash da Transação",
         "type": "Tipo"
       },
+      "could-not-load-all-transactions": "Não foi possível carregar todas as suas transações",
+      "could-not-load-transactions": "Não foi possível carregar suas transações",
       "deposit": "Depósito",
       "filters": {
         "actions": {

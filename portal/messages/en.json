@@ -872,6 +872,8 @@
         "tx-hash": "Tx Hash",
         "type": "Type"
       },
+      "could-not-load-all-transactions": "We couldn't load all your transactions",
+      "could-not-load-transactions": "We couldn't load your transactions",
       "deposit": "Deposit",
       "filters": {
         "actions": {

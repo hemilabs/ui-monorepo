@@ -1,3 +1,4 @@
+import { DataUnavailable } from 'components/dataUnavailable'
 import { Table } from 'components/table'
 import { TableCard } from 'components/table/tableCard'
 import { useTunnelHistory } from 'hooks/useTunnelHistory'
@@ -22,6 +23,7 @@ import { ConnectWallet } from './connectWallet'
 import { NoMatchingTransactions } from './noMatchingTransactions'
 import { NoTransactions } from './noTransactions'
 import { type FilterOptions } from './topBar'
+import { TransactionsLoadError } from './transactionsLoadError'
 
 const useTransactionsHistory = function (filter: FilterOptions) {
   const { deposits, syncStatus, withdrawals } = useTunnelHistory()
@@ -68,6 +70,7 @@ const useTransactionsHistory = function (filter: FilterOptions) {
   return {
     data,
     hasHistory: deposits.length > 0 || withdrawals.length > 0,
+    hasLoadError: syncStatus === 'error',
     isSettled: syncStatus === 'finished' || syncStatus === 'error',
     loading: syncStatus === 'syncing',
   }
@@ -82,9 +85,10 @@ export const TransactionHistory = function ({
 }) {
   const { status } = useAccount()
   const t = useTranslations('tunnel-page.transaction-history')
-  const { data, hasHistory, isSettled, loading } =
+  const { data, hasHistory, hasLoadError, isSettled, loading } =
     useTransactionsHistory(filterOption)
   const { updateTxHash } = useTunnelOperation()
+  const { resyncHistory } = useTunnelHistory()
 
   const columns = useMemo(
     () => buildColumns({ t, timeDesc: filterOption.timeDesc }),
@@ -119,25 +123,37 @@ export const TransactionHistory = function ({
     if (isSettled && !hasHistory) {
       return (
         <TableCard>
-          <NoTransactions />
+          {hasLoadError ? (
+            <DataUnavailable
+              onRetry={resyncHistory}
+              title={t('could-not-load-transactions')}
+            />
+          ) : (
+            <NoTransactions />
+          )}
         </TableCard>
       )
     }
 
     return (
       <FilterOptionsContext.Provider value={{ filterOption, setFilterOption }}>
-        <Table
-          columns={columns}
-          containerClassName="flex h-full flex-col"
-          data={data}
-          fitContainer
-          loading={loading}
-          onRowClick={handleRowClick}
-          placeholder={
-            isSettled && data.length === 0 && <NoMatchingTransactions />
-          }
-          priorityColumnIdsOnSmall={['action', 'status', 'type', 'amount']}
-        />
+        <div className="flex h-full flex-col gap-y-3">
+          {hasLoadError ? (
+            <TransactionsLoadError onRetry={resyncHistory} />
+          ) : null}
+          <Table
+            columns={columns}
+            containerClassName="flex h-full flex-col"
+            data={data}
+            fitContainer
+            loading={loading}
+            onRowClick={handleRowClick}
+            placeholder={
+              isSettled && data.length === 0 && <NoMatchingTransactions />
+            }
+            priorityColumnIdsOnSmall={['action', 'status', 'type', 'amount']}
+          />
+        </div>
       </FilterOptionsContext.Provider>
     )
   }

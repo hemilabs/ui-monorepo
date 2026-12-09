@@ -195,12 +195,10 @@ export const unstake = async function ({
     .waitForTransactionReceipt({
       hash: unstakeTransactionHash,
     })
-    .catch(onUnstakeFailed)
-
-  // if receipt is null, it's already handled on the .catch() above
-  if (!receipt) {
-    return
-  }
+    .catch(function (error) {
+      onUnstakeFailed?.()
+      throw error
+    })
 
   if (receipt.status === 'success') {
     onUnstakeConfirmed?.()

@@ -24,6 +24,8 @@ Wallet cancellations (viem's `UserRejectedRequestError` or provider code `4001`)
 stay silent and allow retry. Other connection, chain-change, boost-unstake and
 Bitcoin tunnel action failures show `common.unexpected-error` beside the action
 and are reported to Sentry. Each new attempt clears the message.
+Boost-unstake receipt RPC failures follow the same error path; on-chain reverts
+only mark the transaction step as failed.
 
 An unsent Bitcoin confirmation or challenge stays ready for chain-status polling
 after a cancellation or RPC failure. Only the open drawer's step shows the failed

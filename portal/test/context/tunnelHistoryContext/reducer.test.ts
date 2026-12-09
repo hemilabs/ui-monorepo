@@ -6,7 +6,7 @@ import { type StorageChain } from 'context/tunnelHistoryContext/types'
 import { describe, expect, it } from 'vitest'
 
 describe('context/tunnelHistoryContext/reducer', function () {
-  it('marks the failed chain as error', function () {
+  it('marks only the failed chain as error', function () {
     const chain = {
       chainId: 11155111,
       chunkIndex: 0,
@@ -14,10 +14,11 @@ describe('context/tunnelHistoryContext/reducer', function () {
       fromBlock: 0,
       status: 'finished',
     } as StorageChain
+    const otherChain = { ...chain, chainId: 1 }
     const state = {
       ...initialState,
-      deposits: [chain],
-      withdrawals: [chain],
+      deposits: [chain, otherChain],
+      withdrawals: [chain, otherChain],
     }
 
     const result = historyReducer(state, {
@@ -27,6 +28,8 @@ describe('context/tunnelHistoryContext/reducer', function () {
 
     expect(result.deposits[0].status).toBe('error')
     expect(result.withdrawals[0].status).toBe('error')
+    expect(result.deposits[1]).toEqual(otherChain)
+    expect(result.withdrawals[1]).toEqual(otherChain)
     expect(result.status).toBe('error')
   })
 })

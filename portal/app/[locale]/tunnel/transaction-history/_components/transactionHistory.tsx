@@ -1,7 +1,9 @@
 import { DataUnavailable } from 'components/dataUnavailable'
 import { Table } from 'components/table'
 import { TableCard } from 'components/table/tableCard'
+import { TransactionsLoadError } from 'components/transactionsLoadError'
 import { useTunnelHistory } from 'hooks/useTunnelHistory'
+import { useUmami } from 'hooks/useUmami'
 import { useCallback, useMemo } from 'react'
 import Skeleton from 'react-loading-skeleton'
 import { TunnelOperation } from 'types/tunnel'
@@ -23,7 +25,6 @@ import { ConnectWallet } from './connectWallet'
 import { NoMatchingTransactions } from './noMatchingTransactions'
 import { NoTransactions } from './noTransactions'
 import { type FilterOptions } from './topBar'
-import { TransactionsLoadError } from './transactionsLoadError'
 
 const useTransactionsHistory = function (filter: FilterOptions) {
   const { deposits, syncStatus, withdrawals } = useTunnelHistory()
@@ -89,6 +90,12 @@ export const TransactionHistory = function ({
     useTransactionsHistory(filterOption)
   const { updateTxHash } = useTunnelOperation()
   const { resyncHistory } = useTunnelHistory()
+  const { track } = useUmami()
+
+  const onResync = function () {
+    resyncHistory()
+    track?.('txn refresh')
+  }
 
   const columns = useMemo(
     () => buildColumns({ t, timeDesc: filterOption.timeDesc }),
@@ -125,7 +132,7 @@ export const TransactionHistory = function ({
         <TableCard>
           {hasLoadError ? (
             <DataUnavailable
-              onRetry={resyncHistory}
+              onRetry={onResync}
               title={t('could-not-load-transactions')}
             />
           ) : (
@@ -139,11 +146,14 @@ export const TransactionHistory = function ({
       <FilterOptionsContext.Provider value={{ filterOption, setFilterOption }}>
         <div className="flex h-full flex-col gap-y-3">
           {hasLoadError ? (
-            <TransactionsLoadError onRetry={resyncHistory} />
+            <TransactionsLoadError
+              heading={t('could-not-load-all-transactions')}
+              onRetry={onResync}
+            />
           ) : null}
           <Table
             columns={columns}
-            containerClassName="flex h-full flex-col"
+            containerClassName="flex min-h-0 flex-1 flex-col"
             data={data}
             fitContainer
             loading={loading}

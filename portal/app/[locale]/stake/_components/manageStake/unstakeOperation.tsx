@@ -4,6 +4,7 @@ import { ProgressStatus } from 'components/reviewOperation/progressStatus'
 import { StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { Spinner } from 'components/spinner'
 import { ToastLoader } from 'components/toast/toastLoader'
+import { UnexpectedError } from 'components/unexpectedError'
 import { useAmount } from 'hooks/useAmount'
 import { useHemi } from 'hooks/useHemi'
 import Skeleton from 'react-loading-skeleton'
@@ -171,10 +172,13 @@ export const UnstakeOperation = function ({
             }
             setAmount={setAmountInput}
             submitButton={
-              <SubmitButton
-                disabled={!canUnstake}
-                text={getSubmitButtonText()}
-              />
+              <div className="flex w-full flex-col gap-y-2">
+                <SubmitButton
+                  disabled={!canUnstake}
+                  text={getSubmitButtonText()}
+                />
+                <UnexpectedError show={!isOperating && unstakeError} />
+              </div>
             }
             token={token}
           />

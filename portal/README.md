@@ -28,6 +28,9 @@ Boost-unstake receipt RPC failures follow the same error path; on-chain reverts
 only mark the transaction step as failed.
 Successful unstake receipts stay confirmed when balance caches are empty;
 optimistic updates skip missing data and both balances are invalidated to refetch.
+Pre-send unstake validation failures keep the form editable and rely on refetched
+balances for feedback. Pre-send RPC failures show the error under the form's submit
+button without switching to the operation step.
 
 An unsent Bitcoin confirmation or challenge stays ready for chain-status polling
 after a cancellation or RPC failure. Only the open drawer's step shows the failed

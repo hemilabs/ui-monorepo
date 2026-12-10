@@ -19,6 +19,8 @@ type CanSubmit = Omit<Parameters<typeof validateInput>[0], 'token'> & {
   token: EvmToken
 }
 
+export class UnstakeValidationError extends Error {}
+
 /**
  * Determines whether a staking operation can be submitted based on input validation
  * and user balance. This function only validates the input amount, balance, and token constraints.
@@ -91,7 +93,7 @@ const validateUnstakeOperation = async function ({
   hemiPublicClient: PublicClient
 } & Pick<CanSubmit, 'amountInput' | 't' | 'token'>) {
   if (hemiPublicClient.chain?.id !== token.chainId) {
-    throw new Error(
+    throw new UnstakeValidationError(
       t('common.connect-to-network', {
         network: findChainById(token.chainId)!.name,
       }),
@@ -110,7 +112,7 @@ const validateUnstakeOperation = async function ({
     token,
   })
   if (error) {
-    throw new Error(error)
+    throw new UnstakeValidationError(error)
   }
 }
 

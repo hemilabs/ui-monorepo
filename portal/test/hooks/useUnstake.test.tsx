@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { UnstakeOperation } from 'app/[locale]/stake/_components/manageStake/unstakeOperation'
 import { getStakedBalanceQueryKey } from 'app/[locale]/stake/_hooks/useStakedBalance'
 import { useUnstake } from 'app/[locale]/stake/_hooks/useUnstake'
 import { UnexpectedError } from 'components/unexpectedError'
@@ -30,22 +31,58 @@ vi.mock('hemi-viem-stake-actions/actions', () => ({
   stakedBalance: vi.fn(),
   unstakeToken: vi.fn(),
 }))
-vi.mock('hooks/useHemiClient', () => ({
+vi.mock('hooks/useHemiClient', async importOriginal => ({
+  ...(await importOriginal()),
   useHemiClient: () => ({
     chain: { id: 743111 },
     waitForTransactionReceipt,
   }),
   useHemiWalletClient: () => ({ hemiWalletClient: {} }),
 }))
-vi.mock('hooks/useNetworkType', () => ({
+vi.mock('hooks/useNetworkType', async importOriginal => ({
+  ...(await importOriginal()),
   useNetworkType: () => ['testnet'],
+}))
+vi.mock('hooks/useHemi', async importOriginal => ({
+  ...(await importOriginal()),
+  useHemi: () => hemiSepolia,
+}))
+vi.mock('app/[locale]/stake/_hooks/useEstimateUnstakeFees', () => ({
+  useEstimateUnstakeFees: () => ({ fees: BigInt(0), isError: false }),
+}))
+vi.mock('app/[locale]/stake/_components/manageStake/operation', () => ({
+  Operation: ({ callToAction, isOperating, onSubmit, preview }) => (
+    <form
+      onSubmit={function (event) {
+        event.preventDefault()
+        onSubmit()
+      }}
+    >
+      <output aria-label="Operation mode">
+        {isOperating ? 'operating' : 'editing'}
+      </output>
+      {isOperating ? callToAction : preview}
+    </form>
+  ),
+}))
+vi.mock('app/[locale]/stake/_components/manageStake/preview', () => ({
+  Preview: ({ amount, setAmount, submitButton }) => (
+    <>
+      <input
+        aria-label="Amount"
+        onChange={event => setAmount(event.target.value)}
+        value={amount}
+      />
+      {submitButton}
+    </>
+  ),
 }))
 vi.mock('hooks/useUmami', () => ({
   useUmami: () => ({ track }),
 }))
 vi.mock('wagmi', async importOriginal => ({
   ...(await importOriginal()),
-  useAccount: () => ({ address: zeroAddress }),
+  useAccount: () => ({ address: zeroAddress, status: 'connected' }),
 }))
 
 const token = {
@@ -73,6 +110,80 @@ const UnstakeAction = function () {
 }
 
 describe('useUnstake', function () {
+  it.each([
+    { name: 'validation failure', rpcError: false },
+    { name: 'RPC failure', rpcError: true },
+  ])(
+    'keeps the form editable after a pre-send $name',
+    async function ({ rpcError }) {
+      const error = new Error('Staked balance RPC unavailable')
+      if (rpcError) {
+        vi.mocked(stakedBalance).mockRejectedValue(error)
+      } else {
+        vi.mocked(stakedBalance).mockResolvedValue(BigInt(0))
+      }
+      const queryClient = createTestQueryClient()
+      queryClient.setDefaultOptions({
+        queries: { retry: false, staleTime: Infinity },
+      })
+      queryClient.setQueryData(
+        getStakedBalanceQueryKey({
+          address: zeroAddress,
+          networkType: 'testnet',
+          token,
+        }),
+        parseEther('3'),
+      )
+      const screen = await render(
+        <QueryClientProvider client={queryClient}>
+          <IntlProvider locale="en" messages={en}>
+            <UnstakeOperation
+              closeDrawer={vi.fn()}
+              heading="Unstake"
+              subheading="Test"
+              token={token}
+            />
+          </IntlProvider>
+        </QueryClientProvider>,
+      )
+
+      await screen.getByRole('textbox', { name: 'Amount' }).fill('1')
+      await screen.getByRole('button', { exact: true, name: 'Unstake' }).click()
+
+      await expect.poll(() => stakedBalance).toHaveBeenCalled()
+      if (rpcError) {
+        await expect
+          .element(screen.getByRole('alert'))
+          .toHaveTextContent(en.common['unexpected-error'])
+        expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+      } else {
+        await expect
+          .element(
+            screen.getByRole('button', {
+              name: en.common['insufficient-balance'].replace(
+                '{symbol}',
+                token.symbol,
+              ),
+            }),
+          )
+          .toBeDisabled()
+        await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+        expect(captureException).not.toHaveBeenCalled()
+      }
+      await expect
+        .element(screen.getByLabelText('Operation mode'))
+        .toHaveTextContent('editing')
+      await expect
+        .element(screen.getByRole('textbox', { name: 'Amount' }))
+        .toBeEnabled()
+      await expect
+        .element(screen.getByRole('textbox', { name: 'Amount' }))
+        .toHaveValue('1')
+      expect(unstakeToken).not.toHaveBeenCalled()
+      expect(waitForTransactionReceipt).not.toHaveBeenCalled()
+    },
+  )
+
   it.each([
     { name: 'both balances missing', staked: undefined, wallet: undefined },
     {

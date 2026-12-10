@@ -13,7 +13,7 @@ import {
 } from 'types/stake'
 import { useTranslations } from 'use-intl'
 import { isUserRejection } from 'utils/isUserRejection'
-import { unstake } from 'utils/stake'
+import { unstake, UnstakeValidationError } from 'utils/stake'
 import { parseTokenUnits } from 'utils/token'
 import { Hash } from 'viem'
 import { useAccount } from 'wagmi'
@@ -100,8 +100,13 @@ export const useUnstake = function (token: StakeToken) {
       })
     },
     onError(error: unknown) {
-      setUnstakeStatus(UnstakeStatusEnum.UNSTAKE_TX_FAILED)
-      if (!isUserRejection(error)) {
+      setUnstakeStatus(status =>
+        status === undefined ? status : UnstakeStatusEnum.UNSTAKE_TX_FAILED,
+      )
+      if (
+        !isUserRejection(error) &&
+        !(error instanceof UnstakeValidationError)
+      ) {
         setUnstakeError(true)
         Sentry.captureException(error)
       }

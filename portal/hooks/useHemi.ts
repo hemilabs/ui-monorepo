@@ -1,14 +1,17 @@
+import { HemiChainContext } from 'context/hemiChainContext'
 import { hemiMainnet } from 'networks/hemiMainnet'
 import { hemiTestnet } from 'networks/hemiTestnet'
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { type Chain } from 'viem'
 
 import { useNetworkType } from './useNetworkType'
 
 export const useHemi = function () {
+  const pinnedChain = useContext(HemiChainContext)
   const [type] = useNetworkType()
   return useMemo(
-    (): Chain => (type === 'testnet' ? hemiTestnet : hemiMainnet),
-    [type],
+    (): Chain =>
+      pinnedChain ?? (type === 'testnet' ? hemiTestnet : hemiMainnet),
+    [pinnedChain, type],
   )
 }

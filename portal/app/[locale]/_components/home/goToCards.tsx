@@ -37,7 +37,7 @@ const GoToCard = ({
       className="group/go-to-card flex items-center gap-x-3 rounded-xl p-4 transition-colors hover:bg-neutral-50"
       href={href}
     >
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100 [&_svg>path]:transition-colors group-hover/go-to-card:[&_svg>path]:fill-neutral-950">
         {icon}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-y-0.5">

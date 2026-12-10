@@ -12,6 +12,7 @@ import { HelpButton } from './_components/help/helpButton'
 import { HemiEarn } from './_components/hemiEarn'
 import { HemiExplorerLink } from './_components/hemiExplorerLink'
 import { HemiStatusLink } from './_components/hemiStatusLink'
+import { HomePageLink } from './_components/homePageLink'
 import { IconContainer as BaseIconContainer } from './_components/iconContainer'
 import { ItemContainer, ItemText } from './_components/navItem'
 import { NetworkSwitch } from './_components/networkSwitch'
@@ -57,6 +58,9 @@ export const NavbarMobile = function () {
     <div className="flex h-90dvh flex-col bg-white pb-14 sm:pb-0">
       <div className="flex-1 overflow-y-auto px-5 py-6">
         <ul className="flex h-fit flex-wrap justify-start gap-2">
+          <SmallBox>
+            <HomePageLink />
+          </SmallBox>
           <SmallBox>
             <EarnLink />
           </SmallBox>

@@ -39,6 +39,7 @@ If polling advances an operation while its wallet prompt is open, a later
 cancellation or send error preserves that newer status.
 Stale confirmation results, including late wallet transaction hashes, never
 overwrite a completed deposit.
+Receipt-wait errors likewise leave already completed deposits unchanged.
 Bitcoin deposit, withdrawal, confirmation and challenge send failures are reported
 by their mutation hooks, even if the page or retry drawer closes while a wallet
 request is pending.

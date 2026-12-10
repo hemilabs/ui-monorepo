@@ -142,7 +142,9 @@ export const useConfirmBitcoinDeposit = function (
       }
       if (
         deposit.status ===
-        BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED
+          BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED ||
+        deposit.status === BtcDepositStatus.BTC_DEPOSITED ||
+        deposit.status === BtcDepositStatus.BTC_DEPOSITED_MANUALLY
       ) {
         return
       }

@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { ConfirmBtcDeposit } from 'app/[locale]/tunnel/_components/confirmBtcDeposit'
 import { RetryBtcDeposit } from 'app/[locale]/tunnel/_components/retryBtcDeposit'
 import { RetryBtcWithdraw } from 'app/[locale]/tunnel/_components/retryBtcWithdraw'
 import { ReviewBtcDeposit } from 'app/[locale]/tunnel/_components/reviewOperation/reviewBtcDeposit'
@@ -143,9 +144,11 @@ vi.mock('wagmi', async importOriginal => ({
 const renderAction = async function (
   action: 'challenge' | 'confirm' | 'retry' | 'retryWithdraw',
   {
+    keepConfirmationMounted,
     receipt,
     receiptError,
   }: {
+    keepConfirmationMounted?: boolean
     receipt?: { status: string; transactionHash: string }
     receiptError?: Error
   } = {},
@@ -234,9 +237,11 @@ const renderAction = async function (
           <RetryBtcWithdraw withdrawal={withdrawal} />
         )}
         {action === 'confirm' &&
-          deposit.status !== BtcDepositStatus.BTC_DEPOSITED && (
+          (keepConfirmationMounted ? (
+            <ConfirmBtcDeposit deposit={deposit} />
+          ) : (
             <ReviewBtcDeposit deposit={deposit} onClose={vi.fn()} />
-          )}
+          ))}
         <output aria-label="Stored status">
           {action === 'challenge' || action === 'retryWithdraw'
             ? withdrawal.status
@@ -263,6 +268,36 @@ const renderAction = async function (
 }
 
 describe('BTC action failures', function () {
+  it('preserves a completed deposit when a late hash receipt wait fails', async function () {
+    const confirmation = Promise.withResolvers<string>()
+    confirmBtcDeposit.mockReturnValueOnce(confirmation.promise)
+    const { advanceStatus, queryClient, screen } = await renderAction(
+      'confirm',
+      {
+        keepConfirmationMounted: true,
+        receiptError: new Error('Late confirmation reverted'),
+      },
+    )
+
+    await screen.getByRole('button').click()
+    await expect.poll(() => confirmBtcDeposit).toHaveBeenCalledOnce()
+    advanceStatus(BtcDepositStatus.BTC_DEPOSITED)
+    await expect
+      .element(screen.getByLabelText('Stored status'))
+      .toHaveTextContent(String(BtcDepositStatus.BTC_DEPOSITED))
+    confirmation.resolve('0xabcd')
+
+    await expect
+      .poll(() => queryClient.getMutationCache().getAll().at(-1)?.state.status)
+      .toBe('success')
+    await expect
+      .poll(() => waitForEvmReceipt)
+      .toHaveBeenCalledWith({ hash: '0xabcd' })
+    await expect
+      .element(screen.getByLabelText('Stored status'))
+      .toHaveTextContent(String(BtcDepositStatus.BTC_DEPOSITED))
+  })
+
   it.each([
     {
       error: new Error('Withdrawal send failed'),

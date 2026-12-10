@@ -245,6 +245,45 @@ const renderAction = async function (
 }
 
 describe('BTC action failures', function () {
+  it.each([BtcDepositStatus.BTC_TX_CONFIRMED, BtcDepositStatus.BTC_DEPOSITED])(
+    'preserves polling completion and refreshes hemiBTC only for a completed precheck (%s)',
+    async function (confirmationResult) {
+      const precheck = Promise.withResolvers<number>()
+      confirmBtcDeposit.mockReturnValueOnce(precheck.promise)
+      const { advanceStatus, invalidateQueries, queryClient, screen } =
+        await renderAction('confirm')
+
+      await screen.getByRole('button').click()
+      await expect.poll(() => confirmBtcDeposit).toHaveBeenCalledOnce()
+      advanceStatus(BtcDepositStatus.BTC_DEPOSITED)
+      await expect
+        .element(screen.getByLabelText('Stored status'))
+        .toHaveTextContent(String(BtcDepositStatus.BTC_DEPOSITED))
+      precheck.resolve(confirmationResult)
+
+      await expect
+        .poll(
+          () => queryClient.getMutationCache().getAll().at(-1)?.state.status,
+        )
+        .toBe('success')
+      await expect
+        .element(screen.getByLabelText('Stored status'))
+        .toHaveTextContent(String(BtcDepositStatus.BTC_DEPOSITED))
+      const balanceInvalidation = {
+        queryKey: getTokenBalanceQueryKey({
+          account: zeroAddress,
+          chainId: 743111,
+          tokenAddress: hemiBtcAddress,
+        }),
+      }
+      if (confirmationResult === BtcDepositStatus.BTC_DEPOSITED) {
+        expect(invalidateQueries).toHaveBeenCalledWith(balanceInvalidation)
+      } else {
+        expect(invalidateQueries).not.toHaveBeenCalledWith(balanceInvalidation)
+      }
+    },
+  )
+
   it.each([
     {
       action: 'confirm',

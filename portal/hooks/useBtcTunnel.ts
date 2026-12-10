@@ -85,9 +85,14 @@ export const useConfirmBitcoinDeposit = function (
     },
     async onSuccess(confirmationResult) {
       if (typeof confirmationResult === 'number') {
-        updateDeposit(deposit, {
-          status: confirmationResult,
-        })
+        const currentDeposit = getHistory()
+          .deposits.flatMap(chain => chain.content)
+          .find(d => d.transactionHash === deposit.transactionHash)
+        if (currentDeposit?.status !== BtcDepositStatus.BTC_DEPOSITED) {
+          updateDeposit(currentDeposit ?? deposit, {
+            status: confirmationResult,
+          })
+        }
         if (confirmationResult === BtcDepositStatus.BTC_DEPOSITED) {
           await queryClient.invalidateQueries({
             queryKey: erc20BalanceQueryKey,

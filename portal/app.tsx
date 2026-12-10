@@ -12,6 +12,7 @@ import { HemiStakeLayout } from 'app/[locale]/hemi-stake/layout'
 import { HemiStakePage } from 'app/[locale]/hemi-stake/page'
 import { LocaleLayout } from 'app/[locale]/layout'
 import { NotFound } from 'app/[locale]/not-found'
+import { HomePage } from 'app/[locale]/page'
 import { TunnelLayout } from 'app/[locale]/tunnel/layout'
 import { TunnelPage } from 'app/[locale]/tunnel/page'
 import { TransactionHistoryPage } from 'app/[locale]/tunnel/transaction-history/page'
@@ -29,7 +30,6 @@ import {
   Routes,
   useLocation,
 } from 'react-router'
-import { landingPage } from 'utils/landingPage'
 import { type RouteDefinition, type RouteId, routes } from 'utils/routes'
 
 // Without this the route tree never reaches Sentry, and every transaction is
@@ -57,21 +57,6 @@ const ToPreferredLocale = function ({ path }: { path: string }) {
     <Navigate
       replace
       to={{ hash, pathname: `/${preferredLocale()}${path}`, search }}
-    />
-  )
-}
-
-const ToLandingPage = function () {
-  const { hash, pathname, search } = useLocation()
-
-  return (
-    <Navigate
-      replace
-      to={{
-        hash,
-        pathname: `${pathname.replace(/\/+$/, '')}${landingPage}`,
-        search,
-      }}
     />
   )
 }
@@ -136,10 +121,10 @@ const elements: Record<RouteId, ReactElement> = {
   hemiStakeLayout: <HemiStakeLayout />,
   hemiStakePage: <HemiStakePage />,
   hemiStakeRedirect: <ToHemiStake />,
-  landingRedirect: <ToLandingPage />,
+  homePage: <HomePage />,
   localeLayout: <LocaleLayout />,
   notFound: <NotFound />,
-  rootRedirect: <ToPreferredLocale path={landingPage} />,
+  rootRedirect: <ToPreferredLocale path="" />,
   stakeDashboardPage: <StakeDashboardPage />,
   stakeLayout: <StakeLayout />,
   stakePageRedirect: <ToStakeDashboard />,

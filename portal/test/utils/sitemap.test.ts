@@ -33,6 +33,13 @@ describe('utils/sitemap', function () {
     })
   })
 
+  it('should list the home page of each locale without a trailing slash', function () {
+    const xml = build()
+    locales.forEach(function (locale) {
+      expect(xml).toContain(`<loc>${baseUrl}/${locale}</loc>`)
+    })
+  })
+
   it('should escape xml entities', function () {
     const xml = buildSitemap({
       baseUrl,

@@ -1,11 +1,10 @@
+import { DollarSignIcon } from 'components/icons/dollarSignIcon'
 import { useFormat } from 'hooks/useFormat'
 import { useNetworkType } from 'hooks/useNetworkType'
 import { useTvl } from 'hooks/useTvl'
 import { type ReactNode, Suspense } from 'react'
 import Skeleton from 'react-loading-skeleton'
 import { useTranslations } from 'use-intl'
-
-import { DollarSign } from './dollarSign'
 
 const Text = ({ children }: { children: ReactNode }) => (
   <h2 className="text-white">{children}</h2>
@@ -40,7 +39,7 @@ const TvlImpl = function () {
       <section className="relative mb-4 flex h-22 flex-col gap-y-3 rounded-lg bg-neutral-800 p-4 md:mb-0 md:mt-3">
         <div className="flex w-full items-center justify-between">
           <span className="text-sm font-medium text-white">{t('tvl')}:</span>
-          <DollarSign />
+          <DollarSignIcon className="text-white" />
         </div>
         {renderAmount()}
       </section>

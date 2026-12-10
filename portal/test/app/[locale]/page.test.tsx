@@ -149,7 +149,7 @@ describe('HomePage', function () {
   it('should link to Earn, Tunnel and Explore', async function () {
     const screen = await renderPage()
     await expect
-      .element(screen.getByRole('link', { name: /Earn/ }).first())
+      .element(screen.getByRole('link', { name: /^Earn/ }))
       .toHaveAttribute('href', '/en/hemi-stake')
     await expect
       .element(screen.getByRole('link', { name: /Tunnel/ }))

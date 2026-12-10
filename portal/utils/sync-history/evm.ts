@@ -180,13 +180,18 @@ export const createEvmSync = function ({
     )
   }
 
-  const syncHistory = () =>
-    Promise.all([
+  const syncHistory = async function () {
+    const results = await Promise.allSettled([
       syncDeposits().then(() => debug('Deposits sync finished')),
       syncWithdrawals().then(() => debug('Withdrawals sync finished')),
-    ]).then(function () {
-      debug('Sync process finished')
-    })
+    ])
+    const failedSync = results.find(result => result.status === 'rejected')
+    if (failedSync) {
+      throw failedSync.reason
+    }
+
+    debug('Sync process finished')
+  }
 
   return {
     syncHistory,

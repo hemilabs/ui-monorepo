@@ -1,11 +1,22 @@
 import { HomePage } from 'app/[locale]/page'
+import { useHemi } from 'hooks/useHemi'
 import en from 'messages/en.json'
+import { hemiMainnet } from 'networks/hemiMainnet'
 import { MemoryRouter } from 'react-router'
 import { IntlProvider } from 'use-intl'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
 const network = vi.hoisted(() => ({ type: 'mainnet' }))
+const wallet = vi.hoisted(() => ({
+  address: '0x1111111111111111111111111111111111111111',
+  status: 'connected',
+}))
+const stake = vi.hoisted(() => ({
+  chainIds: [] as number[],
+  collect: vi.fn(),
+  positionsWithRewards: [] as unknown[],
+}))
 
 const loaded = (data: unknown) => ({
   data,
@@ -33,6 +44,11 @@ vi.mock('hooks/useTvl', () => ({ useTvl: () => queries.tvl }))
 vi.mock('hooks/useTokenPrices', () => ({
   useTokenPrices: () => queries.prices,
 }))
+vi.mock('hooks/useUmami', () => ({ useUmami: () => ({}) }))
+vi.mock('wagmi', async importOriginal => ({
+  ...(await importOriginal<typeof import('wagmi')>()),
+  useAccount: () => wallet,
+}))
 vi.mock('app/[locale]/hemi-stake/_hooks/useStakeStats', () => ({
   useStakeStats: (select: (stats: object) => unknown) => ({
     data: select({
@@ -45,6 +61,55 @@ vi.mock('app/[locale]/hemi-stake/_hooks/useStakeStats', () => ({
     status: 'success',
   }),
 }))
+vi.mock('app/[locale]/hemi-stake/_hooks/useStakingPositions', () => ({
+  useStakingPositions() {
+    stake.chainIds.push(useHemi().id)
+    return {
+      data: [
+        {
+          amount: BigInt('2580000000000000000000000'),
+          owner: wallet.address,
+          status: 'active',
+          tokenId: BigInt(1),
+        },
+      ],
+      fetchStatus: 'idle',
+      isLoadingError: false,
+      status: 'success',
+    }
+  },
+}))
+vi.mock('app/[locale]/hemi-stake/_hooks/useWalletClaimable', () => ({
+  useWalletClaimable: () => ({
+    claimable: [],
+    isError: false,
+    isLoading: false,
+    prices: { USDC: '1' },
+    withBalance: [
+      { balance: BigInt(887_150_000), decimals: 6, symbol: 'USDC' },
+    ],
+  }),
+}))
+vi.mock('app/[locale]/hemi-stake/_hooks/usePositionsWithRewards', () => ({
+  usePositionsWithRewards: () => ({
+    positionsWithRewards: stake.positionsWithRewards,
+    tokenIds: [BigInt(1)],
+  }),
+}))
+vi.mock('app/[locale]/hemi-stake/_hooks/useCollectAllRewards', () => ({
+  useCollectRewards: () => ({ mutate: stake.collect }),
+  useIsCollectingRewards: () => false,
+}))
+vi.mock('app/[locale]/hemi-stake/_hooks/useRewardsPaused', () => ({
+  useRewardsPaused: () => ({ isBlocked: false, isPaused: false }),
+}))
+vi.mock('app/[locale]/hemi-stake/_hooks/useDrawerStakingQueryString', () => ({
+  useDrawerStakingQueryString: () => ({ setDrawerQueryString: vi.fn() }),
+}))
+vi.mock('app/[locale]/hemi-stake/_components/stakeDrawers', () => ({
+  ClaimDrawers: () => null,
+}))
+vi.mock('components/pixelPool', () => ({ PixelPool: () => null }))
 
 const renderPage = () =>
   render(
@@ -68,6 +133,9 @@ describe('HomePage', function () {
     network.type = 'mainnet'
     queries.prices = loaded({ HEMI: '0.5' })
     queries.tvl = loaded(800_000_000)
+    wallet.status = 'connected'
+    stake.chainIds = []
+    stake.positionsWithRewards = [{ tokenId: BigInt(1) }]
   })
 
   it('should show Hemi in numbers', async function () {
@@ -81,7 +149,7 @@ describe('HomePage', function () {
   it('should link to Earn, Tunnel and Explore', async function () {
     const screen = await renderPage()
     await expect
-      .element(screen.getByRole('link', { name: /Earn/ }))
+      .element(screen.getByRole('link', { name: /Earn/ }).first())
       .toHaveAttribute('href', '/en/hemi-stake')
     await expect
       .element(screen.getByRole('link', { name: /Tunnel/ }))
@@ -118,5 +186,66 @@ describe('HomePage', function () {
     await expect
       .poll(() => statCardText(screen, 'HEMI price'))
       .toBe('HEMI price-')
+  })
+
+  describe('your stake', function () {
+    it('should ask to connect a wallet when none is connected', async function () {
+      wallet.status = 'disconnected'
+      const screen = await renderPage()
+      await expect
+        .element(
+          screen.getByText('Connect a wallet to see your stake and rewards.'),
+        )
+        .toBeVisible()
+      await expect
+        .element(screen.getByRole('button', { name: 'Connect Wallets' }))
+        .toBeVisible()
+      await expect
+        .element(screen.getByText('Available to claim'))
+        .not.toBeInTheDocument()
+    })
+
+    it('should show the stake and what is available to claim', async function () {
+      const screen = await renderPage()
+      await expect.element(screen.getByText('2.58M HEMI')).toBeVisible()
+      await expect
+        .poll(() => statCardText(screen, 'Available to claim'))
+        .toBe('Available to claim$887.15')
+      await expect
+        .element(screen.getByRole('link', { name: 'Open Earn' }))
+        .toHaveAttribute('href', '/en/hemi-stake')
+    })
+
+    it('should open Earn on mainnet from testnet', async function () {
+      network.type = 'testnet'
+      const screen = await renderPage()
+      await expect
+        .element(screen.getByRole('link', { name: 'Open Earn' }))
+        .toHaveAttribute('href', '/en/hemi-stake?networkType=mainnet')
+    })
+
+    it('should read the mainnet stake on testnet', async function () {
+      network.type = 'testnet'
+      await renderPage()
+      await expect.poll(() => stake.chainIds.length).toBeGreaterThan(0)
+      expect(new Set(stake.chainIds)).toEqual(new Set([hemiMainnet.id]))
+    })
+
+    it('should claim the rewards', async function () {
+      const screen = await renderPage()
+      await screen.getByRole('button', { name: 'Claim all rewards' }).click()
+      expect(stake.collect).toHaveBeenCalledOnce()
+    })
+
+    it('should hide the claim button without rewards', async function () {
+      stake.positionsWithRewards = []
+      const screen = await renderPage()
+      await expect
+        .element(screen.getByRole('link', { name: 'Open Earn' }))
+        .toBeVisible()
+      await expect
+        .element(screen.getByRole('button', { name: 'Claim all rewards' }))
+        .not.toBeInTheDocument()
+    })
   })
 })

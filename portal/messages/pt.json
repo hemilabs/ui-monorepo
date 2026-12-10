@@ -717,7 +717,13 @@
       "go-to": "Ir para",
       "numbers": "Hemi em números"
     },
-    "sub-heading": "Os números da Hemi e para onde ir agora."
+    "sub-heading": "Seu stake e os números da Hemi.",
+    "your-stake": {
+      "available-to-claim": "Disponível para reclamar",
+      "connect": "Conecte uma carteira para ver seu stake e suas recompensas.",
+      "open-earn": "Abrir Ganhar",
+      "title": "Seu stake"
+    }
   },
   "metadata": {
     "title": "Portal Hemi"

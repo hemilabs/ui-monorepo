@@ -717,7 +717,13 @@
       "go-to": "Go to",
       "numbers": "Hemi in numbers"
     },
-    "sub-heading": "Hemi's numbers and where to go next."
+    "sub-heading": "Your stake and Hemi's numbers.",
+    "your-stake": {
+      "available-to-claim": "Available to claim",
+      "connect": "Connect a wallet to see your stake and rewards.",
+      "open-earn": "Open Earn",
+      "title": "Your stake"
+    }
   },
   "metadata": {
     "title": "Hemi Portal"

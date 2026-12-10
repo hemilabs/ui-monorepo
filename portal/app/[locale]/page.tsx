@@ -1,11 +1,16 @@
 import { PageLayout } from 'components/pageLayout'
 import { PageTitle } from 'components/pageTitle'
+import { HemiChainProvider } from 'context/hemiChainContext'
 import { useDocumentTitle } from 'hooks/useDocumentTitle'
+import { hemiMainnet } from 'networks/hemiMainnet'
 import { type ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { GoToCards } from './_components/home/goToCards'
 import { HemiInNumbers } from './_components/home/hemiInNumbers'
+import { YourStake } from './_components/home/yourStake'
+import { ClaimDrawers } from './hemi-stake/_components/stakeDrawers'
+import { StakingDashboardProvider } from './hemi-stake/_context/stakingDashboardContext'
 
 const Section = ({
   children,
@@ -29,6 +34,12 @@ export const HomePage = function () {
     <PageLayout variant="wide">
       <div className="flex flex-col gap-y-7">
         <PageTitle subtitle={t('home.sub-heading')} title={t('home.heading')} />
+        <HemiChainProvider chain={hemiMainnet}>
+          <StakingDashboardProvider>
+            <ClaimDrawers />
+            <YourStake />
+          </StakingDashboardProvider>
+        </HemiChainProvider>
         <Section title={t('home.sections.numbers')}>
           <HemiInNumbers />
         </Section>

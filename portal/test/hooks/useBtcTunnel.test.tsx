@@ -4,6 +4,7 @@ import { ReviewBtcDeposit } from 'app/[locale]/tunnel/_components/reviewOperatio
 import { ReviewBtcWithdrawal } from 'app/[locale]/tunnel/_components/reviewOperation/reviewBtcWithdrawal'
 import { ProgressStatus } from 'components/reviewOperation/progressStatus'
 import { TunnelHistoryProvider } from 'context/tunnelHistoryContext'
+import { getTokenBalanceQueryKey } from 'hooks/useBalance'
 import { useTunnelHistory } from 'hooks/useTunnelHistory'
 import en from 'messages/en.json'
 import { useEffect } from 'react'
@@ -14,6 +15,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
 import { createTestQueryClient } from '../createTestQueryClient'
+
+const hemiBtcAddress = '0x0000000000000000000000000000000000000006'
 
 const {
   captureException,
@@ -131,9 +134,16 @@ vi.mock('wagmi', async importOriginal => ({
 
 const renderAction = async function (
   action: 'challenge' | 'confirm' | 'retry',
-  receiptError?: Error,
+  {
+    receipt,
+    receiptError,
+  }: {
+    receipt?: { status: string; transactionHash: string }
+    receiptError?: Error
+  } = {},
 ) {
   waitForEvmReceipt.mockImplementation(({ hash }) => ({
+    data: hash ? receipt : undefined,
     error: hash ? receiptError : undefined,
     queryKey: ['evm-receipt'],
   }))
@@ -159,6 +169,7 @@ const renderAction = async function (
                     grossAmount: '10000',
                     l1ChainId: 'testnet',
                     l2ChainId: 743111,
+                    l2Token: hemiBtcAddress,
                     status:
                       action === 'retry'
                         ? BtcDepositStatus.BTC_TX_FAILED
@@ -298,7 +309,7 @@ describe('BTC action failures', function () {
         action === 'challenge' ? challengeWithdrawal : confirmBtcDeposit
       const retry = Promise.withResolvers()
       send.mockResolvedValueOnce('0xabcd').mockReturnValueOnce(retry.promise)
-      const { screen } = await renderAction(action, error)
+      const { screen } = await renderAction(action, { receiptError: error })
 
       await screen.getByRole('button').click()
 
@@ -393,7 +404,7 @@ describe('BTC action failures', function () {
     expect(captureException).toHaveBeenCalledTimes(1)
   })
 
-  it('refreshes the BTC balance when the confirmation precheck finds a completed deposit and unmounts the action', async function () {
+  it('refreshes the hemiBTC balance when the confirmation precheck finds a completed deposit and unmounts the action', async function () {
     confirmBtcDeposit.mockResolvedValueOnce(BtcDepositStatus.BTC_DEPOSITED)
     const { invalidateQueries, screen } = await renderAction('confirm')
 
@@ -401,6 +412,34 @@ describe('BTC action failures', function () {
 
     await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
     expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: getTokenBalanceQueryKey({
+        account: zeroAddress,
+        chainId: 743111,
+        tokenAddress: hemiBtcAddress,
+      }),
+    })
+    expect(invalidateQueries).not.toHaveBeenCalledWith({
+      queryKey: ['btc-balance'],
+    })
+  })
+
+  it('refreshes the hemiBTC balance after a successful confirmation receipt', async function () {
+    confirmBtcDeposit.mockResolvedValueOnce('0xabcd')
+    const { invalidateQueries, screen } = await renderAction('confirm', {
+      receipt: { status: 'success', transactionHash: '0xabcd' },
+    })
+
+    await screen.getByRole('button').click()
+
+    await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: getTokenBalanceQueryKey({
+        account: zeroAddress,
+        chainId: 743111,
+        tokenAddress: hemiBtcAddress,
+      }),
+    })
+    expect(invalidateQueries).not.toHaveBeenCalledWith({
       queryKey: ['btc-balance'],
     })
   })

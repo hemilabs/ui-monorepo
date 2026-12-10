@@ -29,8 +29,8 @@ import {
   useWaitForTransactionReceipt as useWaitForEvmTransactionReceipt,
 } from 'wagmi'
 
+import { getTokenBalanceQueryKey } from './useBalance'
 import { useBitcoin } from './useBitcoin'
-import { useBitcoinBalance } from './useBitcoinBalance'
 import { useBtcDeposits } from './useBtcDeposits'
 import { useBtcWithdrawals } from './useBtcWithdrawals'
 import { useHemi } from './useHemi'
@@ -48,7 +48,11 @@ export const useConfirmBitcoinDeposit = function (
   const { hemiWalletClient } = useHemiWalletClient()
   const { getHistory, updateDeposit } = useTunnelHistory()
   const ensureConnectedTo = useEnsureConnectedTo()
-  const { queryKey: btcBalanceQueryKey } = useBitcoinBalance()
+  const erc20BalanceQueryKey = getTokenBalanceQueryKey({
+    account: address,
+    chainId: deposit.l2ChainId,
+    tokenAddress: deposit.l2Token,
+  })
 
   const {
     data: confirmBitcoinDepositResult,
@@ -86,7 +90,7 @@ export const useConfirmBitcoinDeposit = function (
         })
         if (confirmationResult === BtcDepositStatus.BTC_DEPOSITED) {
           await queryClient.invalidateQueries({
-            queryKey: btcBalanceQueryKey,
+            queryKey: erc20BalanceQueryKey,
           })
         }
         return

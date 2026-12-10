@@ -32,6 +32,8 @@ after a cancellation or RPC failure. Only the open drawer's step shows the faile
 attempt; terminal transaction-failure statuses are not stored for unsent actions.
 If polling advances an operation while its wallet prompt is open, a later
 cancellation or send error preserves that newer status.
+Successful Bitcoin deposit confirmations refresh the hemiBTC balance on Hemi,
+including when the precheck finds the deposit already completed.
 
 ## Setup
 

@@ -1,14 +1,15 @@
 import * as Sentry from '@sentry/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from 'components/button'
-import { useBitcoinBalance } from 'hooks/useBitcoinBalance'
+import { getTokenBalanceQueryKey } from 'hooks/useBalance'
 import { useConfirmBitcoinDeposit } from 'hooks/useBtcTunnel'
 import { useTunnelHistory } from 'hooks/useTunnelHistory'
 import { useUmami } from 'hooks/useUmami'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { type BtcDepositOperation, BtcDepositStatus } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
 import { isUserRejection } from 'utils/isUserRejection'
+import { useAccount } from 'wagmi'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
@@ -35,7 +36,16 @@ export const ConfirmBtcDeposit = function ({
   const t = useTranslations()
   const { updateDeposit } = useTunnelHistory()
   const { track } = useUmami()
-  const { queryKey: btcBalanceQueryKey } = useBitcoinBalance()
+  const { address } = useAccount()
+  const erc20BalanceQueryKey = useMemo(
+    () =>
+      getTokenBalanceQueryKey({
+        account: address,
+        chainId: deposit.l2ChainId,
+        tokenAddress: deposit.l2Token,
+      }),
+    [address, deposit.l2ChainId, deposit.l2Token],
+  )
   const queryClient = useQueryClient()
 
   const isConfirming =
@@ -46,11 +56,11 @@ export const ConfirmBtcDeposit = function ({
       if (confirmBitcoinDepositReceipt?.status === 'success') {
         // This is needed to invalidate the balance query
         // so the balance is updated in the UI instantly
-        queryClient.invalidateQueries({ queryKey: btcBalanceQueryKey })
+        queryClient.invalidateQueries({ queryKey: erc20BalanceQueryKey })
         track?.('btc - confirm dep success')
       }
     },
-    [btcBalanceQueryKey, confirmBitcoinDepositReceipt, queryClient, track],
+    [confirmBitcoinDepositReceipt, erc20BalanceQueryKey, queryClient, track],
   )
 
   useEffect(

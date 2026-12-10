@@ -40,7 +40,7 @@ export const UnstakeCallToAction = function ({
   return (
     <CallToAction
       submitButton={
-        <div className="flex flex-col gap-y-2">
+        <div className="flex w-full flex-col gap-y-2">
           <Button disabled={isSubmitting} size="small" type="submit">
             {t('common.try-again')}
           </Button>

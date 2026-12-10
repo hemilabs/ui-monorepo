@@ -26,6 +26,8 @@ Bitcoin tunnel action failures show `common.unexpected-error` beside the action
 and are reported to Sentry. Each new attempt clears the message.
 Boost-unstake receipt RPC failures follow the same error path; on-chain reverts
 only mark the transaction step as failed.
+Successful unstake receipts stay confirmed when balance caches are empty;
+optimistic updates skip missing data and both balances are invalidated to refetch.
 
 An unsent Bitcoin confirmation or challenge stays ready for chain-status polling
 after a cancellation or RPC failure. Only the open drawer's step shows the failed

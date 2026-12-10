@@ -78,13 +78,11 @@ export const useUnstake = function (token: StakeToken) {
           setUnstakeStatus(UnstakeStatusEnum.UNSTAKE_TX_CONFIRMED)
 
           // optimistically update staked position and token balance
-          queryClient.setQueryData(
-            balanceQueryKey,
-            (old: bigint) => old + amountUnits,
+          queryClient.setQueryData<bigint>(balanceQueryKey, old =>
+            old === undefined ? old : old + amountUnits,
           )
-          queryClient.setQueryData(
-            stakedBalanceQueryKey,
-            (old: bigint) => old - amountUnits,
+          queryClient.setQueryData<bigint>(stakedBalanceQueryKey, old =>
+            old === undefined ? old : old - amountUnits,
           )
 
           track?.('stake - unstake success')

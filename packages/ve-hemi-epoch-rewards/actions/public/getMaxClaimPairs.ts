@@ -9,6 +9,7 @@ export const getMaxClaimPairs = function (client: Client) {
     throw new Error('Client chain is not defined')
   }
 
+  // The Lens returns this only through planClaim, which needs an epoch range, so read it directly.
   return readContract(client, {
     abi: veHemiEpochRewardsAbi,
     address: getVeHemiEpochRewardsContractAddress(client.chain.id),

@@ -13,6 +13,8 @@ import { Hash } from 'viem'
 
 import { analyzeBitcoinDepositPolling } from './pollings/analyzeBitcoinDepositPolling'
 
+const debug = debugConstructor('watch-bitcoin-deposits-worker')
+
 type WatchBtcDeposit = {
   deposit: BtcDepositOperation
   focusedDepositHash?: Hash
@@ -63,12 +65,32 @@ const watchDeposit = function ({
 
   if (deposit.status === BtcDepositStatus.BTC_TX_PENDING) {
     bitcoinQueue.add(
-      () => watchDepositOnBitcoin(deposit).then(postUpdates(deposit)),
+      () =>
+        watchDepositOnBitcoin(deposit)
+          .then(postUpdates(deposit))
+          .catch(function (error) {
+            debug(
+              'Polling failed for deposit %s: %O',
+              deposit.transactionHash,
+              error,
+            )
+            postUpdates(deposit)()
+          }),
       { priority },
     )
   } else {
     hemiQueue.add(
-      () => watchDepositOnHemi(deposit).then(postUpdates(deposit)),
+      () =>
+        watchDepositOnHemi(deposit)
+          .then(postUpdates(deposit))
+          .catch(function (error) {
+            debug(
+              'Polling failed for deposit %s: %O',
+              deposit.transactionHash,
+              error,
+            )
+            postUpdates(deposit)()
+          }),
       { priority },
     )
   }

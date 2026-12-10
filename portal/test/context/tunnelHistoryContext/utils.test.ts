@@ -1,6 +1,8 @@
+import { type StorageChain } from 'context/tunnelHistoryContext/types'
 import {
   getTunnelHistoryDepositStorageKey,
   getTunnelHistoryWithdrawStorageKey,
+  getSyncStatus,
   syncContent,
 } from 'context/tunnelHistoryContext/utils'
 import { type EvmDepositOperation } from 'types/tunnel'
@@ -11,6 +13,44 @@ const l1ChainId = 11155111
 const l2ChainId = 743111
 
 describe('context/tunnelHistoryContext/utils', function () {
+  describe('getSyncStatus', function () {
+    const chain = (status: StorageChain['status']): StorageChain =>
+      ({
+        chainId: l1ChainId,
+        chunkIndex: 0,
+        content: [],
+        fromBlock: 0,
+        status,
+      }) as StorageChain
+
+    it('returns syncing before error or finished', function () {
+      expect(
+        getSyncStatus({
+          deposits: [chain('syncing')],
+          withdrawals: [chain('error'), chain('finished')],
+        }),
+      ).toBe('syncing')
+    })
+
+    it('returns error when no chain is syncing and one chain is error', function () {
+      expect(
+        getSyncStatus({
+          deposits: [chain('error')],
+          withdrawals: [chain('finished')],
+        }),
+      ).toBe('error')
+    })
+
+    it('returns finished when every chain is finished', function () {
+      expect(
+        getSyncStatus({
+          deposits: [chain('finished')],
+          withdrawals: [chain('finished')],
+        }),
+      ).toBe('finished')
+    })
+  })
+
   describe('mergeContent', function () {
     it('preserves the object for a non-duplicated operation', function () {
       const stored = {

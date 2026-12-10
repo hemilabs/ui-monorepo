@@ -35,6 +35,7 @@ type SyncWebWorker = Omit<Worker, 'onmessage' | 'postMessage'> & {
 }
 
 const worker = typeWorker<SyncWebWorker>(self)
+const workerDebug = debugConstructor('history-sync-worker')
 
 const saveHistory = (action: HistoryActions) => worker.postMessage(action)
 
@@ -95,13 +96,24 @@ const createSyncer = function ({
   }
 }
 async function syncTunnelHistory(parameters: StartSyncing) {
-  const syncer = createSyncer(parameters)
-
-  await syncer.syncHistory()
-  worker.postMessage({
-    payload: { chainId: parameters.l1ChainId },
-    type: 'sync-finished',
-  })
+  try {
+    const syncer = createSyncer(parameters)
+    await syncer.syncHistory()
+    worker.postMessage({
+      payload: { chainId: parameters.l1ChainId },
+      type: 'sync-finished',
+    })
+  } catch (error) {
+    workerDebug(
+      'History sync failed for chain %s: %O',
+      parameters.l1ChainId,
+      error,
+    )
+    worker.postMessage({
+      payload: { chainId: parameters.l1ChainId },
+      type: 'sync-error',
+    })
+  }
 }
 
 // wait for the UI to send chain and address once ready

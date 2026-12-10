@@ -51,6 +51,33 @@
       }
     },
     {
+      "extends": ["bloq/esm", "bloq/typescript", "prettier"],
+      "files": ["api/**/*.ts"],
+      "rules": {
+        "@typescript-eslint/no-unused-vars": [
+          "error",
+          {
+            "argsIgnorePattern": "^_",
+            "ignoreRestSiblings": true,
+            "varsIgnorePattern": "^_"
+          }
+        ],
+        "import/order": [
+          "warn",
+          {
+            "alphabetize": { "caseInsensitive": true, "order": "asc" },
+            "groups": [
+              ["builtin", "external"],
+              ["internal", "parent"],
+              "sibling"
+            ],
+            "newlines-between": "always"
+          }
+        ],
+        "no-console": "off"
+      }
+    },
+    {
       "extends": ["bloq/node", "bloq/typescript", "prettier"],
       "files": ["portal-backend/**/*.ts"],
       "rules": {

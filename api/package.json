@@ -1,0 +1,33 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "pnpm run types:check && pnpm run typecheck",
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "types": "wrangler types --include-env=false",
+    "types:check": "wrangler types --include-env=false --check"
+  },
+  "dependencies": {
+    "@sentry/cloudflare": "11.9.0",
+    "esplora-client": "1.2.0",
+    "hemi-viem": "2.9.0",
+    "hono": "4.13.23",
+    "post-message-to-slack": "1.0.0",
+    "tiny-fetch-json": "2.0.1",
+    "ve-hemi-actions": "workspace:*",
+    "ve-hemi-epoch-rewards": "workspace:*",
+    "viem": "2.28.4",
+    "viem-erc20": "2.2.1"
+  },
+  "devDependencies": {
+    "@total-typescript/ts-reset": "0.6.1",
+    "@types/node": "24.10.2",
+    "typescript": "5.8.3",
+    "vitest": "5.0.1",
+    "wrangler": "4.126.0"
+  },
+  "private": true,
+  "type": "module"
+}

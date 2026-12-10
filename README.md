@@ -6,6 +6,7 @@ A comprehensive collection of UI components and utilities for blockchain applica
 
 This monorepo uses pnpm workspaces, and contains the following projects:
 
+- **api**: The Portal API and its cron jobs, as one Cloudflare Worker. It replaces `portal-backend`.
 - **packages/\***: Contains a comprehensive list of reusable packages.
   - **packages/btc-wallet**: Components for Bitcoin wallet integration (UniSat and OKX are supported).
   - **packages/hemi-tunnel-actions**: Package that contains viem actions to use the Hemi tunnel.

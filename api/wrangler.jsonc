@@ -1,0 +1,61 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "portal-api-dev",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "upload_source_maps": true,
+  "keep_vars": true,
+  "dev": {
+    "port": 8791,
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true,
+    },
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *", // vaults monitor
+      "*/5 * * * *", // price job
+    ],
+  },
+  // Local development only: wrangler dev simulates this namespace
+  "kv_namespaces": [
+    {
+      "binding": "CACHE_KV",
+      "id": "00000000000000000000000000000000",
+    },
+  ],
+  "env": {
+    "staging": {
+      "name": "portal-api-staging",
+      "kv_namespaces": [
+        {
+          "binding": "CACHE_KV",
+          "id": "<UPDATE-ENV-VAR>",
+        },
+      ],
+    },
+    "production": {
+      "name": "portal-api",
+      "kv_namespaces": [
+        {
+          "binding": "CACHE_KV",
+          "id": "<UPDATE-ENV-VAR>",
+        },
+      ],
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 0.1,
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.1,
+        },
+      },
+    },
+  },
+}

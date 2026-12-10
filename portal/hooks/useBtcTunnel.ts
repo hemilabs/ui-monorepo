@@ -89,10 +89,10 @@ export const useConfirmBitcoinDeposit = function (
       }
     },
     async onSuccess(confirmationResult) {
+      const currentDeposit = getHistory()
+        .deposits.flatMap(chain => chain.content)
+        .find(d => d.transactionHash === deposit.transactionHash)
       if (typeof confirmationResult === 'number') {
-        const currentDeposit = getHistory()
-          .deposits.flatMap(chain => chain.content)
-          .find(d => d.transactionHash === deposit.transactionHash)
         if (currentDeposit?.status !== BtcDepositStatus.BTC_DEPOSITED) {
           updateDeposit(currentDeposit ?? deposit, {
             status: confirmationResult,
@@ -105,10 +105,12 @@ export const useConfirmBitcoinDeposit = function (
         }
         return
       }
-      updateDeposit(deposit, {
-        confirmationTransactionHash: confirmationResult,
-        status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMING,
-      })
+      if (currentDeposit?.status !== BtcDepositStatus.BTC_DEPOSITED) {
+        updateDeposit(currentDeposit ?? deposit, {
+          confirmationTransactionHash: confirmationResult,
+          status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMING,
+        })
+      }
     },
   })
 

@@ -324,11 +324,15 @@ describe('BTC action failures', function () {
     },
   )
 
-  it.each([BtcDepositStatus.BTC_TX_CONFIRMED, BtcDepositStatus.BTC_DEPOSITED])(
-    'preserves polling completion and refreshes hemiBTC only for a completed precheck (%s)',
+  it.each([
+    BtcDepositStatus.BTC_TX_CONFIRMED,
+    BtcDepositStatus.BTC_DEPOSITED,
+    '0xabcd',
+  ])(
+    'preserves polling completion and refreshes hemiBTC only for a completed result (%s)',
     async function (confirmationResult) {
-      const precheck = Promise.withResolvers<number>()
-      confirmBtcDeposit.mockReturnValueOnce(precheck.promise)
+      const confirmation = Promise.withResolvers<number | string>()
+      confirmBtcDeposit.mockReturnValueOnce(confirmation.promise)
       const { advanceStatus, invalidateQueries, queryClient, screen } =
         await renderAction('confirm')
 
@@ -338,7 +342,7 @@ describe('BTC action failures', function () {
       await expect
         .element(screen.getByLabelText('Stored status'))
         .toHaveTextContent(String(BtcDepositStatus.BTC_DEPOSITED))
-      precheck.resolve(confirmationResult)
+      confirmation.resolve(confirmationResult)
 
       await expect
         .poll(

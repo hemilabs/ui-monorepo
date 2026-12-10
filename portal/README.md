@@ -37,7 +37,8 @@ after a cancellation or RPC failure. Only the open drawer's step shows the faile
 attempt; terminal transaction-failure statuses are not stored for unsent actions.
 If polling advances an operation while its wallet prompt is open, a later
 cancellation or send error preserves that newer status.
-Stale confirmation precheck results also never overwrite a completed deposit.
+Stale confirmation results, including late wallet transaction hashes, never
+overwrite a completed deposit.
 Bitcoin deposit, withdrawal, confirmation and challenge send failures are reported
 by their mutation hooks, even if the page or retry drawer closes while a wallet
 request is pending.

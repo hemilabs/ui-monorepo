@@ -86,7 +86,6 @@ export const ChallengeBtcWithdrawal = function ({
           return
         }
         setOperationStatus('unexpected')
-        Sentry.captureException(challengeError)
       }
     },
     [challengeError, onFailureChange, operationStatus],

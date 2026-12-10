@@ -72,7 +72,6 @@ export const ConfirmBtcDeposit = function ({
           return
         }
         setOperationStatus('unexpected')
-        Sentry.captureException(confirmBitcoinDepositError)
       }
     },
     [confirmBitcoinDepositError, onFailureChange, operationStatus],

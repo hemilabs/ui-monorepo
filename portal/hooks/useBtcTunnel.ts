@@ -1,4 +1,5 @@
 import { useEnsureConnectedTo } from '@hemilabs/react-hooks/useEnsureConnectedTo'
+import * as Sentry from '@sentry/react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTunnelOperation } from 'app/[locale]/tunnel/_hooks/useTunnelOperation'
 import { BtcChain } from 'btc-wallet/chains'
@@ -22,6 +23,7 @@ import {
   initiateBtcDeposit,
 } from 'utils/hemi'
 import { getBitcoinWithdrawalVaultIndex } from 'utils/hemiClientExtraActions'
+import { isUserRejection } from 'utils/isUserRejection'
 import { getNativeToken } from 'utils/nativeToken'
 import { type Chain, zeroAddress, type Address } from 'viem'
 import {
@@ -71,7 +73,10 @@ export const useConfirmBitcoinDeposit = function (
       })
     },
     mutationKey: [hemiClient, hemiWalletClient],
-    onError() {
+    onError(error) {
+      if (!isUserRejection(error)) {
+        Sentry.captureException(error)
+      }
       const currentDeposit = getHistory()
         .deposits.flatMap(chain => chain.content)
         .find(d => d.transactionHash === deposit.transactionHash)
@@ -531,7 +536,10 @@ export const useChallengeBitcoinWithdrawal = function (
         uuid: BigInt(withdrawal.uuid),
       })
     },
-    onError() {
+    onError(error) {
+      if (!isUserRejection(error)) {
+        Sentry.captureException(error)
+      }
       const currentWithdrawal = getHistory()
         .withdrawals.flatMap(chain => chain.content)
         .find(w => w.transactionHash === withdrawal.transactionHash)

@@ -245,6 +245,30 @@ const renderAction = async function (
 }
 
 describe('BTC action failures', function () {
+  it.each(['confirm', 'challenge'] as const)(
+    'reports a %s send failure exactly once after the action unmounts',
+    async function (action) {
+      const pending = Promise.withResolvers()
+      const send =
+        action === 'confirm' ? confirmBtcDeposit : challengeWithdrawal
+      send.mockReturnValueOnce(pending.promise)
+      const { queryClient, screen } = await renderAction(action)
+
+      await screen.getByRole('button').click()
+      await expect.poll(() => send).toHaveBeenCalledOnce()
+      await screen.unmount()
+      const error = new Error('Wallet send failed')
+      pending.reject(error)
+
+      await expect
+        .poll(
+          () => queryClient.getMutationCache().getAll().at(-1)?.state.status,
+        )
+        .toBe('error')
+      expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+    },
+  )
+
   it.each([BtcDepositStatus.BTC_TX_CONFIRMED, BtcDepositStatus.BTC_DEPOSITED])(
     'preserves polling completion and refreshes hemiBTC only for a completed precheck (%s)',
     async function (confirmationResult) {

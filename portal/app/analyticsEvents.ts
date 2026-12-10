@@ -2,7 +2,7 @@ import { umamiAnalyticsContextFactory } from 'umami-analytics'
 
 // all analytic events
 const analyticsEvents = [
-  // /ecosystem
+  // /explore demos, named after the old /ecosystem page to keep their history
   'ecosystem - bitcoinkit',
   'ecosystem - DEMOS',
   'ecosystem - pure finance',
@@ -67,7 +67,7 @@ const analyticsEvents = [
   // nav bar
   'nav - hemi earn',
   'nav - docs',
-  'nav - ecosystem',
+  'nav - explore',
   'nav - explorer',
   'nav - hbk',
   'nav - get started',
@@ -79,6 +79,8 @@ const analyticsEvents = [
   'nav - faucet',
   'nav - pure finance',
   'nav - tunnel',
+  'nav - tutorials',
+  'nav - token addresses',
   'nav - language',
   'nav - legal and privacy',
   // socials
@@ -182,7 +184,7 @@ const analyticsEvents = [
   'evm connected',
   'evm copy',
   'evm disconnected',
-  // dex's
+  // /explore swap apps, named after the old navbar dropdown to keep their history
   'nav - jumper',
   'nav - dzap',
   'nav - 1delta',
@@ -244,6 +246,12 @@ export type EventDataMap = {
         ? PartnerBridgeData
         : never
 }
+
+export type EventWithoutData = {
+  [E in AnalyticsEvent]: [EventDataMap[E]] extends [never] ? E : never
+}[AnalyticsEvent]
+
+export type EventWithData = Exclude<AnalyticsEvent, EventWithoutData>
 
 export const { UmamiAnalyticsProvider, useUmami } =
   umamiAnalyticsContextFactory<AnalyticsEvents, EventDataMap>(analyticsEvents)

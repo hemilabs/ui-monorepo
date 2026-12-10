@@ -5,14 +5,15 @@ import { Step } from './step'
 
 type Props = {
   children: ReactNode
+  id?: string
   step: {
     description?: string
     position: number
   }
 } & ({ card?: true; heading: string; subheading: string } | { card: false })
 
-export const Section = ({ children, step, ...props }: Props) => (
-  <section className="relative mt-10 first:mt-8">
+export const Section = ({ children, id, step, ...props }: Props) => (
+  <section className="relative mt-10 first:mt-8" id={id}>
     <div className="absolute left-0 top-0 z-10">
       <Step {...step} />
     </div>

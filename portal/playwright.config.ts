@@ -23,7 +23,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: `pnpm exec vite --port ${port} --strictPort`,
+    command: `pnpm exec vite build && pnpm exec vite preview --port ${port} --strictPort`,
     env: {
       VITE_CUSTOM_RPC_URL_HEMI_MAINNET: anvilUrl,
       VITE_CUSTOM_RPC_URL_MAINNET: anvilUrl,

@@ -93,6 +93,7 @@ import { VetroFeeRow } from '../vetroFeeRow'
 
 import { ConfirmWithdraw } from './confirmWithdraw'
 import { deriveCooldownPostAction } from './cooldownPostAction'
+import { InsufficientNativeFeeBanner } from './insufficientNativeFeeBanner'
 import { ReviewIntro } from './reviewIntro'
 
 type Props = {
@@ -551,6 +552,7 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
   const getBelowAmount = () =>
     isAboutToSign ? (
       <VetroFeeRow
+        feeScheduleUrl={vaultMetadata?.feeScheduleUrl}
         isError={isVetroFeeError}
         label={tSuccess('form.vetro-withdrawal-fee')}
         percentage={vetroFee}
@@ -662,6 +664,10 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
       aboveAmount={getAboveAmount()}
       aboveCallToAction={
         <>
+          <InsufficientNativeFeeBanner
+            chainId={chainId}
+            failureReason={withdrawOperation?.failureReason}
+          />
           <SettleBanner transaction={settledRow} />
           <ClaimFromVaultBanner transaction={settledRow} />
           <RemoteFailedBanner transaction={settledRow} />

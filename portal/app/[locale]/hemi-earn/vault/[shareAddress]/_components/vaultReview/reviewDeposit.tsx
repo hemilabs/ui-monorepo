@@ -76,6 +76,7 @@ import {
 import { VetroFeeRow } from '../vetroFeeRow'
 
 import { ConfirmDeposit } from './confirmDeposit'
+import { InsufficientNativeFeeBanner } from './insufficientNativeFeeBanner'
 import { ReviewIntro } from './reviewIntro'
 
 type Props = {
@@ -414,6 +415,10 @@ export const ReviewDeposit = function ({ onClose }: Props) {
   const getAboveCallToAction = () => (
     <>
       {isRetryable && <RiskWarningBanner />}
+      <InsufficientNativeFeeBanner
+        chainId={chainId}
+        failureReason={depositOperation?.failureReason}
+      />
       <SettleBanner transaction={settledRow} />
       <RemoteFailedBanner transaction={settledRow} />
       <TransferDelayedBanner
@@ -439,6 +444,7 @@ export const ReviewDeposit = function ({ onClose }: Props) {
   const getBelowAmount = () =>
     isAboutToSign ? (
       <VetroFeeRow
+        feeScheduleUrl={vaultMetadata?.feeScheduleUrl}
         isError={isVetroFeeError}
         label={tSuccess('form.vetro-deposit-fee')}
         percentage={vetroFee}

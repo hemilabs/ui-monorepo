@@ -90,18 +90,14 @@ $ curl http://localhost:3006/supply-history/1m
 
 #### `GET /tvl`
 
-Computes and caches the TVL so the portal can have a value even if [Dune](https://dune.com/) is down or returns errors.
+Returns the TVL on Hemi, in USD.
 
 ```console
 $ curl http://localhost:3006/tvl
 {"tvl":808500187.3738999}
 ```
 
-##### Note
-
-This endpoint only reads Dune's latest cached result; it never triggers a new query run. The [`Refresh TVL`](../.github/workflows/refresh-tvl.yml) scheduled workflow keeps that cache fresh by executing the Dune query on a schedule, replacing the manual "Run" click on the [TVL query page](https://dune.com/queries/6346834/10099987). It needs the `TVL_DUNE_API_KEY` repository secret and the `TVL_DUNE_QUERY_ID` repository variable.
-
-On failure, a message will be posted to Slack using `SLACK_WEBHOOK_URL` and `SLACK_MENTION` as the deploy notifications do.
+The prices come from the same store as [`GET /prices`](#get-prices).
 
 #### Subgraph routes
 
@@ -191,8 +187,6 @@ These environment variables control how the cache works:
 | SUBGRAPH_HEMI_SUPPLY_API_URL | The full GraphQL URL of the Envio indexer that serves the HEMI supply snapshots. |                                    |
 | SUBGRAPH_ORIGIN              | The `Origin` header sent when querying the subgraphs.                            | `https://app.hemi.xyz`             |
 | SUBGRAPH_VE_HEMI_TESTNET     | Override for the published testnet veHEMI subgraph id.                           |                                    |
-| TVL_DUNE_API_KEY             | The Dune API key.                                                                |                                    |
-| TVL_DUNE_QUERY_ID            | The Dune TVL query id.                                                           |                                    |
 | TVL_REVALIDATE_MIN           | The time the TVL will be considered fresh.                                       | 720                                |
 
 (1) Only stars (`*`) are supported. I.e. `https://*.hemi.xyz` will match any subdomain or subdomain chain.
@@ -210,7 +204,7 @@ These environment variables control how the `cron` job behaves:
 | CACHE_EXPIRATION_MIN    | How long the prices will be kept in the cache.                                      | 60                       |
 | COIN_MARKET_CAP_API_KEY | The CoinMarketCap API key.                                                          |                          |
 | COIN_MARKET_CAP_IDS     | Comma separated `SYMBOL:id` pairs whose daily price history is kept.                | HEMI:38159,BTC:1         |
-| COIN_MARKET_CAP_SLUGS   | String of comma separated token slugs. I.e. "bitcoin,ethereum"                      | bitcoin                  |
+| COIN_MARKET_CAP_SLUGS   | String of comma separated token slugs. I.e. "bitcoin,ethereum"                      | bitcoin,ethereum,hemi    |
 | NODE_ENV                | Sentry environment. `production` in the Docker images.                              | `development`            |
 | REDIS_URL               | The URL of the Redis database.                                                      | `redis://localhost:6379` |
 | REFRESH_PRICES_MIN      | How frequently the cache will be refreshed. If set to 0, it will run once and exit. | 5                        |

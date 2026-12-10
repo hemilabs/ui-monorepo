@@ -41,7 +41,7 @@ type SupplyRow = {
   totalSupply: string | null
 }
 
-const hemiOnBaseFrom = '2025-12-29'
+const completeFilter = 'complete: { _eq: true }'
 
 const fields = `
   baseOpBalances
@@ -119,17 +119,13 @@ export function createSupplyIndexer({
   }
 
   async function getCirculatingSupply() {
-    const data = await query<{ DailySupplySnapshot: SupplyRow[] }>(
+    const data = await query<{
+      DailySupplySnapshot: SupplyRow[]
+    }>(
       `query GetLatestSupplySnapshots {
         DailySupplySnapshot(
           where: {
-            _or: [
-              { baseBlock: { _is_null: false } }
-              { date: { _lt: "${hemiOnBaseFrom}" } }
-            ]
-            bnbBlock: { _is_null: false }
-            ethBlock: { _is_null: false }
-            hemiBlock: { _is_null: false }
+            ${completeFilter}
           }
           order_by: { date: desc }
           limit: 1
@@ -158,14 +154,8 @@ export function createSupplyIndexer({
         `query GetDailySupplySnapshots($firstDate: String!, $lastDate: String!) {
           DailySupplySnapshot(
             where: {
-              _or: [
-                { baseBlock: { _is_null: false } }
-                { date: { _lt: "${hemiOnBaseFrom}" } }
-              ]
-              bnbBlock: { _is_null: false }
+              ${completeFilter}
               date: { _gte: $firstDate, _lte: $lastDate }
-              ethBlock: { _is_null: false }
-              hemiBlock: { _is_null: false }
             }
             order_by: { date: asc }
           ) {${fields}

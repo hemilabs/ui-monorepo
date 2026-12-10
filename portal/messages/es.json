@@ -74,7 +74,7 @@
     "connect-evm-wallet": "Conecte su billetera EVM",
     "connect-to-see-balance": "Conéctese a una red soportada para ver su balance",
     "copy-link": "Copiar enlace",
-    "dont-have": "¿No tienes {wallet}?",
+    "dont-have": "¿No tiene {wallet}?",
     "evm-wallet": "Billetera EVM",
     "get": "Obtener",
     "install": "Instalar",
@@ -89,32 +89,45 @@
     },
     "wallets": "Billeteras"
   },
-  "ecosystem": {
-    "bitcoin-kit": {
-      "heading": "Demo de Kit de Hemi Bitcoin",
-      "sub-heading": "Demostración de construcción en Bitcoin con Hemi utilizando el Bitcoin Kit"
-    },
-    "demos": {
-      "heading": "Demos",
-      "sub-heading": "Soluciones de verificación biométrica para aplicaciones Web3."
-    },
-    "heading": "Demos",
-    "purefinance": {
-      "heading": "Pure Finance",
-      "sub-heading": "Utilidad e interacciones de contratos inteligentes integrados directamente en la red Hemi"
-    },
-    "sub-heading": "Aprenda y explore con las demos de desarrolladores de Hemi"
-  },
   "error-pages": {
     "not-found": {
       "action": "Volver al inicio",
-      "description": "No podemos encontrar la página que estás buscando.",
+      "description": "No podemos encontrar la página que está buscando.",
       "title": "¡Ups! Página no encontrada"
     },
     "unhandled-error": {
       "description": "Ha ocurrido un error inesperado. Por favor, inténtelo de nuevo o <link>contáctenos</link> si el problema persiste.",
       "title": "Algo salió mal"
     }
+  },
+  "explore": {
+    "bitcoin-kit": {
+      "heading": "Demo de Kit de Hemi Bitcoin",
+      "sub-heading": "Demostración de construcción en Bitcoin con Hemi utilizando el Bitcoin Kit"
+    },
+    "categories": {
+      "aggregator": "Agregador",
+      "dex": "DEX",
+      "dex-uniswap": "DEX, Uniswap",
+      "partner-bridge": "Puente de socio"
+    },
+    "demos": {
+      "heading": "Demos",
+      "sub-heading": "Soluciones de verificación biométrica para aplicaciones Web3."
+    },
+    "heading": "Explorar",
+    "purefinance": {
+      "heading": "Pure Finance",
+      "sub-heading": "Utilidad e interacciones de contratos inteligentes integrados directamente en la red Hemi"
+    },
+    "sections": {
+      "bridges": "Puentes",
+      "demos": "Demos",
+      "swap": "Intercambio"
+    },
+    "sub-heading": "DEXs, puentes de socios y demos en Hemi.",
+    "sub-heading-testnet": "Demos en Hemi.",
+    "use-at-your-own-risk": "Use los puentes de socios bajo su propio riesgo"
   },
   "get-started": {
     "action": "Acción",
@@ -371,6 +384,7 @@
         "funds-to-recover": "Fondos por recuperar",
         "get-share-tokens": "Recibir share tokens",
         "in-transit": "Su transferencia está en curso entre redes. Esto suele tardar {duration}, pero puede demorar más. Puede cerrar esta página; el estado se actualizará en Mis transacciones de earn.",
+        "insufficient-native-fee": "No tiene suficiente {symbol} en Hemi para pagar la tarifa de bridge. Agregue más {symbol} e intente de nuevo.",
         "receive-token": "Recibir {symbol}",
         "review-fallback": "Revise los detalles a continuación antes de confirmar en su billetera.",
         "shares-returned": "Shares devueltas",
@@ -443,7 +457,8 @@
       "vault-contract": "Contrato del fondo",
       "your-deposits": "Sus depósitos"
     },
-    "vetro-data-disclaimer": "Datos proporcionados por Vetro. Las cifras pueden estar retrasadas y no han sido verificadas por Hemi."
+    "vetro-data-disclaimer": "Datos proporcionados por Vetro. Las cifras pueden estar retrasadas y no han sido verificadas por Hemi.",
+    "view-fees": "Ver tarifas"
   },
   "hemi-stake": {
     "amount": "Cantidad",
@@ -685,20 +700,18 @@
     "title": "Portal de Hemi"
   },
   "navbar": {
+    "account": "Cuenta",
     "agree-to-terms-and-policy": "Al usar esta aplicación, usted acepta los <terms>Términos de Uso</terms> y la <policy>Política de Privacidad</policy>",
     "bitcoinkit": "Kit de Hemi Bitcoin",
     "boost-staking": "Boost staking",
     "build": "Desarrollar",
     "by-vetro": "por Vetro",
     "community": "Comunidad",
+    "connect": "Conectar",
     "data-attribution": "Datos proporcionados por <link>CoinMarketCap.com</link>",
-    "dex": {
-      "aggregators": "Agregadores",
-      "subtitle": "DEXs",
-      "title": "DEXs"
-    },
     "docs": "Documentación",
-    "ecosystem": "Demos",
+    "earn": "Ganar",
+    "explore": "Explorar",
     "explorer": "Explorador",
     "follow-us": "Síganos",
     "get-started": "Comenzar",
@@ -706,12 +719,16 @@
       "language": "Idioma",
       "legal-and-privacy": "Privacidad y Legales"
     },
+    "help-group": "Ayuda",
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
     "more": "Más",
     "network": "Red",
     "network-status": "Estado de la red",
+    "settings": "Configuración",
+    "token-addresses": "Direcciones de tokens",
     "tunnel": "Túnel",
+    "tutorials": "Tutoriales",
     "tvl": "TVL en Hemi"
   },
   "stake-page": {

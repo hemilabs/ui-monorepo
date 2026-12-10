@@ -265,6 +265,29 @@ const blockFieldByChain = {
   [mainnet.id]: 'ethBlock',
 } as const
 
+const hemiOnBaseFrom = '2025-12-29'
+
+export const isSnapshotComplete = ({
+  baseBlock,
+  bnbBlock,
+  date,
+  ethBlock,
+  hemiBlock,
+}: {
+  baseBlock?: number | null
+  bnbBlock?: number | null
+  date: string
+  ethBlock?: number | null
+  hemiBlock?: number | null
+}) =>
+  bnbBlock !== null &&
+  bnbBlock !== undefined &&
+  ethBlock !== null &&
+  ethBlock !== undefined &&
+  hemiBlock !== null &&
+  hemiBlock !== undefined &&
+  ((baseBlock !== null && baseBlock !== undefined) || date < hemiOnBaseFrom)
+
 const emptySnapshot = {
   baseOpBalances: undefined,
   bnbInvestorAllocation: undefined,
@@ -481,16 +504,26 @@ const saveSnapshot = async function ({
     blockNumber,
   })
   const daily = await context.DailySupplySnapshot.get(date)
-  context.DailySupplySnapshot.set({
-    ...emptySnapshot,
+  const blocks = {
     ...emptyBlocks,
     ...daily,
     ...Object.fromEntries(
       accountsByChain[chainId].map(({ name }) => [name, snapshot[name]]),
     ),
+    [blockFieldByChain[chainId]]: blockNumber,
+  }
+  context.DailySupplySnapshot.set({
+    ...emptySnapshot,
+    ...blocks,
+    complete: isSnapshotComplete({
+      baseBlock: blocks.baseBlock,
+      bnbBlock: blocks.bnbBlock,
+      date,
+      ethBlock: blocks.ethBlock,
+      hemiBlock: blocks.hemiBlock,
+    }),
     date,
     id: date,
-    [blockFieldByChain[chainId]]: blockNumber,
   })
 }
 

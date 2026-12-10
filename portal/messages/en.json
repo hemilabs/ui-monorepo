@@ -89,22 +89,6 @@
     },
     "wallets": "Wallets"
   },
-  "ecosystem": {
-    "bitcoin-kit": {
-      "heading": "Hemi Bitcoin Kit Demo",
-      "sub-heading": "Demonstration of building on Bitcoin with Hemi using the Bitcoin Kit"
-    },
-    "demos": {
-      "heading": "Demos",
-      "sub-heading": "Biometric verification solutions for Web3 applications."
-    },
-    "heading": "Demos",
-    "purefinance": {
-      "heading": "Pure Finance",
-      "sub-heading": "Utility and smart contract interaction built directly into the Hemi network"
-    },
-    "sub-heading": "Learn and explore with Hemi developer demos"
-  },
   "error-pages": {
     "not-found": {
       "action": "Go back home",
@@ -115,6 +99,35 @@
       "description": "An unexpected error has occurred. Please try again or <link>contact us</link> if the problem persists.",
       "title": "Something Went Wrong"
     }
+  },
+  "explore": {
+    "bitcoin-kit": {
+      "heading": "Hemi Bitcoin Kit Demo",
+      "sub-heading": "Demonstration of building on Bitcoin with Hemi using the Bitcoin Kit"
+    },
+    "categories": {
+      "aggregator": "Aggregator",
+      "dex": "DEX",
+      "dex-uniswap": "DEX, Uniswap",
+      "partner-bridge": "Partner bridge"
+    },
+    "demos": {
+      "heading": "Demos",
+      "sub-heading": "Biometric verification solutions for Web3 applications."
+    },
+    "heading": "Explore",
+    "purefinance": {
+      "heading": "Pure Finance",
+      "sub-heading": "Utility and smart contract interaction built directly into the Hemi network"
+    },
+    "sections": {
+      "bridges": "Bridges",
+      "demos": "Demos",
+      "swap": "Swap"
+    },
+    "sub-heading": "DEXs, partner bridges and demos on Hemi.",
+    "sub-heading-testnet": "Demos on Hemi.",
+    "use-at-your-own-risk": "Use partner bridges at your own risk"
   },
   "get-started": {
     "action": "Action",
@@ -371,6 +384,7 @@
         "funds-to-recover": "Funds to recover",
         "get-share-tokens": "Get share tokens",
         "in-transit": "Your transfer is in progress between networks. This usually takes {duration} but can take longer. You can close this page; the status will update in My earn transactions.",
+        "insufficient-native-fee": "You don't have enough {symbol} on Hemi to pay the bridging fee. Add more {symbol} and try again.",
         "receive-token": "Receive {symbol}",
         "review-fallback": "Review the details below before you confirm in your wallet.",
         "shares-returned": "Shares returned",
@@ -443,7 +457,8 @@
       "vault-contract": "Vault contract",
       "your-deposits": "Your deposits"
     },
-    "vetro-data-disclaimer": "Data provided by Vetro. Figures may be delayed and have not been verified by Hemi."
+    "vetro-data-disclaimer": "Data provided by Vetro. Figures may be delayed and have not been verified by Hemi.",
+    "view-fees": "View fees"
   },
   "hemi-stake": {
     "amount": "Amount",
@@ -685,20 +700,18 @@
     "title": "Hemi Portal"
   },
   "navbar": {
+    "account": "Account",
     "agree-to-terms-and-policy": "By using this application, you agree to the <terms>Terms of Use</terms> and <policy>Privacy Policy</policy>",
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
     "build": "Build",
     "by-vetro": "by Vetro",
     "community": "Community",
+    "connect": "Connect",
     "data-attribution": "Data provided by <link>CoinMarketCap.com</link>",
-    "dex": {
-      "aggregators": "Aggregators",
-      "subtitle": "DEXs",
-      "title": "DEXs"
-    },
     "docs": "Documentation",
-    "ecosystem": "Demos",
+    "earn": "Earn",
+    "explore": "Explore",
     "explorer": "Explorer",
     "follow-us": "Follow us",
     "get-started": "Get started",
@@ -706,12 +719,16 @@
       "language": "Language",
       "legal-and-privacy": "Legal and Privacy"
     },
+    "help-group": "Help",
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
     "more": "More",
     "network": "Network",
     "network-status": "Network status",
+    "settings": "Settings",
+    "token-addresses": "Token addresses",
     "tunnel": "Tunnel",
+    "tutorials": "Tutorials",
     "tvl": "TVL on Hemi"
   },
   "stake-page": {

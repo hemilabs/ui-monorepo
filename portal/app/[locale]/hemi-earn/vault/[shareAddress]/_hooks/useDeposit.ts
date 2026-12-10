@@ -25,7 +25,9 @@ import { getWalletClient } from 'wagmi/actions'
 import { earnTransactionsKeyPrefix } from '../../../_fetchers/fetchEarnTransactions'
 import { useLocalEarnOperations } from '../../../_hooks/useLocalEarnOperations'
 import { type EarnAsset, type EarnVault } from '../../../types'
+import { getQuoteDepositQueryKey } from '../_fetchers/fetchQuoteDeposit'
 import { type DepositOperation, DepositStatus } from '../_types/operations'
+import { isInsufficientNativeFee } from '../_utils/failureReason'
 
 type UseDeposit = {
   approvalAmount?: bigint
@@ -235,9 +237,19 @@ export const useDeposit = function ({
         // No initiateTxHash was produced, so there's no row to upsert.
       })
 
-      emitter.on('deposit-failed-validation', function () {
+      emitter.on('deposit-failed-validation', function (reason) {
         track?.('hemi earn - deposit failed')
+        if (isInsufficientNativeFee(reason)) {
+          queryClient.invalidateQueries({
+            queryKey: getQuoteDepositQueryKey({
+              amount,
+              asset: selectedAsset.address,
+              shareAddress: vault.shareAddress,
+            }),
+          })
+        }
         updateDepositOperation?.({
+          failureReason: reason,
           status: DepositStatus.DEPOSIT_TX_FAILED,
         })
       })

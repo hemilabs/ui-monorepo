@@ -48,6 +48,7 @@ vi.mock('app/[locale]/hemi-stake/page', () =>
   page('HemiStakePage', 'hemi stake page'),
 )
 vi.mock('app/[locale]/not-found', () => page('NotFound', 'not found page'))
+vi.mock('app/[locale]/page', () => page('HomePage', 'home page'))
 vi.mock('app/[locale]/stake/dashboard/page', () =>
   page('StakeDashboardPage', 'stake dashboard page'),
 )
@@ -65,6 +66,7 @@ const renderAt = function (url: string) {
 
 describe('App', function () {
   it.each([
+    ['/en', 'home page'],
     ['/en/tunnel', 'tunnel page'],
     ['/en/tunnel/transaction-history', 'transaction history page'],
     ['/en/explore', 'explore page'],
@@ -99,8 +101,7 @@ describe('App', function () {
   )
 
   it.each([
-    ['/', '/en/hemi-stake', 'hemi stake page'],
-    ['/en', '/en/hemi-stake', 'hemi stake page'],
+    ['/', '/en', 'home page'],
     ['/stake', '/en/stake/dashboard', 'stake dashboard page'],
     ['/en/stake', '/en/stake/dashboard', 'stake dashboard page'],
     ['/staking-dashboard', '/en/hemi-stake', 'hemi stake page'],
@@ -112,6 +113,12 @@ describe('App', function () {
     const screen = await renderAt(url)
     await expect.element(screen.getByText(text)).toBeVisible()
     expect(window.location.pathname).toBe(target)
+  })
+
+  it('should keep the network when redirecting to home', async function () {
+    const screen = await renderAt('/?networkType=testnet')
+    await expect.element(screen.getByText('home page')).toBeVisible()
+    expect(window.location.search).toBe('?networkType=testnet')
   })
 
   it('should keep the network when redirecting to explore', async function () {

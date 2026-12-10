@@ -696,6 +696,29 @@
     "unlock-successful": "Desbloqueo exitoso",
     "voting-power": "Poder de Voto"
   },
+  "home": {
+    "go-to": {
+      "earn": {
+        "description": "Haga stake de HEMI y reclame recompensas.",
+        "title": "Ganar"
+      },
+      "explore": {
+        "description": "DEXs, puentes y demos.",
+        "title": "Explorar"
+      },
+      "tunnel": {
+        "description": "Mueva activos hacia y desde Hemi.",
+        "title": "Túnel"
+      }
+    },
+    "heading": "Inicio",
+    "hemi-price": "Precio de HEMI",
+    "sections": {
+      "go-to": "Ir a",
+      "numbers": "Hemi en números"
+    },
+    "sub-heading": "Los números de Hemi y a dónde ir ahora."
+  },
   "metadata": {
     "title": "Portal de Hemi"
   },
@@ -722,6 +745,7 @@
     "help-group": "Ayuda",
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
+    "home": "Inicio",
     "more": "Más",
     "network": "Red",
     "network-status": "Estado de la red",

@@ -696,6 +696,29 @@
     "unlock-successful": "Unlock successful",
     "voting-power": "Voting Power"
   },
+  "home": {
+    "go-to": {
+      "earn": {
+        "description": "Stake HEMI and claim rewards.",
+        "title": "Earn"
+      },
+      "explore": {
+        "description": "DEXs, bridges and demos.",
+        "title": "Explore"
+      },
+      "tunnel": {
+        "description": "Move assets to and from Hemi.",
+        "title": "Tunnel"
+      }
+    },
+    "heading": "Home",
+    "hemi-price": "HEMI price",
+    "sections": {
+      "go-to": "Go to",
+      "numbers": "Hemi in numbers"
+    },
+    "sub-heading": "Hemi's numbers and where to go next."
+  },
   "metadata": {
     "title": "Hemi Portal"
   },
@@ -722,6 +745,7 @@
     "help-group": "Help",
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
+    "home": "Home",
     "more": "More",
     "network": "Network",
     "network-status": "Network status",

@@ -72,6 +72,7 @@ const analyticsEvents = [
   'nav - hbk',
   'nav - get started',
   'nav - hemi stake',
+  'nav - home',
   'nav - network status',
   'nav - mainnet to testnet',
   'nav - testnet to mainnet',

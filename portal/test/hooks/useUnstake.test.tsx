@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { UnstakeCallToAction } from 'app/[locale]/stake/_components/manageStake/unstakeCallToAction'
 import { UnstakeOperation } from 'app/[locale]/stake/_components/manageStake/unstakeOperation'
 import { getStakedBalanceQueryKey } from 'app/[locale]/stake/_hooks/useStakedBalance'
 import { useUnstake } from 'app/[locale]/stake/_hooks/useUnstake'
@@ -110,6 +111,61 @@ const UnstakeAction = function () {
 }
 
 describe('useUnstake', function () {
+  it('fails the pending step and enables Try again for a plain send error', async function () {
+    vi.mocked(stakedBalance).mockResolvedValue(parseEther('1'))
+    const send = Promise.withResolvers()
+    vi.mocked(unstakeToken).mockReturnValueOnce(send.promise)
+    const error = new Error('Unstake send failed')
+
+    const Action = function () {
+      const { isSubmitting, unstake, unstakeError, unstakeStatus } =
+        useUnstake(token)
+      return (
+        <>
+          {unstakeStatus === undefined ? (
+            <button onClick={() => unstake({ amountInput: '1' })}>
+              Unstake
+            </button>
+          ) : (
+            <UnstakeCallToAction
+              isSubmitting={isSubmitting}
+              unstakeError={unstakeError}
+              unstakeStatus={unstakeStatus}
+            />
+          )}
+          <output aria-label="Unstake status">{unstakeStatus}</output>
+        </>
+      )
+    }
+
+    const screen = await render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <IntlProvider locale="en" messages={en}>
+          <Action />
+        </IntlProvider>
+      </QueryClientProvider>,
+    )
+
+    await screen.getByRole('button', { exact: true, name: 'Unstake' }).click()
+    await expect
+      .element(screen.getByLabelText('Unstake status'))
+      .toHaveTextContent(String(UnstakeStatusEnum.UNSTAKE_TX_PENDING))
+    send.reject(error)
+
+    await expect
+      .element(screen.getByLabelText('Unstake status'))
+      .toHaveTextContent(String(UnstakeStatusEnum.UNSTAKE_TX_FAILED))
+    await expect
+      .element(screen.getByRole('button', { name: 'Try again' }))
+      .toBeEnabled()
+    await expect
+      .element(screen.getByRole('alert'))
+      .toHaveTextContent(en.common['unexpected-error'])
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+    expect(unstakeToken).toHaveBeenCalledOnce()
+    expect(waitForTransactionReceipt).not.toHaveBeenCalled()
+  })
+
   it.each([
     { name: 'validation failure', rpcError: false },
     { name: 'RPC failure', rpcError: true },

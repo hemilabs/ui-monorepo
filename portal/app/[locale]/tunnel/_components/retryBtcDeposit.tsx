@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react'
 import { Button } from 'components/button'
 import { useDepositBitcoin } from 'hooks/useBtcTunnel'
 import { useUmami } from 'hooks/useUmami'
@@ -40,7 +39,6 @@ export const RetryBtcDeposit = function ({ deposit }: Props) {
           setOperationStatus('rejected')
         } else {
           setOperationStatus('unexpected')
-          Sentry.captureException(depositError)
         }
       }
     },

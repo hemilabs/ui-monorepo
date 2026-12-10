@@ -169,9 +169,6 @@ const BtcWithdraw = function ({ state }: BtcWithdrawProps) {
         }
         if (withdrawError) {
           setUnexpectedError(!isUserRejection(withdrawError))
-          if (!isUserRejection(withdrawError)) {
-            Sentry.captureException(withdrawError)
-          }
         }
       }
     },

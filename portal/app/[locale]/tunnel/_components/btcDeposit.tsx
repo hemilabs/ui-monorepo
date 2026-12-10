@@ -156,9 +156,6 @@ export const BtcDeposit = function ({ state }: BtcDepositProps) {
         }
         if (depositError) {
           setUnexpectedError(!isUserRejection(depositError))
-          if (!isUserRejection(depositError)) {
-            Sentry.captureException(depositError)
-          }
         }
       }
     },

@@ -229,6 +229,11 @@ export const useDepositBitcoin = function () {
       return { ...depositResult, vaultFee }
     },
     mutationKey: [connector, hemiClient],
+    onError(error) {
+      if (!isUserRejection(error)) {
+        Sentry.captureException(error)
+      }
+    },
     onSuccess(
       { bitcoinCustodyAddress, txHash, vaultFee },
       { l1ChainId, l2ChainId, satoshis },
@@ -386,6 +391,11 @@ export const useWithdrawBitcoin = function () {
       ])
 
       return { transactionHash, vaultFee }
+    },
+    onError(error) {
+      if (!isUserRejection(error)) {
+        Sentry.captureException(error)
+      }
     },
     onSuccess(
       { transactionHash, vaultFee },

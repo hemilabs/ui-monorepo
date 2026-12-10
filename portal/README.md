@@ -38,8 +38,9 @@ attempt; terminal transaction-failure statuses are not stored for unsent actions
 If polling advances an operation while its wallet prompt is open, a later
 cancellation or send error preserves that newer status.
 Stale confirmation precheck results also never overwrite a completed deposit.
-Confirmation and challenge send failures are reported by their mutation hooks,
-even if the drawer closes while the wallet request is pending.
+Bitcoin deposit, withdrawal, confirmation and challenge send failures are reported
+by their mutation hooks, even if the page or retry drawer closes while a wallet
+request is pending.
 Successful Bitcoin deposit confirmations refresh the hemiBTC balance on Hemi,
 including when the precheck finds the deposit already completed.
 

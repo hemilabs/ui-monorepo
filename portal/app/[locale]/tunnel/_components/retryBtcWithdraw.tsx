@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react'
 import { Button } from 'components/button'
 import { useWithdrawBitcoin } from 'hooks/useBtcTunnel'
 import { type FormEvent, useEffect, useState } from 'react'
@@ -32,7 +31,6 @@ export const RetryBtcWithdraw = function ({ withdrawal }: Props) {
           setOperationStatus('idle')
         } else {
           setOperationStatus('unexpected')
-          Sentry.captureException(withdrawError)
         }
       }
     },

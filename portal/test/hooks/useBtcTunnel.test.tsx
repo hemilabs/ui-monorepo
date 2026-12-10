@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { RetryBtcDeposit } from 'app/[locale]/tunnel/_components/retryBtcDeposit'
+import { RetryBtcWithdraw } from 'app/[locale]/tunnel/_components/retryBtcWithdraw'
 import { ReviewBtcDeposit } from 'app/[locale]/tunnel/_components/reviewOperation/reviewBtcDeposit'
 import { ReviewBtcWithdrawal } from 'app/[locale]/tunnel/_components/reviewOperation/reviewBtcWithdrawal'
 import { ProgressStatus } from 'components/reviewOperation/progressStatus'
@@ -10,7 +11,7 @@ import en from 'messages/en.json'
 import { useEffect } from 'react'
 import { BtcDepositStatus, BtcWithdrawStatus } from 'types/tunnel'
 import { IntlProvider } from 'use-intl'
-import { zeroAddress } from 'viem'
+import { UserRejectedRequestError, zeroAddress } from 'viem'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
@@ -23,12 +24,14 @@ const {
   challengeWithdrawal,
   confirmBtcDeposit,
   initiateBtcDeposit,
+  initiateWithdrawal,
   waitForEvmReceipt,
 } = vi.hoisted(() => ({
   captureException: vi.fn(),
   challengeWithdrawal: vi.fn(),
   confirmBtcDeposit: vi.fn(),
   initiateBtcDeposit: vi.fn(),
+  initiateWithdrawal: vi.fn(),
   waitForEvmReceipt: vi.fn(),
 }))
 
@@ -106,7 +109,7 @@ vi.mock('components/reviewOperation/operation', () => ({
 vi.mock('hooks/useHemiClient', () => ({
   useHemiClient: () => ({}),
   useHemiWalletClient: () => ({
-    hemiWalletClient: { challengeWithdrawal },
+    hemiWalletClient: { challengeWithdrawal, initiateWithdrawal },
   }),
 }))
 vi.mock('context/tunnelHistoryContext/historyLoader', () => ({
@@ -120,7 +123,12 @@ vi.mock('utils/hemi', async importOriginal => ({
   ...(await importOriginal()),
   confirmBtcDeposit,
   getBitcoinDepositFee: () => Promise.resolve(BigInt(0)),
+  getBitcoinWithdrawalFee: () => Promise.resolve(BigInt(0)),
   initiateBtcDeposit,
+}))
+vi.mock('utils/hemiClientExtraActions', async importOriginal => ({
+  ...(await importOriginal()),
+  getBitcoinWithdrawalVaultIndex: () => Promise.resolve(0),
 }))
 vi.mock('wagmi', async importOriginal => ({
   ...(await importOriginal()),
@@ -133,7 +141,7 @@ vi.mock('wagmi', async importOriginal => ({
 }))
 
 const renderAction = async function (
-  action: 'challenge' | 'confirm' | 'retry',
+  action: 'challenge' | 'confirm' | 'retry' | 'retryWithdraw',
   {
     receipt,
     receiptError,
@@ -184,10 +192,15 @@ const renderAction = async function (
                 chainId: 'testnet',
                 content: [
                   {
+                    grossAmount: '10000',
                     l1ChainId: 'testnet',
                     l2ChainId: 743111,
                     l2Token: zeroAddress,
-                    status: BtcWithdrawStatus.READY_TO_CHALLENGE,
+                    status:
+                      action === 'retryWithdraw'
+                        ? BtcWithdrawStatus.WITHDRAWAL_FAILED
+                        : BtcWithdrawStatus.READY_TO_CHALLENGE,
+                    to: 'btc-address',
                     transactionHash: '0x5678',
                     uuid: '1',
                   },
@@ -206,7 +219,7 @@ const renderAction = async function (
     }
 
     advanceStatus.mockImplementation(status =>
-      action === 'challenge'
+      action === 'challenge' || action === 'retryWithdraw'
         ? updateWithdrawal(withdrawal, { status })
         : updateDeposit(deposit, { status }),
     )
@@ -217,12 +230,17 @@ const renderAction = async function (
           <ReviewBtcWithdrawal onClose={vi.fn()} withdrawal={withdrawal} />
         )}
         {action === 'retry' && <RetryBtcDeposit deposit={deposit} />}
+        {action === 'retryWithdraw' && (
+          <RetryBtcWithdraw withdrawal={withdrawal} />
+        )}
         {action === 'confirm' &&
           deposit.status !== BtcDepositStatus.BTC_DEPOSITED && (
             <ReviewBtcDeposit deposit={deposit} onClose={vi.fn()} />
           )}
         <output aria-label="Stored status">
-          {action === 'challenge' ? withdrawal.status : deposit.status}
+          {action === 'challenge' || action === 'retryWithdraw'
+            ? withdrawal.status
+            : deposit.status}
         </output>
       </>
     )
@@ -245,12 +263,49 @@ const renderAction = async function (
 }
 
 describe('BTC action failures', function () {
-  it.each(['confirm', 'challenge'] as const)(
+  it.each([
+    {
+      error: new Error('Withdrawal send failed'),
+      name: 'plain error',
+      shouldReport: true,
+    },
+    {
+      error: new UserRejectedRequestError(new Error('User cancelled')),
+      name: 'viem rejection',
+      shouldReport: false,
+    },
+  ])(
+    'reports only genuine withdrawal send failures ($name)',
+    async function ({ error, shouldReport }) {
+      initiateWithdrawal.mockRejectedValueOnce(error)
+      const { queryClient, screen } = await renderAction('retryWithdraw')
+
+      await screen.getByRole('button', { name: /try again/i }).click()
+
+      await expect
+        .poll(
+          () => queryClient.getMutationCache().getAll().at(-1)?.state.status,
+        )
+        .toBe('error')
+      expect(initiateWithdrawal).toHaveBeenCalledOnce()
+      if (shouldReport) {
+        expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+      } else {
+        expect(captureException).not.toHaveBeenCalled()
+      }
+    },
+  )
+
+  it.each(['confirm', 'challenge', 'retry', 'retryWithdraw'] as const)(
     'reports a %s send failure exactly once after the action unmounts',
     async function (action) {
       const pending = Promise.withResolvers()
-      const send =
-        action === 'confirm' ? confirmBtcDeposit : challengeWithdrawal
+      const send = {
+        challenge: challengeWithdrawal,
+        confirm: confirmBtcDeposit,
+        retry: initiateBtcDeposit,
+        retryWithdraw: initiateWithdrawal,
+      }[action]
       send.mockReturnValueOnce(pending.promise)
       const { queryClient, screen } = await renderAction(action)
 
@@ -443,29 +498,33 @@ describe('BTC action failures', function () {
       .toHaveTextContent(String(ProgressStatus.FAILED))
   })
 
-  it('reports failed deposit retries and permits a silent rejected retry', async function () {
-    const error = new Error('Insufficient UTXOs')
-    initiateBtcDeposit.mockRejectedValueOnce(error).mockRejectedValueOnce({
-      code: 4001,
-    })
-    const { screen } = await renderAction('retry')
+  it.each(['retry', 'retryWithdraw'] as const)(
+    'reports failed %s sends and permits a silent rejected retry',
+    async function (action) {
+      const error = new Error('Wallet send failed')
+      const send = action === 'retry' ? initiateBtcDeposit : initiateWithdrawal
+      send.mockRejectedValueOnce(error).mockRejectedValueOnce({
+        code: 4001,
+      })
+      const { screen } = await renderAction(action)
 
-    await screen.getByRole('button', { name: /try again/i }).click()
+      await screen.getByRole('button', { name: /try again/i }).click()
 
-    await expect
-      .element(screen.getByRole('alert'))
-      .toHaveTextContent(en.common['unexpected-error'])
-    expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+      await expect
+        .element(screen.getByRole('alert'))
+        .toHaveTextContent(en.common['unexpected-error'])
+      expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
 
-    await screen.getByRole('button', { name: /try again/i }).click()
+      await screen.getByRole('button', { name: /try again/i }).click()
 
-    await expect.poll(() => initiateBtcDeposit).toHaveBeenCalledTimes(2)
-    await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
-    await expect
-      .element(screen.getByRole('button', { name: /try again/i }))
-      .toBeEnabled()
-    expect(captureException).toHaveBeenCalledTimes(1)
-  })
+      await expect.poll(() => send).toHaveBeenCalledTimes(2)
+      await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+      await expect
+        .element(screen.getByRole('button', { name: /try again/i }))
+        .toBeEnabled()
+      expect(captureException).toHaveBeenCalledTimes(1)
+    },
+  )
 
   it('refreshes the hemiBTC balance when the confirmation precheck finds a completed deposit and unmounts the action', async function () {
     confirmBtcDeposit.mockResolvedValueOnce(BtcDepositStatus.BTC_DEPOSITED)

@@ -38,10 +38,10 @@ const Staked = function () {
   const { isError, isLoading } = useWalletStaked()
 
   return (
-    <div aria-busy={isLoading} className="flex flex-col gap-y-1.5">
+    <div aria-busy={isLoading} className="flex flex-col gap-y-2">
       <span className="body-text-medium text-neutral-600">{t('title')}</span>
       <div className="flex flex-wrap items-center gap-3">
-        <p className="text-4xl font-semibold text-neutral-950">
+        <p className="text-4xl font-semibold leading-none text-neutral-950">
           {renderValue({
             isError,
             isLoading,
@@ -68,11 +68,11 @@ const Claimable = function () {
 
   return (
     <div className="flex flex-col gap-y-4">
-      <div aria-busy={isLoading} className="flex flex-col gap-y-0.5">
+      <div aria-busy={isLoading} className="flex flex-col gap-y-2">
         <span className="body-text-medium text-neutral-600">
           {t('available-to-claim')}
         </span>
-        <p className="text-xl font-semibold text-neutral-950">
+        <p className="text-xl font-semibold leading-none text-neutral-950">
           {renderValue({
             isError,
             isLoading,

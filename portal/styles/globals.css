@@ -86,6 +86,24 @@
   }
 }
 
+@keyframes menu-screen-from-right {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes menu-screen-from-left {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 body {
   @apply w-svw overflow-y-hidden font-inter-variable;
 }

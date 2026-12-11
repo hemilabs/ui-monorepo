@@ -34,6 +34,10 @@ const config: Config = {
     extend: {
       animation: {
         'fade-in': 'fade-in 250ms ease-out',
+        'menu-from-left':
+          'menu-screen-from-left 250ms cubic-bezier(0.32, 0.72, 0, 1)',
+        'menu-from-right':
+          'menu-screen-from-right 250ms cubic-bezier(0.32, 0.72, 0, 1)',
         'withdraw-progress': 'withdraw-progress 2s infinite',
       },
       backdropBlur: {

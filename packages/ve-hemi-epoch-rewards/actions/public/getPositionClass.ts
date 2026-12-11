@@ -12,6 +12,7 @@ export const getPositionClass = function (
     throw new Error('Client chain is not defined')
   }
 
+  // The Lens does not expose a standalone position-class read, so read it directly.
   return readContract(client, {
     abi: veHemiEpochRewardsAbi,
     address: getVeHemiEpochRewardsContractAddress(client.chain.id),

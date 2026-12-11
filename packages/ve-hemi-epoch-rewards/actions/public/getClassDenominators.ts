@@ -16,6 +16,7 @@ export const getClassDenominators = async function (
     throw new Error('Invalid epoch')
   }
 
+  // The Lens has no epoch-only view for this aggregate, so read it directly.
   const [transferable, locked, forfeitable] = await readContract(client, {
     abi: veHemiEpochRewardsAbi,
     address: getVeHemiEpochRewardsContractAddress(client.chain.id),

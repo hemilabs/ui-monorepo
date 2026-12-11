@@ -21,7 +21,7 @@ That single command starts an Anvil fork of Hemi mainnet on port 8545, deploys t
 
 The `--` before the subcommand is required — otherwise pnpm intercepts flags like `--address` as its own options.
 
-Every mock lives at the production address the portal already reads, via `anvil_setCode`: the Vetro mocks (`vetBTC`, both gateways, `Staking`), the Hemi Earn `Router` and `Agent`, and a stub at the Ethereum sanctions oracle that reports every wallet as not sanctioned, so the deposit screening passes. See [`contracts/README.md`](./contracts/README.md) for what each mock does. The deposit asset is the real hemiBTC, funded by writing its balance. So the portal needs no source changes: point it at the fork with the env vars `setup` prints at the end:
+Every mock lives at the production address the portal already reads, via `anvil_setCode`: the Vetro mocks (`vetBTC`, both gateways, `Staking`), the Hemi Earn `Router` and `Agent`, and a stub at the Ethereum sanctions oracle that reports every wallet as not sanctioned, so the deposit screening passes. The deposit asset is the real hemiBTC, funded by writing its balance. So the portal needs no source changes: point it at the fork with the env vars `setup` prints at the end:
 
 ```bash
 VITE_CUSTOM_RPC_URL_HEMI_MAINNET=http://127.0.0.1:8545

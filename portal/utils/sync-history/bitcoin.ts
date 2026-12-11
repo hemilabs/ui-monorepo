@@ -454,6 +454,8 @@ export const createBitcoinSync = function ({
   }
 
   const syncHistory = async function () {
+    // allSettled, not all: let the other direction finish saving its sync
+    // progress before reporting the failure.
     const results = await Promise.allSettled([
       syncDeposits().then(() => debug('Deposits sync finished')),
       syncWithdrawals().then(() => debug('Withdrawals sync finished')),

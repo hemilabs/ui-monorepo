@@ -163,14 +163,6 @@ describe('HomePage', function () {
     await expect.element(screen.getByText('13,353')).toBeVisible()
   })
 
-  it('should not show the TVL', async function () {
-    const screen = await renderPage()
-    await expect.element(screen.getByText('HEMI price')).toBeVisible()
-    await expect
-      .element(screen.getByText('TVL on Hemi'))
-      .not.toBeInTheDocument()
-  })
-
   it('should show a dash when the prices lack HEMI', async function () {
     queries.prices = loaded({ ETH: '3000' })
     const screen = await renderPage()

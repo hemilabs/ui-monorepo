@@ -297,8 +297,9 @@ returns `404`. Returns the withdrawals from Hemi of the address. Accepts
 
 ### `GET /subgraphs/:chainId/staked`
 
-Hemi chain. Returns the total staked amount per account. Maximum age:
-30 seconds.
+Hemi chain. Returns the total staked amount per token. `id` is the token
+contract address, and `totalStaked` is in the token's smallest unit. Maximum
+age: 30 seconds.
 
 ```json
 {

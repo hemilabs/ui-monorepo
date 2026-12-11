@@ -47,9 +47,11 @@ const MainScreen = function ({ open }: { open: (screen: Screen) => void }) {
   const t = useTranslations('navbar')
   return (
     <div className="flex h-full flex-col">
-      <div className="mb-6 flex items-center gap-x-2 px-3">
-        <HomeLink variant="full" />
-        <Badge />
+      <div className="mb-6 flex items-center px-3">
+        <div className="flex items-center gap-x-2">
+          <HomeLink variant="full" />
+          <Badge />
+        </div>
       </div>
       <ul className="flex flex-col gap-y-0.5">
         <ListItem>

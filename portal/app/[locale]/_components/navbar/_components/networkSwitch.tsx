@@ -3,16 +3,13 @@ import { CheckMark } from 'components/icons/checkMark'
 import { Chevron } from 'components/icons/chevron'
 import { NetworkIcon } from 'components/icons/networkIcon'
 import { Menu } from 'components/menu'
-import {
-  networkTypes,
-  type NetworkType,
-  useNetworkType,
-} from 'hooks/useNetworkType'
-import { useUmami } from 'hooks/useUmami'
+import { networkTypes, type NetworkType } from 'hooks/useNetworkType'
 import { useEffect, useState, Suspense, useRef, ComponentProps } from 'react'
 import ReactDOM from 'react-dom'
 import { screenBreakpoints } from 'styles'
 import { useTranslations } from 'use-intl'
+
+import { useSelectNetwork } from '../_hooks/useSelectNetwork'
 
 import { IconContainer as DefaultIconContainer } from './iconContainer'
 import { ItemLink } from './itemLink'
@@ -67,11 +64,10 @@ const NetworkSwitchImpl = function ({
   itemContainer: ContainerComponent = ItemContainer,
   ...props
 }: Props) {
-  const [networkType, setNetworkType] = useNetworkType()
+  const { networkType, selectNetwork: setNetwork } = useSelectNetwork()
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const menuContainerRef = useRef<HTMLDivElement>(null)
-  const { track } = useUmami()
   const { width } = useWindowSize()
 
   useEffect(
@@ -103,9 +99,7 @@ const NetworkSwitchImpl = function ({
   )
 
   const selectNetwork = function (type: NetworkType) {
-    setNetworkType(type)
-    // @ts-expect-error Typescript fails to generate the correct string interpolation
-    track?.(`nav - ${type === 'mainnet' ? 'testnet' : 'mainnet'} to ${type}`)
+    setNetwork(type)
     setIsOpen(false)
   }
 

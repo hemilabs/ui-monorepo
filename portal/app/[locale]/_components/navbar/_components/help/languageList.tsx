@@ -1,21 +1,12 @@
 import { CheckMark } from 'components/icons/checkMark'
-import { usePathname, useRouter } from 'i18n/navigation'
 import { getLocalizedLocaleName, locales } from 'i18n/routing'
-import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v8'
-import { type Locale, useLocale } from 'use-intl'
+import { useLocale } from 'use-intl'
+
+import { useSelectLocale } from '../../_hooks/useSelectLocale'
 
 export const LanguageList = function () {
   const activeLocale = useLocale()
-  const pathname = usePathname()
-  const searchParams = useOptimisticSearchParams()
-  const router = useRouter()
-
-  const onClick = function (locale: Locale) {
-    const query = searchParams.toString()
-    const fullPath = query ? `${pathname}?${query}` : pathname
-
-    router.push(fullPath, { locale })
-  }
+  const selectLocale = useSelectLocale()
 
   return (
     <>
@@ -23,7 +14,7 @@ export const LanguageList = function () {
         <button
           className="group/row flex w-full items-center justify-between rounded-md px-3 py-2 capitalize hover:bg-neutral-50"
           key={locale}
-          onClick={() => onClick(locale)}
+          onClick={() => selectLocale(locale)}
           type="button"
         >
           <span

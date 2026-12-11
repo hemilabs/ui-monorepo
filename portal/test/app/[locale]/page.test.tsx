@@ -198,7 +198,7 @@ describe('HomePage', function () {
         )
         .toBeVisible()
       await expect
-        .element(screen.getByRole('button', { name: 'Connect Wallets' }))
+        .element(screen.getByRole('button', { name: 'Connect Wallet' }))
         .toBeVisible()
       await expect
         .element(screen.getByText('Available to claim'))

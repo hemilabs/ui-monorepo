@@ -116,7 +116,7 @@ const Disconnected = function () {
       <div>
         <LazyConnectEvmWallet
           buttonSize="small"
-          text={t('common.connect-wallets')}
+          text={t('common.connect-wallet')}
         />
       </div>
     </div>

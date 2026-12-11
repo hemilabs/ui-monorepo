@@ -364,11 +364,3 @@ To run the scheduled jobs locally, start the Worker with
 Until `portal-backend` is replaced, `node scripts/compareWithProd.ts --seed`
 compares the local Worker with the production API and writes a report to
 `compare-results/`.
-
-Set secrets with `pnpm wrangler secret put <NAME> --env production` and deploy
-from `api/`:
-
-```sh
-pnpm wrangler deploy --env staging
-pnpm wrangler deploy --env production
-```

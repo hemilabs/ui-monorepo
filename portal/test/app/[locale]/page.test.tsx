@@ -33,14 +33,12 @@ const disabled = {
 
 const queries = vi.hoisted(() => ({
   prices: undefined as unknown,
-  tvl: undefined as unknown,
 }))
 
 vi.mock('hooks/useNetworkType', () => ({
   defaultNetworkType: 'mainnet',
   useNetworkType: () => [network.type, vi.fn()],
 }))
-vi.mock('hooks/useTvl', () => ({ useTvl: () => queries.tvl }))
 vi.mock('hooks/useTokenPrices', () => ({
   useTokenPrices: () => queries.prices,
 }))
@@ -132,7 +130,6 @@ describe('HomePage', function () {
   beforeEach(function () {
     network.type = 'mainnet'
     queries.prices = loaded({ HEMI: '0.5' })
-    queries.tvl = loaded(800_000_000)
     wallet.status = 'connected'
     stake.chainIds = []
     stake.positionsWithRewards = [{ tokenId: BigInt(1) }]
@@ -140,7 +137,6 @@ describe('HomePage', function () {
 
   it('should show Hemi in numbers', async function () {
     const screen = await renderPage()
-    await expect.element(screen.getByText('$800M')).toBeVisible()
     await expect.element(screen.getByText(/^\$0\.50*$/)).toBeVisible()
     await expect.element(screen.getByText('2.06B HEMI')).toBeVisible()
     await expect.element(screen.getByText('13,353')).toBeVisible()
@@ -162,10 +158,17 @@ describe('HomePage', function () {
   it('should show the mainnet numbers on testnet', async function () {
     network.type = 'testnet'
     const screen = await renderPage()
-    await expect.element(screen.getByText('$800M')).toBeVisible()
     await expect.element(screen.getByText(/^\$0\.50*$/)).toBeVisible()
     await expect.element(screen.getByText('2.06B HEMI')).toBeVisible()
     await expect.element(screen.getByText('13,353')).toBeVisible()
+  })
+
+  it('should not show the TVL', async function () {
+    const screen = await renderPage()
+    await expect.element(screen.getByText('HEMI price')).toBeVisible()
+    await expect
+      .element(screen.getByText('TVL on Hemi'))
+      .not.toBeInTheDocument()
   })
 
   it('should show a dash when the prices lack HEMI', async function () {
@@ -178,11 +181,7 @@ describe('HomePage', function () {
 
   it('should show a dash when the portal API is not configured', async function () {
     queries.prices = disabled
-    queries.tvl = disabled
     const screen = await renderPage()
-    await expect
-      .poll(() => statCardText(screen, 'TVL on Hemi'))
-      .toBe('TVL on Hemi-')
     await expect
       .poll(() => statCardText(screen, 'HEMI price'))
       .toBe('HEMI price-')

@@ -6,6 +6,10 @@ import { hemi, hemiSepolia, mainnet, sepolia } from 'viem/chains'
 import { toJsonMiddleware } from '../to-middleware.ts'
 import type { ChainIdPathParams, ReqData } from '../types.ts'
 
+import {
+  validateBtcTransactionId,
+  validateHashedWithdrawalHash,
+} from './hash.ts'
 import { getBtcDepositOnHemi } from './route-handlers/get-btc-deposit-on-hemi.ts'
 import { getLockedPositionsHandler } from './route-handlers/get-locked-positions.ts'
 import { getWithdrawalProofAndClaimHandler } from './route-handlers/get-withdrawal-proof-and-claim.ts'
@@ -168,6 +172,7 @@ export function createSubgraphsRouter() {
     '/:chainIdStr/deposits/:hash/btc',
     parseChainId,
     validateChainIsHemi,
+    validateBtcTransactionId,
     getBtcDepositOnHemi,
   )
 
@@ -193,6 +198,7 @@ export function createSubgraphsRouter() {
     '/:chainIdStr/hashedWithdrawals/:hash',
     parseChainId,
     validateChainIsEthereum,
+    validateHashedWithdrawalHash,
     getWithdrawalProofAndClaimHandler,
   )
 

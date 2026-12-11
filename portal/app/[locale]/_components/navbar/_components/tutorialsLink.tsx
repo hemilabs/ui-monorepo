@@ -15,7 +15,7 @@ export const TutorialsLink = function ({ onClick }: Props) {
       event="nav - tutorials"
       href="/get-started#tutorials"
       icon={
-        <div className="max-md:size-4 md:w-3">
+        <div className="w-3">
           <QuestionMark className="size-full [&>path]:fill-neutral-400" />
         </div>
       }

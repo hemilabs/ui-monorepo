@@ -19,7 +19,7 @@ const UI = ({ href, icon, text }: ComponentProps<typeof ItemLink>) => (
     href={href}
     icon={icon}
     rightSection={
-      <div className="ml-auto hidden md:block">
+      <div className="ml-auto">
         <ActionableOperations />
       </div>
     }
@@ -28,7 +28,7 @@ const UI = ({ href, icon, text }: ComponentProps<typeof ItemLink>) => (
 )
 
 const TunnelIcon = () => (
-  <div className="w-8 md:w-3">
+  <div className="w-3">
     <BaseIcon />
   </div>
 )

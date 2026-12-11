@@ -10,7 +10,6 @@ import { cacheFor } from './cache.ts'
 import { config } from './config.ts'
 import { BadRequestError } from './errors.ts'
 import { createKvStore } from './kvStore.ts'
-import { withLastGood } from './lastGood.ts'
 import { createNetStats } from './netStats.ts'
 import { createOriginFn } from './originFn.ts'
 import { createCheckPriceSymbol, createPriceHistory } from './priceHistory.ts'
@@ -34,14 +33,6 @@ const { getNetStats } = createNetStats({
   hemi: workerEnv.RPC_URL_HEMI ?? hemi.rpcUrls.default.http[0],
 })
 
-const lastGood = <T>(c: Context<AppEnv>, fn: () => Promise<T>) =>
-  withLastGood({
-    fn,
-    key: c.req.path,
-    kv: c.env.CACHE_KV,
-    waitUntil: promise => c.executionCtx.waitUntil(promise),
-  })
-
 const getSupplyIndexer = (c: Context<AppEnv>) =>
   createSupplyIndexer({
     cache: createKvStore(c.env.CACHE_KV),
@@ -64,17 +55,17 @@ app.get(
 )
 
 app.get('/circulating', cacheFor(5 * 60), async c =>
-  c.text(await lastGood(c, getSupplyIndexer(c).getCirculatingSupply)),
+  c.text(await getSupplyIndexer(c).getCirculatingSupply()),
 )
 
 app.get('/hemi-stake', cacheFor(5 * 60), async c =>
-  c.json(await lastGood(c, getHemiStake)),
+  c.json(await getHemiStake()),
 )
 
 app.get('/net-stats', cacheFor(60 * 60), async c => c.json(await getNetStats()))
 
 app.get('/prices', cacheFor(60), async c =>
-  c.json(await lastGood(c, createKvStore(c.env.CACHE_KV).getTokenPrices)),
+  c.json(await createKvStore(c.env.CACHE_KV).getTokenPrices()),
 )
 
 app.get(
@@ -87,9 +78,7 @@ app.get(
       cache: createKvStore(c.env.CACHE_KV),
     })
     return c.json(
-      await lastGood(c, () =>
-        getPriceHistory(c.req.param('symbol'), c.req.param('period')),
-      ),
+      await getPriceHistory(c.req.param('symbol'), c.req.param('period')),
     )
   },
 )
@@ -102,23 +91,17 @@ app.get(
     const { getHemiStakeRewards } = createHemiStakeRewards({
       cache: createKvStore(c.env.CACHE_KV),
     })
-    return c.json(
-      await lastGood(c, () => getHemiStakeRewards(c.req.param('period'))),
-    )
+    return c.json(await getHemiStakeRewards(c.req.param('period')))
   },
 )
 
 app.get('/supply-history/:period', validatePeriod, cacheFor(60 * 60), async c =>
-  c.json(
-    await lastGood(c, () =>
-      getSupplyIndexer(c).getSupplyHistory(c.req.param('period')),
-    ),
-  ),
+  c.json(await getSupplyIndexer(c).getSupplyHistory(c.req.param('period'))),
 )
 
 app.get('/tvl', cacheFor(12 * 60 * 60), async function (c) {
   const { getTvl } = createTvl({ cache: createKvStore(c.env.CACHE_KV) })
-  return c.json(await lastGood(c, async () => ({ tvl: await getTvl() })))
+  return c.json({ tvl: await getTvl() })
 })
 
 app.route('/subgraphs', createSubgraphsRouter())

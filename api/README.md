@@ -17,10 +17,6 @@ The API serves data for the Hemi Portal and the Hemi website.
   chain id that the endpoint does not support returns `404`.
 - Addresses match `0x[0-9a-fA-F]{40}`. A malformed address returns `400`.
 - Endpoints with a maximum age send `Cache-Control: max-age=<seconds>`.
-- When an upstream fails, `/circulating`, `/hemi-stake`,
-  `/hemi-stake/rewards/:period`, `/prices`, `/price-history/:symbol/:period`,
-  `/supply-history/:period` and `/tvl` return their last successful response,
-  if there is one.
 
 ## Data endpoints
 

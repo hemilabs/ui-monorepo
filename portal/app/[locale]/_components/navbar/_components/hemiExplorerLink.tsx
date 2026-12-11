@@ -7,10 +7,7 @@ import { ExternalLinkUI } from './externalLink'
 import { ItemLink } from './itemLink'
 
 const ExplorerLink = function (
-  props: Pick<
-    ComponentProps<typeof ItemLink>,
-    'icon' | 'itemContainer' | 'text'
-  >,
+  props: Pick<ComponentProps<typeof ItemLink>, 'icon' | 'text'>,
 ) {
   const hemi = useHemi()
   return (
@@ -22,24 +19,18 @@ const ExplorerLink = function (
   )
 }
 
-export const HemiExplorerLink = function (
-  props: Pick<
-    ComponentProps<typeof ItemLink>,
-    'iconContainer' | 'itemContainer' | 'row'
-  >,
-) {
+export const HemiExplorerLink = function () {
   const t = useTranslations('navbar')
 
   const text = t('explorer')
 
   const commonProps = {
     icon: (
-      <div className="max-md:size-4 md:w-3">
+      <div className="w-3">
         <ExplorerIcon />
       </div>
     ),
     text,
-    ...props,
   }
 
   return (

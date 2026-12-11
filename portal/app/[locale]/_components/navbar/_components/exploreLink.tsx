@@ -11,7 +11,7 @@ export const ExploreLink = function () {
       event="nav - explore"
       href="/explore"
       icon={
-        <div className="w-8 md:w-3">
+        <div className="w-3">
           <EcosystemIcon />
         </div>
       }

@@ -13,23 +13,21 @@ type ItemLinkProps = NavItemProps &
 export const ExternalLinkUI = ({
   href,
   icon,
-  itemContainer: ContainerComponent = ItemContainer,
   onClick,
-  row: RowComponent = Row,
   text,
 }: Omit<ItemLinkProps, 'href'> &
   Pick<ComponentProps<'a'>, 'href' | 'onClick'>) => (
-  <ContainerComponent>
+  <ItemContainer>
     <AnchorTag className="w-full" href={href} onClick={onClick}>
-      <RowComponent>
+      <Row>
         {icon && <IconContainer>{icon}</IconContainer>}
         <ItemText text={text} />
         <div className="ml-auto size-4 items-center max-md:flex md:hidden md:group-hover/item:flex">
           <ArrowDownLeftIcon />
         </div>
-      </RowComponent>
+      </Row>
     </AnchorTag>
-  </ContainerComponent>
+  </ItemContainer>
 )
 
 const ExternalLinkImpl = function ({

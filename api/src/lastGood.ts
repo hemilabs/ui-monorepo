@@ -22,7 +22,12 @@ export async function withLastGood<T>({
     )
     return data
   } catch (error) {
-    const lastGood = await kv.get<T>(`${keyPrefix}${key}`, 'json')
+    const lastGood = await kv
+      .get<T>(`${keyPrefix}${key}`, 'json')
+      .catch(function (readError) {
+        console.warn(`Failed to read the last good ${key}: ${readError}`)
+        return null
+      })
     if (lastGood === null) {
       throw error
     }

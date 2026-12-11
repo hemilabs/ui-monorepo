@@ -59,7 +59,7 @@ Withdrawals are the slow direction and need three separate user transactions, wh
 
 Statuses follow OP's message lifecycle (`MessageStatus`): `STATE_ROOT_NOT_PUBLISHED` → `READY_TO_PROVE` → `IN_CHALLENGE_PERIOD` → `READY_FOR_RELAY` → `RELAYED`.
 
-Those are the figures the UI announces before each step becomes reachable, and the proving one is padded on purpose so the estimate errs on the long side. Once a withdrawal reaches the matching status the UI drops them and counts down the live value read from the chain, falling back to the announced figure only if that read fails.
+Those are the figures the UI announces before each step becomes reachable, and the proving one is padded on purpose so the estimate errs on the long side.
 
 The real bound comes from the `L2OutputOracle` deployed on Ethereum, which the Portal reads through `viem/op-stack`. Its mainnet values, as deployed today, are:
 
@@ -117,12 +117,12 @@ Hemi Stake lives on `/hemi-stake`, and `/staking-dashboard` redirects there. The
 
 Lock parameters, all enforced by the contract:
 
-| Parameter                                                                                                                | Value                                 | Notes                                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`MIN_LOCK_AMOUNT`](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L92) | 10 HEMI                               | Below it, [`createLock` reverts with `AmountTooSmall`](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L964) |
-| [`SIX_DAYS`](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L89)        | 525,960 s, approximately 6 days       | `YEAR / 60`, with `YEAR = 365.25 days`; the epoch every timestamp is rounded to                                                                              |
-| [Minimum lock](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L960)     | `2 * SIX_DAYS`, approximately 12 days | The UI announces 12 days and clamps the value it sends up to the exact constant                                                                              |
-| [`MAX_TIME`](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L90)        | `4 * YEAR`, i.e. 1461 days            | `createLock` and `increaseUnlockTime` reject anything longer                                                                                                 |
+| Parameter                                                                                                                | Value                                 | Notes                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`MIN_LOCK_AMOUNT`](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L92) | 10 HEMI                               | Below it, [`createLock` reverts with `AmountTooSmall`](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L964)       |
+| [`SIX_DAYS`](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L89)        | 525,960 s, approximately 6 days       | `YEAR / 60`, with `YEAR = 365.25 days`; the epoch every timestamp is rounded to                                                                                    |
+| [Minimum lock](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L960)     | `2 * SIX_DAYS`, approximately 12 days | Below it, [`createLock` reverts with `LockDurationTooShort`](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L960) |
+| [`MAX_TIME`](https://github.com/hemilabs/veHEMI/blob/c6a65c74154377e8720f584b364bdc109fbdedc5/src/VeHemi.sol#L90)        | `4 * YEAR`, i.e. 1461 days            | `createLock` and `increaseUnlockTime` reject anything longer                                                                                                       |
 
 The links point at a pinned commit, so the lines stay meaningful; `main` is the authority on the current source, and the chain on the deployed values.
 
@@ -175,7 +175,7 @@ The Portal does not query The Graph directly. Requests go through the backend AP
 
 History itself is assembled in web workers so the UI stays responsive. The workers combine subgraph data with direct RPC reads — a subgraph lags behind the chain head, so recent blocks are still scanned — track how far each chain has been synced, and persist the result locally so a returning user sees their history immediately. Operation status is then refreshed against chain state: whether a withdrawal is provable, claimable or challengeable is always decided by the contracts, never by the cached record.
 
-If a history sync fails, its worker waits for both deposit and withdrawal syncs to settle before reporting the error, so the other direction can finish saving its progress. Operation updates and new operations continue to be saved locally. Retrying from the error state restarts only the failed chains from their saved sync progress, retaining cached transactions. The Reload action still clears history and starts a full resync.
+If a history sync fails, operation updates and new operations continue to be saved locally. Retrying from the error state restarts only the failed chains from their saved sync progress, retaining cached transactions. The Reload action still clears history and starts a full resync.
 
 ## Further reading
 

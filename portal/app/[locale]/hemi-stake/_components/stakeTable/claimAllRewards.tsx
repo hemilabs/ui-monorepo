@@ -1,24 +1,25 @@
-import { Button } from 'components/button'
+import { Button, type ButtonSize } from 'components/button'
 import { InfoIcon } from 'components/icons/infoIcon'
 import { Tooltip } from 'components/tooltip'
-import { useMemo } from 'react'
 import { type StakingPosition } from 'types/stakingDashboard'
 import { useTranslations } from 'use-intl'
 
 import { useStakingDashboard } from '../../_context/stakingDashboardContext'
-import { useClaimablePositions } from '../../_hooks/useClaimablePositions'
 import {
   useCollectRewards,
   useIsCollectingRewards,
 } from '../../_hooks/useCollectAllRewards'
 import { useDrawerStakingQueryString } from '../../_hooks/useDrawerStakingQueryString'
+import { usePositionsWithRewards } from '../../_hooks/usePositionsWithRewards'
 import { useRewardsPaused } from '../../_hooks/useRewardsPaused'
 
-type Props = {
-  positions: StakingPosition[] | undefined
-}
-
-export function ClaimAllRewards({ positions }: Props) {
+export const ClaimRewardsButton = function ({
+  size,
+  tokenIds,
+}: {
+  size: ButtonSize
+  tokenIds: bigint[]
+}) {
   const t = useTranslations('hemi-stake.table')
   const { isBlocked, isPaused } = useRewardsPaused()
   const {
@@ -28,25 +29,10 @@ export function ClaimAllRewards({ positions }: Props) {
   const { setDrawerQueryString } = useDrawerStakingQueryString()
   const isCollecting = useIsCollectingRewards()
 
-  const tokenIds = useMemo(
-    () => positions?.map(({ tokenId }) => tokenId) ?? [],
-    [positions],
-  )
-
-  const { positions: claimablePositions } = useClaimablePositions(tokenIds)
-
   const { mutate: runCollectRewards } = useCollectRewards({
     tokenIds,
     updateCollectRewardsDashboardOperation,
   })
-
-  const positionsWithRewards = claimablePositions.filter(
-    ({ transactions }) => transactions.length > 0,
-  )
-
-  if (positionsWithRewards.length < 2 && !isCollecting) {
-    return null
-  }
 
   const handleClick = function () {
     if (isCollecting) {
@@ -70,7 +56,7 @@ export function ClaimAllRewards({ positions }: Props) {
           (isCollecting && !collectRewardsDashboardOperation)
         }
         onClick={handleClick}
-        size="xSmall"
+        size={size}
       >
         <span className="flex items-center gap-x-1">
           {t(isCollecting ? 'claiming' : 'claim-all-rewards')}
@@ -79,4 +65,19 @@ export function ClaimAllRewards({ positions }: Props) {
       </Button>
     </Tooltip>
   )
+}
+
+type Props = {
+  positions: StakingPosition[] | undefined
+}
+
+export function ClaimAllRewards({ positions }: Props) {
+  const isCollecting = useIsCollectingRewards()
+  const { positionsWithRewards, tokenIds } = usePositionsWithRewards(positions)
+
+  if (positionsWithRewards.length < 2 && !isCollecting) {
+    return null
+  }
+
+  return <ClaimRewardsButton size="xSmall" tokenIds={tokenIds} />
 }

@@ -52,6 +52,55 @@ importers:
         specifier: 0.8.1
         version: 0.8.1(prettier@3.8.4)
 
+  api:
+    dependencies:
+      '@sentry/cloudflare':
+        specifier: 11.9.0
+        version: 11.9.0(@cloudflare/workers-types@5.20260825.1)(vite@8.3.4(@types/node@24.10.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.2)(tsx@4.21.0)(yaml@2.9.0))(wrangler@4.126.0(@cloudflare/workers-types@5.20260825.1)(bufferutil@4.1.0)(utf-8-validate@5.0.10))
+      esplora-client:
+        specifier: 1.2.0
+        version: 1.2.0(encoding@0.1.13)
+      hemi-viem:
+        specifier: 2.9.0
+        version: 2.9.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
+      hono:
+        specifier: 4.13.23
+        version: 4.13.23
+      post-message-to-slack:
+        specifier: 1.0.0
+        version: 1.0.0
+      tiny-fetch-json:
+        specifier: 2.0.1
+        version: 2.0.1
+      ve-hemi-actions:
+        specifier: workspace:*
+        version: link:../packages/ve-hemi-actions
+      ve-hemi-epoch-rewards:
+        specifier: workspace:*
+        version: link:../packages/ve-hemi-epoch-rewards
+      viem:
+        specifier: 2.28.4
+        version: 2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)
+      viem-erc20:
+        specifier: 2.2.1
+        version: 2.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
+    devDependencies:
+      '@total-typescript/ts-reset':
+        specifier: 0.6.1
+        version: 0.6.1
+      '@types/node':
+        specifier: 24.10.2
+        version: 24.10.2
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
+      vitest:
+        specifier: 5.0.1
+        version: 5.0.1(@opentelemetry/api@1.9.1)(@types/node@24.10.2)(@vitest/browser-playwright@5.0.1)(@vitest/ui@5.0.1)(vite@8.3.4(@types/node@24.10.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.2)(tsx@4.21.0)(yaml@2.9.0))
+      wrangler:
+        specifier: 4.126.0
+        version: 4.126.0(@cloudflare/workers-types@5.20260825.1)(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+
   packages/btc-wallet:
     dependencies:
       bitcoinjs-lib:
@@ -1955,9 +2004,6 @@ packages:
   '@jridgewell/source-map@0.3.11':
     resolution: {integrity: sha512-ZMp1V8ZFcPG5dIWnQLr3NSI1MiCU7UETdS/A0G8V/XWHvJv3ZsFqutJn1Y5RPmAPX6F3BiE397OqveU/9NCuIA==, tarball: https://registry.npmjs.org/@jridgewell/source-map/-/source-map-0.3.11.tgz}
 
-  '@jridgewell/sourcemap-codec@1.5.5':
-    resolution: {integrity: sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==, tarball: https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.5.5.tgz}
-
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==, tarball: https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz}
 
@@ -3302,6 +3348,21 @@ packages:
       rollup:
         optional: true
       webpack:
+        optional: true
+
+  '@sentry/cloudflare@11.9.0':
+    resolution: {integrity: sha512-fcRIJCYfgB+dNWIMRBuyGq/cFipMsUWnFCFon+cFMEGl5+nkzEAh60V+tXojVPYB9gaWvXFz3uyf9k44YU+Sfg==, tarball: https://registry.npmjs.org/@sentry/cloudflare/-/cloudflare-11.9.0.tgz}
+    engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
+    peerDependencies:
+      '@cloudflare/workers-types': ^4.x || ^5.x
+      vite: ^6.1.0 || ^7.0.0 || ^8.0.0
+      wrangler: ^4.x
+    peerDependenciesMeta:
+      '@cloudflare/workers-types':
+        optional: true
+      vite:
+        optional: true
+      wrangler:
         optional: true
 
   '@sentry/conventions@0.27.0':
@@ -5995,6 +6056,10 @@ packages:
 
   hmac-drbg@1.0.1:
     resolution: {integrity: sha512-Tti3gMqLdZfhOQY1Mzf/AanLiqh1WTiJgEj26ZuYQ9fbkLomzGchCws4FyrSd4VkpBfiNhaE1On+lOz894jvXg==, tarball: https://registry.npmjs.org/hmac-drbg/-/hmac-drbg-1.0.1.tgz}
+
+  hono@4.13.23:
+    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==, tarball: https://registry.npmjs.org/hono/-/hono-4.13.23.tgz}
+    engines: {node: '>=16.9.0'}
 
   http-call@5.3.0:
     resolution: {integrity: sha512-ahwimsC23ICE4kPl9xTBjKB4inbRaeLyZeRunC/1Jy/Z6X8tv22MEAjK+KBOMSVLaqXPTTmd8638waVIKLGx2w==, tarball: https://registry.npmjs.org/http-call/-/http-call-5.3.0.tgz}
@@ -10735,8 +10800,6 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
     optional: true
 
-  '@jridgewell/sourcemap-codec@1.5.5': {}
-
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
   '@jridgewell/trace-mapping@0.3.31':
@@ -10747,7 +10810,7 @@ snapshots:
   '@jridgewell/trace-mapping@0.3.9':
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
-      '@jridgewell/sourcemap-codec': 1.5.5
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   '@json-rpc-tools/provider@1.7.6(bufferutil@4.1.0)(debug@4.4.0(supports-color@8.1.1))(utf-8-validate@5.0.10)':
     dependencies:
@@ -12136,6 +12199,19 @@ snapshots:
       supports-color: 8.1.1
     optionalDependencies:
       rollup: 4.60.3
+
+  '@sentry/cloudflare@11.9.0(@cloudflare/workers-types@5.20260825.1)(vite@8.3.4(@types/node@24.10.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.2)(tsx@4.21.0)(yaml@2.9.0))(wrangler@4.126.0(@cloudflare/workers-types@5.20260825.1)(bufferutil@4.1.0)(utf-8-validate@5.0.10))':
+    dependencies:
+      '@opentelemetry/api': 1.9.1
+      '@sentry/conventions': 0.27.0
+      '@sentry/core': 11.9.0
+      '@sentry/opentelemetry': 11.9.0(@opentelemetry/api@1.9.1)
+      '@sentry/server-utils': 11.9.0
+      magic-string: 0.30.21
+    optionalDependencies:
+      '@cloudflare/workers-types': 5.20260825.1
+      vite: 8.3.4(@types/node@24.10.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.2)(tsx@4.21.0)(yaml@2.9.0)
+      wrangler: 4.126.0(@cloudflare/workers-types@5.20260825.1)(bufferutil@4.1.0)(utf-8-validate@5.0.10)
 
   '@sentry/conventions@0.27.0': {}
 
@@ -15861,6 +15937,8 @@ snapshots:
       minimalistic-assert: 1.0.1
       minimalistic-crypto-utils: 1.0.1
 
+  hono@4.13.23: {}
+
   http-call@5.3.0(supports-color@10.2.2):
     dependencies:
       content-type: 1.0.5
@@ -16587,7 +16665,7 @@ snapshots:
 
   magic-string@0.30.21:
     dependencies:
-      '@jridgewell/sourcemap-codec': 1.5.5
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   magic-string@1.4.2:
     dependencies:
@@ -18423,7 +18501,7 @@ snapshots:
       lines-and-columns: 1.2.4
       mz: 2.7.0
       pirates: 4.0.7
-      tinyglobby: 0.2.16
+      tinyglobby: 0.2.17
       ts-interface-checker: 0.1.13
 
   superstruct@1.0.4: {}

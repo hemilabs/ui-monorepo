@@ -24,7 +24,10 @@ vi.mock(
   }),
 )
 vi.mock('app/[locale]/hemi-stake/_context/stakingDashboardContext', () => ({
-  useStakingDashboard: () => ({
+  useStakingDashboard: () => ({}),
+}))
+vi.mock('context/collectRewardsOperationContext', () => ({
+  useCollectRewardsOperation: () => ({
     collectRewardsDashboardOperation: dashboard.collect,
   }),
 }))

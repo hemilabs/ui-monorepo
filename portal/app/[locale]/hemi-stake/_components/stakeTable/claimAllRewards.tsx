@@ -1,10 +1,10 @@
 import { Button, type ButtonSize } from 'components/button'
 import { InfoIcon } from 'components/icons/infoIcon'
 import { Tooltip } from 'components/tooltip'
+import { useCollectRewardsOperation } from 'context/collectRewardsOperationContext'
 import { type StakingPosition } from 'types/stakingDashboard'
 import { useTranslations } from 'use-intl'
 
-import { useStakingDashboard } from '../../_context/stakingDashboardContext'
 import {
   useCollectRewards,
   useIsCollectingRewards,
@@ -25,7 +25,7 @@ export const ClaimRewardsButton = function ({
   const {
     collectRewardsDashboardOperation,
     updateCollectRewardsDashboardOperation,
-  } = useStakingDashboard()
+  } = useCollectRewardsOperation()
   const { setDrawerQueryString } = useDrawerStakingQueryString()
   const isCollecting = useIsCollectingRewards()
 

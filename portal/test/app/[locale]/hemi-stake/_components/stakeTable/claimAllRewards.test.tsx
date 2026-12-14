@@ -25,8 +25,8 @@ vi.mock('app/[locale]/hemi-stake/_hooks/useRewardsPaused', () => ({
 vi.mock('app/[locale]/hemi-stake/_hooks/useDrawerStakingQueryString', () => ({
   useDrawerStakingQueryString: () => ({ setDrawerQueryString: vi.fn() }),
 }))
-vi.mock('app/[locale]/hemi-stake/_context/stakingDashboardContext', () => ({
-  useStakingDashboard: () => ({}),
+vi.mock('context/collectRewardsOperationContext', () => ({
+  useCollectRewardsOperation: () => ({}),
 }))
 
 const renderButton = () =>

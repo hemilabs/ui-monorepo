@@ -1,5 +1,6 @@
 import fetchJson from 'tiny-fetch-json'
 
+import { dayMs, startOfDay, toDate } from '../../dates.ts'
 import type { KvStore } from '../../kvStore.ts'
 
 type Quote = { USD?: { price?: number } }
@@ -7,8 +8,6 @@ type Quote = { USD?: { price?: number } }
 type HistoricalQuote = { quote?: Quote; timestamp: string }
 
 type History = Record<string, string>
-
-const dayMs = 24 * 60 * 60 * 1000
 
 const fetchTimeoutMs = 30 * 1000
 
@@ -20,10 +19,6 @@ const priceUrl =
 
 const hasPrice = ({ quote }: HistoricalQuote) =>
   typeof quote?.USD?.price === 'number'
-
-const toDate = (time: number) => new Date(time).toISOString().slice(0, 10)
-
-const startOfDay = (date: string) => Date.parse(`${date}T00:00:00Z`)
 
 // A daily quote stamped at midnight closes the day before it.
 const closingDate = (time: number) =>

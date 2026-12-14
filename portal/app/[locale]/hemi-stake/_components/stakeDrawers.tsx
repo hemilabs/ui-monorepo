@@ -92,15 +92,25 @@ const CollectRewardsToast = function () {
   const { collectRewardsDashboardOperation } = useStakingDashboard()
   const t = useTranslations()
 
-  const isConfirmed =
+  const transactionHash =
     collectRewardsDashboardOperation?.status ===
-      CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED &&
-    collectRewardsDashboardOperation.transactionHash
+    CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED
+      ? collectRewardsDashboardOperation.transactionHash
+      : undefined
+  const isConfirmed = transactionHash !== undefined
 
-  return isConfirmed ? (
+  const [prevIsConfirmed, setPrevIsConfirmed] = useState(isConfirmed)
+  const [showToast, setShowToast] = useState(false)
+
+  if (isConfirmed !== prevIsConfirmed) {
+    setPrevIsConfirmed(isConfirmed)
+    setShowToast(isConfirmed)
+  }
+
+  return showToast && transactionHash ? (
     <StakeToast
       title={t('hemi-stake.claim-rewards-successful')}
-      transactionHash={collectRewardsDashboardOperation.transactionHash!}
+      transactionHash={transactionHash}
     />
   ) : null
 }

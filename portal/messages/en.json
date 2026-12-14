@@ -731,6 +731,7 @@
   "navbar": {
     "account": "Account",
     "agree-to-terms-and-policy": "By using this application, you agree to the <terms>Terms of Use</terms> and <policy>Privacy Policy</policy>",
+    "back": "Back",
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
     "build": "Build",
@@ -742,7 +743,6 @@
     "earn": "Earn",
     "explore": "Explore",
     "explorer": "Explorer",
-    "follow-us": "Follow us",
     "get-started": "Get started",
     "help": {
       "language": "Language",
@@ -755,7 +755,9 @@
     "more": "More",
     "network": "Network",
     "network-status": "Network status",
+    "privacy-policy": "Privacy Policy",
     "settings": "Settings",
+    "terms-of-use": "Terms of Use",
     "token-addresses": "Token addresses",
     "tunnel": "Tunnel",
     "tutorials": "Tutorials",

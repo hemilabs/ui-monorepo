@@ -13,7 +13,7 @@ export const HemiEarn = function () {
       href="/hemi-earn"
       icon={<HemiEarnIcon />}
       rightSection={
-        <div className="ml-auto hidden md:flex md:items-center">
+        <div className="ml-auto flex items-center">
           <Badge size="small" variant="primaryB">
             {t('by-vetro')}
           </Badge>

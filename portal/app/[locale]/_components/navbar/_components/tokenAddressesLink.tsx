@@ -15,7 +15,7 @@ export const TokenAddressesLink = function ({ onClick }: Props) {
       event="nav - token addresses"
       href="/get-started#token-addresses"
       icon={
-        <div className="max-md:size-4 md:w-3">
+        <div className="w-3">
           <CopyIcon className="size-full" />
         </div>
       }

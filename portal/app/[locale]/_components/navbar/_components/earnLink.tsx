@@ -4,10 +4,7 @@ import { useTranslations } from 'use-intl'
 import { ItemLink } from './itemLink'
 
 const EarnIcon = () => (
-  <SparkleIcon
-    className="size-full text-neutral-400 md:size-4"
-    viewBox="0 0 16 16"
-  />
+  <SparkleIcon className="size-4 text-neutral-400" viewBox="0 0 16 16" />
 )
 
 export const EarnLink = function () {

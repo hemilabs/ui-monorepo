@@ -731,6 +731,7 @@
   "navbar": {
     "account": "Conta",
     "agree-to-terms-and-policy": "Ao utilizar esta aplicação, concorda com os <terms>Termos de Utilização</terms> e a <policy>Política de Privacidade</policy>",
+    "back": "Voltar",
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
     "build": "Desenvolver",
@@ -742,7 +743,6 @@
     "earn": "Ganhar",
     "explore": "Explorar",
     "explorer": "Explorador",
-    "follow-us": "Siga-nos",
     "get-started": "Começar",
     "help": {
       "language": "Idioma",
@@ -755,7 +755,9 @@
     "more": "Mais",
     "network": "Rede",
     "network-status": "Estado da rede",
+    "privacy-policy": "Política de Privacidade",
     "settings": "Configurações",
+    "terms-of-use": "Termos de Utilização",
     "token-addresses": "Endereços de tokens",
     "tunnel": "Túnel",
     "tutorials": "Tutoriais",

@@ -24,7 +24,11 @@ import { LegalLinks } from './_components/legalLinks'
 import { MoreGroups } from './_components/moreGroups'
 import { NetworkList } from './_components/networkList'
 import { GroupItems } from './_components/panelGroup'
-import { SubScreenButton, SubScreenHeader } from './_components/subScreen'
+import {
+  CloseMenuButton,
+  SubScreenButton,
+  SubScreenHeader,
+} from './_components/subScreen'
 import { TunnelLink } from './_components/tunnelLink'
 import { Tvl } from './_components/tvl'
 
@@ -52,6 +56,7 @@ const MainScreen = function ({ open }: { open: (screen: Screen) => void }) {
           <HomeLink variant="full" />
           <Badge />
         </div>
+        <CloseMenuButton />
       </div>
       <ul className="flex flex-col gap-y-0.5">
         <ListItem>
@@ -194,7 +199,7 @@ export const NavbarMobile = function () {
     }))
 
   return (
-    <div className="flex h-90dvh flex-col overflow-x-hidden bg-white pb-14 sm:pb-0">
+    <div className="flex h-90dvh flex-col overflow-x-hidden bg-white pb-14 sm:pb-0 md:h-full md:w-96">
       <div
         className={`flex flex-1 flex-col overflow-y-auto px-5 py-6 motion-reduce:animate-none ${
           direction ? screenAnimations[direction] : ''

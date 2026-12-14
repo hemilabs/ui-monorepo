@@ -56,11 +56,19 @@ vi.mock('wagmi', () => ({
   useAccount: () => ({ address: undefined, status: 'disconnected' }),
 }))
 
-const renderMenu = () =>
+const endTransition = () =>
+  document.querySelector('.drawer-panel')?.dispatchEvent(
+    new TransitionEvent('transitionend', {
+      bubbles: true,
+      propertyName: 'transform',
+    }),
+  )
+
+const renderMenu = (onClose?: VoidFunction) =>
   render(
     <IntlProvider locale="en" messages={en}>
       <MemoryRouter initialEntries={['/en/tunnel']}>
-        <Drawer>
+        <Drawer onClose={onClose}>
           <NavbarMobile />
         </Drawer>
       </MemoryRouter>
@@ -194,5 +202,22 @@ describe('NavbarMobile', function () {
     await expect
       .element(screen.getByText('testnet', { exact: true }))
       .toBeVisible()
+  })
+
+  it('should close the menu from the pages', async function () {
+    const onClose = vi.fn()
+    const screen = await renderMenu(onClose)
+    await screen.getByRole('button', { name: 'Close' }).click()
+    endTransition()
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('should close the menu from a sub-screen', async function () {
+    const onClose = vi.fn()
+    const screen = await renderMenu(onClose)
+    await screen.getByRole('button', { name: 'More' }).click()
+    await screen.getByRole('button', { name: 'Close' }).click()
+    endTransition()
+    expect(onClose).toHaveBeenCalledOnce()
   })
 })

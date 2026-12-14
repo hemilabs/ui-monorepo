@@ -4,7 +4,7 @@ import { CheckMark } from 'components/icons/checkMark'
 import { type ReactNode } from 'react'
 
 const rowClassName =
-  'flex h-13 w-full items-center justify-between rounded-md px-3 text-base font-medium text-neutral-950 transition-colors duration-300 hover:bg-neutral-50'
+  'flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-neutral-600 transition-colors duration-300 hover:bg-neutral-100 hover:text-neutral-950'
 
 export const MenuList = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-col divide-y divide-neutral-100">{children}</div>

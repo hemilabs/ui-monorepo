@@ -17,7 +17,7 @@ export const SubScreenHeader = function ({ onBack, title }: HeaderProps) {
     <div className="flex items-center gap-x-2 pb-5">
       <button
         aria-label={t('back')}
-        className="flex size-11 items-center justify-center rounded-md hover:bg-neutral-100"
+        className="flex h-11 items-center rounded-md pl-3 pr-2 hover:bg-neutral-100"
         onClick={onBack}
         type="button"
       >

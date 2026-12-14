@@ -89,8 +89,8 @@ const MainScreen = function ({ open }: { open: (screen: Screen) => void }) {
           text={t('account')}
         />
       </GroupItems>
-      <div className="mt-auto flex flex-col gap-y-5 pt-6 [&_a]:w-full">
-        <GetStarted size="xLarge" />
+      <div className="mt-auto flex flex-col gap-y-5 px-3 pt-6 [&_a]:w-full">
+        <GetStarted />
         <Tvl />
       </div>
     </div>

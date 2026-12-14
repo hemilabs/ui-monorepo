@@ -36,6 +36,19 @@ const StartClaim = function () {
   return <p>started</p>
 }
 
+const updaters = vi.hoisted(() => ({
+  first: undefined as unknown,
+  latest: undefined as unknown,
+}))
+
+const KeepUpdater = function () {
+  const { updateCollectRewardsDashboardOperation } =
+    useCollectRewardsOperation()
+  updaters.first ??= updateCollectRewardsDashboardOperation
+  updaters.latest = updateCollectRewardsDashboardOperation
+  return null
+}
+
 const ClaimStatus = function () {
   const { collectRewardsDashboardOperation } = useCollectRewardsOperation()
   return (
@@ -53,6 +66,8 @@ const renderPage = (page: React.ReactNode) =>
 
 describe('CollectRewardsOperationProvider', function () {
   beforeEach(function () {
+    updaters.first = undefined
+    updaters.latest = undefined
     wallet.address = '0x1'
   })
 
@@ -104,5 +119,39 @@ describe('CollectRewardsOperationProvider', function () {
     )
 
     await expect.element(screen.getByText('status none')).toBeVisible()
+  })
+
+  it('should ignore a claim update from the previous account', async function () {
+    const screen = await renderPage(
+      <>
+        <KeepUpdater />
+        <ClaimStatus />
+      </>,
+    )
+    await expect.element(screen.getByText('status none')).toBeVisible()
+
+    wallet.address = '0x2'
+    const nextPage = (
+      <CollectRewardsOperationProvider>
+        <KeepUpdater />
+        <ClaimStatus />
+      </CollectRewardsOperationProvider>
+    )
+    await screen.rerender(nextPage)
+    ;(updaters.latest as (payload: object) => void)({
+      status: CollectAllRewardsDashboardStatus.COLLECT_TX_PENDING,
+    })
+    ;(updaters.first as (payload: object) => void)({
+      status: CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED,
+    })
+    await screen.rerender(nextPage)
+
+    await expect
+      .element(
+        screen.getByText(
+          `status ${CollectAllRewardsDashboardStatus.COLLECT_TX_PENDING}`,
+        ),
+      )
+      .toBeVisible()
   })
 })

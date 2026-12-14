@@ -26,20 +26,30 @@ export const CollectRewardsOperationProvider = function ({
   children: ReactNode
 }) {
   const { address } = useAccount()
-  const [prevAddress, setPrevAddress] = useState(address)
-  const [collectRewardsDashboardOperation, setOperation] =
-    useState<CollectAllRewardsDashboardOperation>()
+  const [claim, setClaim] = useState<{
+    address: typeof address
+    operation?: CollectAllRewardsDashboardOperation
+  }>({ address })
 
-  if (address !== prevAddress) {
-    setPrevAddress(address)
-    setOperation(undefined)
+  if (claim.address !== address) {
+    setClaim({ address })
   }
 
-  const updateCollectRewardsDashboardOperation = useCallback(function (
-    payload?: CollectAllRewardsDashboardOperation,
-  ) {
-    setOperation(previous => ({ ...(previous ?? {}), ...payload }))
-  }, [])
+  const updateCollectRewardsDashboardOperation = useCallback(
+    function (payload?: CollectAllRewardsDashboardOperation) {
+      setClaim(previous =>
+        previous.address === address
+          ? {
+              address,
+              operation: { ...(previous.operation ?? {}), ...payload },
+            }
+          : previous,
+      )
+    },
+    [address],
+  )
+
+  const collectRewardsDashboardOperation = claim.operation
 
   const value = useMemo(
     () => ({

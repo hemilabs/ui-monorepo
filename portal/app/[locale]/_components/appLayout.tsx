@@ -19,7 +19,7 @@ import { AppLayoutContainer } from './appLayoutContainer'
 import { Header } from './header'
 import { MainContainer } from './mainContainer'
 import { MobileBottomBar } from './mobileBottomBar'
-import { NavbarResponsive } from './navbar/navbarResponsive'
+import { NavbarDrawer } from './navbar/navbarDrawer'
 import { NavBarUrlSync } from './navbar/navBarUrlSync'
 import { TestnetIndicator } from './testnetIndicator'
 
@@ -114,7 +114,7 @@ export const AppLayout = function ({ children }: Props) {
         </MainContainer>
         {showNavbarDrawer && (
           <Drawer onClose={closeNavbar} open={isNavbarOpen} position="left">
-            <NavbarResponsive />
+            <NavbarDrawer />
           </Drawer>
         )}
         {isDrawerOpen && <WalletDrawer closeDrawer={closeDrawer} />}

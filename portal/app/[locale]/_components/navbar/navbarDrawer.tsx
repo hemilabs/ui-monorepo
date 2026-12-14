@@ -185,7 +185,7 @@ const screenAnimations = {
 const isBack = (from: Screen, to: Screen) =>
   from !== 'main' && parentScreens[from] === to
 
-export const NavbarMobile = function () {
+export const NavbarDrawer = function () {
   const [{ direction, screen }, setNavigation] = useState<{
     direction?: keyof typeof screenAnimations
     screen: Screen

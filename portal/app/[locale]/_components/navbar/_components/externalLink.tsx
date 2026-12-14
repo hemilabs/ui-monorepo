@@ -22,7 +22,7 @@ export const ExternalLinkUI = ({
       <Row>
         {icon && <IconContainer>{icon}</IconContainer>}
         <ItemText text={text} />
-        <div className="ml-auto size-4 items-center max-md:flex md:hidden md:group-hover/item:flex">
+        <div className="ml-auto size-4 items-center max-xl:flex xl:hidden xl:group-hover/item:flex">
           <ArrowDownLeftIcon />
         </div>
       </Row>

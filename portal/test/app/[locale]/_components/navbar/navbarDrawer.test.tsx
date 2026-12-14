@@ -1,4 +1,4 @@
-import { NavbarMobile } from 'app/[locale]/_components/navbar/navbarMobile'
+import { NavbarDrawer } from 'app/[locale]/_components/navbar/navbarDrawer'
 import { Drawer } from 'components/drawer'
 import en from 'messages/en.json'
 import { MemoryRouter } from 'react-router'
@@ -69,13 +69,13 @@ const renderMenu = (onClose?: VoidFunction) =>
     <IntlProvider locale="en" messages={en}>
       <MemoryRouter initialEntries={['/en/tunnel']}>
         <Drawer onClose={onClose}>
-          <NavbarMobile />
+          <NavbarDrawer />
         </Drawer>
       </MemoryRouter>
     </IntlProvider>,
   )
 
-describe('NavbarMobile', function () {
+describe('NavbarDrawer', function () {
   beforeEach(function () {
     network.type = 'mainnet'
   })

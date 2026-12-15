@@ -158,6 +158,21 @@ describe('HomePage', function () {
       .toHaveAttribute('href', '/en/explore')
   })
 
+  it('should link to the full analytics', async function () {
+    const screen = await renderPage()
+    await expect
+      .element(screen.getByRole('link', { name: 'See our full analytics' }))
+      .toHaveAttribute('href', '/en/hemi-stake/analytics')
+  })
+
+  it('should open the full analytics on mainnet from testnet', async function () {
+    network.type = 'testnet'
+    const screen = await renderPage()
+    await expect
+      .element(screen.getByRole('link', { name: 'See our full analytics' }))
+      .toHaveAttribute('href', '/en/hemi-stake/analytics?networkType=mainnet')
+  })
+
   it('should show the mainnet numbers on testnet', async function () {
     network.type = 'testnet'
     const screen = await renderPage()

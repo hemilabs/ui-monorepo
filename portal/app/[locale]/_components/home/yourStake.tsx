@@ -14,12 +14,13 @@ import { Card } from 'components/card'
 import { ErrorBoundary } from 'components/errorBoundary'
 import { LazyConnectEvmWallet } from 'components/lazyConnectEvmWallet'
 import { PixelPool } from 'components/pixelPool'
-import { useNetworkType } from 'hooks/useNetworkType'
 import { type ReactNode } from 'react'
 import Skeleton from 'react-loading-skeleton'
 import { useTranslations } from 'use-intl'
 import { walletIsConnected } from 'utils/wallet'
 import { useAccount } from 'wagmi'
+
+import { useMainnetHref } from '../../_hooks/useMainnetHref'
 
 const renderValue = ({
   isError,
@@ -55,16 +56,13 @@ const Staked = function () {
   )
 }
 
-// The card always shows mainnet, so Earn must open on mainnet too
-const earnHref = { pathname: '/hemi-stake', query: { networkType: 'mainnet' } }
-
 const Claimable = function () {
   const t = useTranslations('home.your-stake')
   const { data } = useStakingPositions()
   const { isError, isLoading, prices, withBalance } = useWalletClaimable()
   const { positionsWithRewards, tokenIds } = usePositionsWithRewards(data)
   const isCollecting = useIsCollectingRewards()
-  const [networkType] = useNetworkType()
+  const earnHref = useMainnetHref('/hemi-stake')
 
   return (
     <div className="flex flex-col gap-y-4">
@@ -89,11 +87,7 @@ const Claimable = function () {
         {(positionsWithRewards.length > 0 || isCollecting) && (
           <ClaimRewardsButton size="small" tokenIds={tokenIds} />
         )}
-        <ButtonLink
-          href={networkType === 'testnet' ? earnHref : '/hemi-stake'}
-          size="small"
-          variant="secondary"
-        >
+        <ButtonLink href={earnHref} size="small" variant="secondary">
           {t('open-earn')}
         </ButtonLink>
       </div>

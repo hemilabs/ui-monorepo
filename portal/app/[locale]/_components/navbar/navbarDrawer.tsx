@@ -5,6 +5,7 @@ import { LegalIcon } from 'components/icons/legalIcon'
 import { MoreIcon } from 'components/icons/moreIcon'
 import { NetworkIcon } from 'components/icons/networkIcon'
 import { UserIcon } from 'components/icons/userIcon'
+import { ScrollFadeArea } from 'components/scrollFadeArea'
 import { useNetworkType } from 'hooks/useNetworkType'
 import { getLocalizedLocaleName } from 'i18n/routing'
 import { type ReactNode, useState } from 'react'
@@ -201,16 +202,18 @@ export const NavbarDrawer = function () {
   return (
     <div className="flex h-90dvh flex-col overflow-x-hidden bg-white pb-14 sm:pb-0 md:h-full md:w-96">
       <div
-        className={`flex flex-1 flex-col overflow-y-auto px-5 py-6 motion-reduce:animate-none ${
+        className={`flex min-h-0 flex-1 flex-col motion-reduce:animate-none ${
           direction ? screenAnimations[direction] : ''
         }`}
         key={screen}
       >
-        {screen === 'main' ? (
-          <MainScreen open={open} />
-        ) : (
-          <SubScreenContent close={close} open={open} screen={screen} />
-        )}
+        <ScrollFadeArea className="px-5 py-6">
+          {screen === 'main' ? (
+            <MainScreen open={open} />
+          ) : (
+            <SubScreenContent close={close} open={open} screen={screen} />
+          )}
+        </ScrollFadeArea>
       </div>
     </div>
   )

@@ -25,7 +25,10 @@ test('deposits hemiBTC into Hemi Earn', async function ({ page }) {
   ])
 
   await page.goto('/en/hemi-earn')
-  await page.getByRole('link', { name: 'Manage' }).click()
+  await page
+    .getByRole('link', { name: 'Manage' })
+    .and(page.locator(`[href="/en/hemi-earn/vault/${svetBtcAddress}"]`))
+    .click()
   await page.getByRole('textbox', { name: 'Deposit' }).fill('1')
   await page.getByRole('button', { name: 'Approve and Deposit' }).click()
   await page.getByRole('button', { name: 'Confirm in wallet' }).click()
@@ -53,7 +56,10 @@ test('withdraws hemiBTC from Hemi Earn once the keeper claims it after the coold
   ])
 
   await page.goto('/en/hemi-earn')
-  await page.getByRole('link', { name: 'Manage' }).click()
+  await page
+    .getByRole('link', { name: 'Manage' })
+    .and(page.locator(`[href="/en/hemi-earn/vault/${svetBtcAddress}"]`))
+    .click()
   await page.getByRole('button', { exact: true, name: 'Withdraw' }).click()
   await page
     .getByRole('textbox', { name: 'Share token available to withdraw' })

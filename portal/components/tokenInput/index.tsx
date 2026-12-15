@@ -26,6 +26,7 @@ type Props<T extends Token> = {
   footer?: ReactNode
   // Rendered at the right of the label row (e.g. the Hemi Earn settings gear).
   headerAction?: ReactNode
+  isInvalid?: boolean
   label: string
   onChange: (value: string) => void
   showFiatBalance?: boolean
@@ -69,14 +70,21 @@ const FiatPreview = function ({
   )
 }
 
-const showsInputError = (value: string, errorKey: string | undefined) =>
+const showsInputError = (
+  value: string,
+  errorKey: string | undefined,
+  isInvalid: boolean,
+) =>
   value !== '0' &&
   parseFloat(value) !== 0 &&
-  errorKey !== undefined &&
-  isInputError(errorKey)
+  (isInvalid || (errorKey !== undefined && isInputError(errorKey)))
 
-const getTextColor = function (value: string, errorKey: string | undefined) {
-  if (showsInputError(value, errorKey)) {
+const getTextColor = function (
+  value: string,
+  errorKey: string | undefined,
+  isInvalid: boolean,
+) {
+  if (showsInputError(value, errorKey, isInvalid)) {
     return 'text-rose-500'
   }
   if (value === '0' || parseFloat(value) === 0) {
@@ -94,6 +102,7 @@ export const TokenInput = function <T extends Token>({
   fiatBalanceComponent,
   footer,
   headerAction,
+  isInvalid = false,
   label,
   onChange,
   showFiatBalance = true,
@@ -115,10 +124,11 @@ export const TokenInput = function <T extends Token>({
         <div className="min-w-0 flex-1">
           <input
             aria-describedby={errorId}
-            aria-invalid={showsInputError(value, errorKey)}
+            aria-invalid={showsInputError(value, errorKey, isInvalid)}
             className={`w-full bg-transparent text-4xl ${getTextColor(
               value,
               errorKey,
+              isInvalid,
             )} outline-none`}
             disabled={disabled}
             id={inputId}

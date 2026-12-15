@@ -241,11 +241,11 @@ importers:
         specifier: 1.2.1
         version: 1.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
       '@vetro-protocol/gateway':
-        specifier: 1.2.0
-        version: 1.2.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
+        specifier: 1.4.0
+        version: 1.4.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
       '@vetro-protocol/hemi-earn':
-        specifier: 3.0.0
-        version: 3.0.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
+        specifier: 4.1.0
+        version: 4.1.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
       '@vetro-protocol/treasury':
         specifier: 1.0.0
         version: 1.0.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
@@ -3843,20 +3843,26 @@ packages:
     peerDependencies:
       viem: ^2.x
 
-  '@vetro-protocol/gateway@1.2.0':
-    resolution: {integrity: sha512-s1rpaQey1WdKyvq1JuTNyLWXOGz6jMi2/GPvw7m0Ez+A/b/MJ+Auvfzon5bazUpLGbLEIUAO74izqFeUCl9v5Q==, tarball: https://registry.npmjs.org/@vetro-protocol/gateway/-/gateway-1.2.0.tgz}
+  '@vetro-protocol/gateway@1.4.0':
+    resolution: {integrity: sha512-08UIf0GXpcA6i2clQK5p/uzuPhBDoFvNHWa9HwIs8zvR1RxYqvH90fJDUAFoMOun47nED6qEbVKG/S3HqLM7vg==, tarball: https://registry.npmjs.org/@vetro-protocol/gateway/-/gateway-1.4.0.tgz}
     engines: {node: '>=20'}
     peerDependencies:
       viem: ^2.x
 
-  '@vetro-protocol/hemi-earn@3.0.0':
-    resolution: {integrity: sha512-M9fN2hW6TdbWMuehLUj0V4ngowOzAp7Dl2rn16CKPF29EgjXPw2oIC+zuRZJVvnVlorvjz3k8ZDdCsJLHSxfVQ==, tarball: https://registry.npmjs.org/@vetro-protocol/hemi-earn/-/hemi-earn-3.0.0.tgz}
+  '@vetro-protocol/hemi-earn@4.1.0':
+    resolution: {integrity: sha512-aVkm2DkJi6BWRUrzUfQyBVkPdOz+rc+jyxOyu5HsLfI6jvF8X4jL5yLR5F5u6cNJ/K0TmrMv65EWV6blB310ng==, tarball: https://registry.npmjs.org/@vetro-protocol/hemi-earn/-/hemi-earn-4.1.0.tgz}
     engines: {node: '>=20'}
     peerDependencies:
       viem: ^2.x
 
   '@vetro-protocol/treasury@1.0.0':
     resolution: {integrity: sha512-LZrfJ8fdomzthqhbotFtMfTwnMaDXh2zgnRZ9QUvbckVuDACLAK15mRXt2D08tqujb3eHDl+U9flBMPwKrk7cg==, tarball: https://registry.npmjs.org/@vetro-protocol/treasury/-/treasury-1.0.0.tgz}
+    engines: {node: '>=20'}
+    peerDependencies:
+      viem: ^2.x
+
+  '@vetro-protocol/treasury@2.0.0':
+    resolution: {integrity: sha512-FfAi4E07OWqe12sMJJgqoPXcxUcMQDaFNS7U827mbUeG0xe8xLvw1skk7Ts+vSEpB5X7IpqxMWO+NdH3z2Apcw==, tarball: https://registry.npmjs.org/@vetro-protocol/treasury/-/treasury-2.0.0.tgz}
     engines: {node: '>=20'}
     peerDependencies:
       viem: ^2.x
@@ -8903,12 +8909,6 @@ packages:
     peerDependencies:
       react: '>=16.6.0'
 
-  viem-erc20@2.1.0:
-    resolution: {integrity: sha512-nKm8FP0PHxVCtr6UTxBS8j3uJA+dVXzsIWMZsPfQNojuS93nJ8V3i/gS0OQM0pByHPNUFvlI/thjylS9F8EtDQ==, tarball: https://registry.npmjs.org/viem-erc20/-/viem-erc20-2.1.0.tgz}
-    engines: {node: '>=20'}
-    peerDependencies:
-      viem: ^2.x
-
   viem-erc20@2.2.1:
     resolution: {integrity: sha512-cj6s0NAB5bXp/hqtUoLjkcjKp1zqkyJcCw5Lmd2XWHMh5QgZUokKKdzpmGMnS7y0J4Ln7SbpXh3JpR6eC5gHiQ==, tarball: https://registry.npmjs.org/viem-erc20/-/viem-erc20-2.2.1.tgz}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -12713,20 +12713,27 @@ snapshots:
       viem-erc20: 2.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
       viem-erc4626: 1.2.0(viem-erc20@2.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)))(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
 
-  '@vetro-protocol/gateway@1.2.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))':
+  '@vetro-protocol/gateway@1.4.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:
-      to-promise-event: 1.0.0
-      viem: 2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)
-      viem-erc20: 2.1.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
-
-  '@vetro-protocol/hemi-earn@3.0.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))':
-    dependencies:
-      '@vetro-protocol/earn': 1.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@vetro-protocol/treasury': 2.0.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
       to-promise-event: 1.0.0
       viem: 2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)
       viem-erc20: 2.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
 
+  '@vetro-protocol/hemi-earn@4.1.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))':
+    dependencies:
+      '@vetro-protocol/earn': 1.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@vetro-protocol/gateway': 1.4.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
+      to-promise-event: 1.0.0
+      viem: 2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)
+      viem-erc20: 2.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
+      viem-erc4626: 1.2.0(viem-erc20@2.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)))(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))
+
   '@vetro-protocol/treasury@1.0.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))':
+    dependencies:
+      viem: 2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)
+
+  '@vetro-protocol/treasury@2.0.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:
       viem: 2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)
 
@@ -19081,10 +19088,6 @@ snapshots:
       victory-voronoi: 37.3.6(react@19.2.8)
       victory-voronoi-container: 37.3.6(react@19.2.8)
       victory-zoom-container: 37.3.6(react@19.2.8)
-
-  viem-erc20@2.1.0(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)):
-    dependencies:
-      viem: 2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)
 
   viem-erc20@2.2.1(viem@2.28.4(patch_hash=835b96a7abd9f48894a14a851e9b1b428b0e9567c283f70324a9bdf50ddc7305)(bufferutil@4.1.0)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.76)):
     dependencies:

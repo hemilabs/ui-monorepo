@@ -9,7 +9,7 @@ import { parseTokenUnits } from 'utils/token'
 import { applySlippage } from '../../../../_constants/slippage'
 import { useCanDeposit } from '../../../../_hooks/useCanDeposit'
 import { useRefreshTermsStep } from '../../../../_hooks/useRefreshTermsStep'
-import { depositBlockMessageKey } from '../../../../_utils/depositGate'
+import { depositBlockReasons } from '../../../../_utils/depositGate'
 import { percentToBps } from '../../../../_utils/slippage'
 import { useVaultForm } from '../../_context/vaultFormContext'
 import { useDeposit } from '../../_hooks/useDeposit'
@@ -50,12 +50,16 @@ export const ConfirmDeposit = function () {
   } = useVaultForm()
 
   const t = useTranslations()
-  const depositGate = useCanDeposit(vault)
   const refreshTermsStep = useRefreshTermsStep()
 
+  const amount = parseTokenUnits(input, selectedAsset.token)
+  const depositGate = useCanDeposit({
+    amount,
+    asset: selectedAsset.address,
+    vault,
+  })
   const slippage = useSlippage('deposit')
   const slippageBps = percentToBps(slippage)
-  const amount = parseTokenUnits(input, selectedAsset.token)
   const { data: quote } = useQuoteDeposit({
     amount,
     asset: selectedAsset.address,
@@ -112,7 +116,6 @@ export const ConfirmDeposit = function () {
   const isApproving = operationRunning === 'approving'
   const isDepositing = operationRunning === 'depositing'
   const isRetry = depositOperation !== undefined
-
   const nativeFeeError = useInsufficientNativeFeeError({
     chainId: selectedAsset.token.chainId,
     nativeFee: quote?.nativeFee,
@@ -162,7 +165,7 @@ export const ConfirmDeposit = function () {
             disabled={depositGate.canDeposit}
             text={
               depositGate.reason &&
-              t(depositBlockMessageKey(depositGate.reason))
+              t(depositBlockReasons[depositGate.reason].messageKey)
             }
             variant="simple"
           >

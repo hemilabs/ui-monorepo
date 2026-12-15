@@ -14,8 +14,10 @@ import { requestDeposit } from '@vetro-protocol/hemi-earn/actions'
 import { EventEmitter } from 'events'
 import { getTokenBalanceQueryKey } from 'hooks/useBalance'
 import { useUmami } from 'hooks/useUmami'
+import { mainnet } from 'networks/mainnet'
 import { buildAllowanceQueryKey } from 'utils/allowanceQueryKey'
 import { maxBigInt } from 'utils/bigint'
+import { getEvmL1PublicClient } from 'utils/chainClients'
 import { unixNowTimestamp } from 'utils/time'
 import { parseTokenUnits } from 'utils/token'
 import { type Address, type Hash } from 'viem'
@@ -131,6 +133,7 @@ export const useDeposit = function ({
         approvalAmount,
         asset: selectedAsset.address,
         callbackFee,
+        ethereumClient: getEvmL1PublicClient(mainnet.id),
         operator: address,
         receiver: address,
         sharesOutMin,

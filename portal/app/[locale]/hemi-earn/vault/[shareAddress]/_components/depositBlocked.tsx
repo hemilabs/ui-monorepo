@@ -8,7 +8,7 @@ import { vetroSupportUrl } from '../../../_constants/vetro'
 import { useIsSanctioned } from '../../../_hooks/useIsSanctioned'
 import {
   type DepositBlockReason,
-  depositBlockMessageKey,
+  depositBlockReasons,
 } from '../../../_utils/depositGate'
 
 const supportLink = (chunks: ReactNode) => (
@@ -61,5 +61,5 @@ export const DepositBlocked = function ({
   if (reason === 'screening-unavailable') {
     return <ScreeningUnavailable />
   }
-  return <WarningBox subheading={t(depositBlockMessageKey(reason))} />
+  return <WarningBox subheading={t(depositBlockReasons[reason].messageKey)} />
 }

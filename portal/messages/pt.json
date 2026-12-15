@@ -183,7 +183,10 @@
       }
     },
     "could-not-load-vaults": "Não foi possível carregar os fundos",
+    "deposit-cap-exceeded": "O valor excede o limite de depósito",
+    "deposit-cap-unavailable": "Não foi possível verificar o limite de depósito. Tentando novamente…",
     "deposits-paused": "Os depósitos novos estão pausados no momento.",
+    "deposits-unavailable": "Os depósitos deste token estão temporariamente indisponíveis",
     "footer": {
       "attribution": "O Hemi Earn é operado pela Vetro Service & Support Corp. Os fundos disponíveis pelo Hemi Earn podem ser operados pela Vetro ou por terceiros. A Hemispheres Service & Support (BVI) Ltd., a Hemi Labs, Inc. e suas afiliadas não operam, administram, custodiam nem garantem o Hemi Earn ou qualquer fundo, e não são partes do seu acordo com a Vetro. O Hemi Earn não está disponível para pessoas dos EUA nem para outras pessoas restritas.",
       "vetro-privacy": "Política de Privacidade da Vetro",
@@ -255,7 +258,10 @@
           "heading": "Transação falhou"
         },
         "remote-failed": {
+          "deposit-cap-exceeded": "Este valor excede o limite de depósito, então devolva seus fundos à sua carteira por enquanto.",
+          "deposit-cap-unavailable": "Não foi possível verificar o limite de depósito. Tentando novamente…",
           "deposits-paused": "Os depósitos novos estão pausados, então devolva seus fundos à sua carteira por enquanto.",
+          "deposits-unavailable": "Os depósitos deste token estão temporariamente indisponíveis, então devolva seus fundos à sua carteira por enquanto.",
           "heading": "Seu saque travou na Ethereum",
           "heading-deposit": "Seu depósito travou na Ethereum",
           "heading-slippage": "Seu saque não foi concluído",

@@ -183,7 +183,10 @@
       }
     },
     "could-not-load-vaults": "We couldn't load the vaults",
+    "deposit-cap-exceeded": "Amount exceeds the deposit cap",
+    "deposit-cap-unavailable": "We couldn't check the deposit cap. Retrying…",
     "deposits-paused": "New deposits are currently paused.",
+    "deposits-unavailable": "Deposits of this token are temporarily unavailable",
     "footer": {
       "attribution": "Hemi Earn is operated by Vetro Service & Support Corp. Vaults available through Hemi Earn may be operated by Vetro or by third parties. Hemispheres Service & Support (BVI) Ltd., Hemi Labs, Inc. and their affiliates do not operate, manage, custody or guarantee Hemi Earn or any vault and are not parties to your agreement with Vetro. Hemi Earn is not available to U.S. persons or other restricted persons.",
       "vetro-privacy": "Vetro Privacy Policy",
@@ -255,7 +258,10 @@
           "heading": "Transaction failed"
         },
         "remote-failed": {
+          "deposit-cap-exceeded": "This amount exceeds the deposit cap, so return your funds to your wallet for now.",
+          "deposit-cap-unavailable": "We couldn't check the deposit cap. Retrying…",
           "deposits-paused": "New deposits are paused, so return your funds to your wallet for now.",
+          "deposits-unavailable": "Deposits of this token are temporarily unavailable, so return your funds to your wallet for now.",
           "heading": "Your withdrawal is stuck on Ethereum",
           "heading-deposit": "Your deposit is stuck on Ethereum",
           "heading-slippage": "Your withdrawal didn't complete",

@@ -16,6 +16,8 @@ export const useDepositCap = (asset: Address | undefined) =>
               ethereumClient: getEvmL1PublicClient(mainnet.id),
             }),
     queryKey: ['hemi-earn', 'remote-max-deposit', asset],
+    // The cap changes on Ethereum; refresh it so temporary blocks clear.
+    refetchInterval: 60_000,
     retry: true,
     retryDelay: attempt => Math.min(1_000 * 2 ** attempt, 15_000),
   })

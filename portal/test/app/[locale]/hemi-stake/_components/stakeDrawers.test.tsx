@@ -24,7 +24,10 @@ vi.mock(
   }),
 )
 vi.mock('app/[locale]/hemi-stake/_context/stakingDashboardContext', () => ({
-  useStakingDashboard: () => ({
+  useStakingDashboard: () => ({}),
+}))
+vi.mock('context/collectRewardsOperationContext', () => ({
+  useCollectRewardsOperation: () => ({
     collectRewardsDashboardOperation: dashboard.collect,
   }),
 }))
@@ -64,13 +67,39 @@ describe('ClaimDrawers', function () {
   it('should show the toast when the claim succeeds', async function () {
     drawer.mode = undefined
     dashboard.collect = {
-      status: CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED,
+      status: CollectAllRewardsDashboardStatus.COLLECT_TX_PENDING,
       transactionHash: `0x${'1'.repeat(64)}`,
     }
     const screen = await renderDrawers(<ClaimDrawers />)
+    dashboard.collect = {
+      status: CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED,
+      transactionHash: `0x${'1'.repeat(64)}`,
+    }
+    await screen.rerender(wrap(<ClaimDrawers />))
     await expect
       .element(screen.getByText('Claim rewards successful'))
       .toBeVisible()
+  })
+
+  it('should not show the toast again on another page', async function () {
+    drawer.mode = undefined
+    dashboard.collect = {
+      status: CollectAllRewardsDashboardStatus.COLLECT_TX_PENDING,
+    }
+    const firstPage = await renderDrawers(<ClaimDrawers />)
+    dashboard.collect = {
+      status: CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED,
+      transactionHash: `0x${'1'.repeat(64)}`,
+    }
+    await firstPage.rerender(wrap(<ClaimDrawers />))
+    await expect
+      .element(firstPage.getByText('Claim rewards successful'))
+      .toBeVisible()
+    await firstPage.unmount()
+
+    const screen = await renderDrawers(<ClaimDrawers />)
+    // The toast closes by itself, so a polling assertion would wait it out
+    expect(screen.getByText('Claim rewards successful').query()).toBeNull()
   })
 
   it('should show the toast when the claim fails', async function () {

@@ -1,11 +1,11 @@
 import { Button } from 'components/button'
 import { SubmitWhenConnectedToChain } from 'components/submitWhenConnectedToChain'
+import { useCollectRewardsOperation } from 'context/collectRewardsOperationContext'
 import { useHemi } from 'hooks/useHemi'
 import { type FormEvent } from 'react'
 import { CollectAllRewardsDashboardStatus } from 'types/stakingDashboard'
 import { useTranslations } from 'use-intl'
 
-import { useStakingDashboard } from '../../_context/stakingDashboardContext'
 import {
   useCollectRewards,
   useIsCollectingRewards,
@@ -16,7 +16,7 @@ export const RetryCollectRewards = function () {
   const {
     collectRewardsDashboardOperation,
     updateCollectRewardsDashboardOperation,
-  } = useStakingDashboard()
+  } = useCollectRewardsOperation()
 
   const hemi = useHemi()
   const t = useTranslations()

@@ -1,4 +1,5 @@
 import { HomePage } from 'app/[locale]/page'
+import { CollectRewardsOperationProvider } from 'context/collectRewardsOperationContext'
 import { useHemi } from 'hooks/useHemi'
 import en from 'messages/en.json'
 import { hemiMainnet } from 'networks/hemiMainnet'
@@ -113,7 +114,9 @@ const renderPage = () =>
   render(
     <IntlProvider locale="en" messages={en}>
       <MemoryRouter initialEntries={['/en']}>
-        <HomePage />
+        <CollectRewardsOperationProvider>
+          <HomePage />
+        </CollectRewardsOperationProvider>
       </MemoryRouter>
     </IntlProvider>,
   )

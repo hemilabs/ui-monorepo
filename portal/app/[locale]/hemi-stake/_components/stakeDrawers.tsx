@@ -2,6 +2,7 @@ import { featureFlags } from 'app/featureFlags'
 import { lazyWithFallback } from 'components/lazyWithFallback'
 import { type Toast } from 'components/toast'
 import { ToastLoader } from 'components/toast/toastLoader'
+import { useCollectRewardsOperation } from 'context/collectRewardsOperationContext'
 import { type ComponentProps, Suspense, useState } from 'react'
 import {
   CollectAllRewardsDashboardStatus,
@@ -34,7 +35,7 @@ const ClaimRewardsFailedToast = lazyWithFallback(
 
 const ClaimRewardsFailedNotice = function () {
   const { drawerMode } = useDrawerStakingQueryString()
-  const { collectRewardsDashboardOperation } = useStakingDashboard()
+  const { collectRewardsDashboardOperation } = useCollectRewardsOperation()
 
   const isDrawerOpen = drawerMode === 'claimingRewards'
   const hasFailed =
@@ -57,11 +58,9 @@ const ClaimRewardsFailedNotice = function () {
 
 const SideDrawer = function ({ modes }: { modes: readonly DrawerModes[] }) {
   const { drawerMode, setDrawerQueryString } = useDrawerStakingQueryString()
-  const {
-    collectRewardsDashboardOperation,
-    stakingDashboardOperation,
-    unlockingDashboardOperation,
-  } = useStakingDashboard()
+  const { collectRewardsDashboardOperation } = useCollectRewardsOperation()
+  const { stakingDashboardOperation, unlockingDashboardOperation } =
+    useStakingDashboard()
 
   const hasRequiredOperation: Record<
     NonNullable<typeof drawerMode>,
@@ -89,18 +88,28 @@ const SideDrawer = function ({ modes }: { modes: readonly DrawerModes[] }) {
 }
 
 const CollectRewardsToast = function () {
-  const { collectRewardsDashboardOperation } = useStakingDashboard()
+  const { collectRewardsDashboardOperation } = useCollectRewardsOperation()
   const t = useTranslations()
 
-  const isConfirmed =
+  const transactionHash =
     collectRewardsDashboardOperation?.status ===
-      CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED &&
-    collectRewardsDashboardOperation.transactionHash
+    CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED
+      ? collectRewardsDashboardOperation.transactionHash
+      : undefined
+  const isConfirmed = transactionHash !== undefined
 
-  return isConfirmed ? (
+  const [prevIsConfirmed, setPrevIsConfirmed] = useState(isConfirmed)
+  const [showToast, setShowToast] = useState(false)
+
+  if (isConfirmed !== prevIsConfirmed) {
+    setPrevIsConfirmed(isConfirmed)
+    setShowToast(isConfirmed)
+  }
+
+  return showToast && transactionHash ? (
     <StakeToast
       title={t('hemi-stake.claim-rewards-successful')}
-      transactionHash={collectRewardsDashboardOperation.transactionHash!}
+      transactionHash={transactionHash}
     />
   ) : null
 }

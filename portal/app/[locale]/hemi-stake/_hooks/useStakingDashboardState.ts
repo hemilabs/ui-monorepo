@@ -1,6 +1,5 @@
 import { useCallback, useReducer, useRef } from 'react'
 import {
-  type CollectAllRewardsDashboardOperation,
   type StakingDashboardOperation,
   type UnlockingDashboardOperation,
   type StakingDashboardToken,
@@ -12,7 +11,6 @@ import { twoYears } from '../_utils/lockCreationTimes'
 
 type StakingDashboardState = {
   autoRelock: boolean
-  collectRewardsDashboardOperation?: CollectAllRewardsDashboardOperation
   input: string
   inputDays: string
   lockupDays: number
@@ -28,9 +26,6 @@ type ResetStateAfterOperation = Action<'resetStateAfterOperation'> & NoPayload
 type StartStakingDashboardOperation = Action<'startStakingDashboardOperation'> &
   Payload<StakingDashboardOperation>
 type UpdateAutoRelock = Action<'updateAutoRelock'> & Payload<boolean>
-type UpdateCollectRewardsDashboardOperation =
-  Action<'updateCollectRewardsDashboardOperation'> &
-    Payload<CollectAllRewardsDashboardOperation | undefined>
 type UpdateInput = Action<'updateInput'> & Payload<string>
 type UpdateInputDays = Action<'updateInputDays'> & Payload<string>
 type UpdateLockupDays = Action<'updateLockupDays'> & Payload<number>
@@ -45,7 +40,6 @@ type Actions =
   | ResetStateAfterOperation
   | StartStakingDashboardOperation
   | UpdateAutoRelock
-  | UpdateCollectRewardsDashboardOperation
   | UpdateInput
   | UpdateInputDays
   | UpdateLockupDays
@@ -76,13 +70,6 @@ const actionHandlers: ActionHandlers = {
   updateAutoRelock: (state, payload) => ({
     ...state,
     autoRelock: payload,
-  }),
-  updateCollectRewardsDashboardOperation: (state, payload) => ({
-    ...state,
-    collectRewardsDashboardOperation: {
-      ...(state.collectRewardsDashboardOperation ?? {}),
-      ...payload,
-    },
   }),
 
   updateInput: (state, payload) => ({
@@ -181,12 +168,6 @@ export const useStakingDashboardState = function (): StakingDashboardState &
     }
   }, [])
 
-  const updateCollectRewardsDashboardOperation = useCallback(function (
-    payload: UpdateCollectRewardsDashboardOperation['payload'],
-  ) {
-    dispatch({ payload, type: 'updateCollectRewardsDashboardOperation' })
-  }, [])
-
   const updateInput = useCallback(function (payload: UpdateInput['payload']) {
     const result = sanitizeAmount(payload)
     if (!('error' in result)) {
@@ -255,7 +236,6 @@ export const useStakingDashboardState = function (): StakingDashboardState &
     ),
     startStakingDashboardOperation,
     updateAutoRelock,
-    updateCollectRewardsDashboardOperation,
     updateInput,
     updateInputDays,
     updateLockupDays,

@@ -18,13 +18,13 @@ import { AccountGroups } from './_components/account/accountGroups'
 import { EarnLink } from './_components/earnLink'
 import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
-import { HemiEarn } from './_components/hemiEarn'
 import { HomePageLink } from './_components/homePageLink'
 import { LanguageOptions } from './_components/languageOptions'
 import { LegalLinks } from './_components/legalLinks'
 import { MoreGroups } from './_components/moreGroups'
 import { NetworkList } from './_components/networkList'
 import { GroupItems } from './_components/panelGroup'
+import { StakeLink } from './_components/stakeLink'
 import {
   CloseMenuButton,
   SubScreenButton,
@@ -64,11 +64,11 @@ const MainScreen = function ({ open }: { open: (screen: Screen) => void }) {
           <HomePageLink />
         </ListItem>
         <ListItem>
-          <EarnLink />
+          <StakeLink />
         </ListItem>
         {featureFlags.enableHemiEarnPage && (
           <ListItem>
-            <HemiEarn />
+            <EarnLink />
           </ListItem>
         )}
         <ListItem>

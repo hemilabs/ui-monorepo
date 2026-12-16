@@ -20,28 +20,29 @@ const renderAt = (path: string) =>
     </IntlProvider>,
   )
 
+const getLink = (screen: Awaited<ReturnType<typeof renderAt>>) =>
+  screen.getByRole('link', { exact: true, name: 'Earn by Vetro' })
+
 describe('EarnLink', function () {
-  it('should link to Hemi Stake', async function () {
+  it('should link to Hemi Earn', async function () {
     const screen = await renderAt('/en/tunnel')
     await expect
-      .element(screen.getByRole('link', { name: 'Earn' }))
-      .toHaveAttribute('href', '/en/hemi-stake')
+      .element(getLink(screen))
+      .toHaveAttribute('href', '/en/hemi-earn')
   })
 
-  it.each(['/en/hemi-stake', '/en/hemi-stake/analytics'])(
-    'should be the current page at %s',
-    async function (path) {
-      const screen = await renderAt(path)
-      await expect
-        .element(screen.getByRole('link', { name: 'Earn' }))
-        .toHaveAttribute('aria-current', 'page')
-    },
-  )
-
-  it('should not be the current page elsewhere', async function () {
-    const screen = await renderAt('/en/tunnel')
+  it.each([
+    '/en/hemi-earn',
+    '/en/hemi-earn/vault/0x0000000000000000000000000000000000000001',
+  ])('should be the current page at %s', async function (path) {
+    const screen = await renderAt(path)
     await expect
-      .element(screen.getByRole('link', { name: 'Earn' }))
-      .not.toHaveAttribute('aria-current')
+      .element(getLink(screen))
+      .toHaveAttribute('aria-current', 'page')
+  })
+
+  it('should not be the current page on Hemi Stake', async function () {
+    const screen = await renderAt('/en/hemi-stake')
+    await expect.element(getLink(screen)).not.toHaveAttribute('aria-current')
   })
 })

@@ -8,6 +8,7 @@ import {
   type Hex,
   http,
   isAddressEqual,
+  maxUint256,
   pad,
   parseEther,
   stringToHex,
@@ -331,6 +332,13 @@ export async function deployMocks({
       args: [treasury],
       functionName: 'setTreasury',
       label: `${label}.setTreasury`,
+    })
+    await writeAndWait({
+      abi: gatewayMock.abi,
+      address: gateway,
+      args: [maxUint256],
+      functionName: 'setMaxDeposit',
+      label: `${label}.setMaxDeposit(max)`,
     })
   }
   // The share isn't in the token list, so the portal reads its symbol on-chain.

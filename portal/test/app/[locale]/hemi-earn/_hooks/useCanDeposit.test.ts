@@ -1,4 +1,5 @@
 import { useCanDepositForTransaction } from 'app/[locale]/hemi-earn/_hooks/useCanDeposit'
+import { useDepositCap } from 'app/[locale]/hemi-earn/_hooks/useDepositCap'
 import { useEarnVaults } from 'app/[locale]/hemi-earn/_hooks/useEarnVaults'
 import { useIsSanctioned } from 'app/[locale]/hemi-earn/_hooks/useIsSanctioned'
 import { isRestrictedLocation } from 'app/[locale]/hemi-earn/_utils/restrictedLocation'
@@ -14,6 +15,9 @@ vi.mock('app/featureFlags', () => ({
 }))
 vi.mock('app/[locale]/hemi-earn/_hooks/useEarnVaults', () => ({
   useEarnVaults: vi.fn(),
+}))
+vi.mock('app/[locale]/hemi-earn/_hooks/useDepositCap', () => ({
+  useDepositCap: vi.fn(),
 }))
 vi.mock('app/[locale]/hemi-earn/_hooks/useIsSanctioned', () => ({
   useIsSanctioned: vi.fn(),
@@ -43,6 +47,11 @@ describe('useCanDepositForTransaction', function () {
     vi.mocked(isRestrictedLocation).mockReturnValue(false)
     vi.mocked(useAccount).mockReturnValue({ address: undefined })
     vi.mocked(useIsSanctioned).mockReturnValue({ data: false, isError: false })
+    vi.mocked(useDepositCap).mockReturnValue({
+      data: BigInt(baseTx.amountIn),
+      failureCount: 0,
+      status: 'success',
+    })
   })
 
   it('allows a deposit whose vault is listed', function () {
@@ -66,6 +75,66 @@ describe('useCanDepositForTransaction', function () {
       reason: 'vault-delisted',
     })
   })
+
+  it('does not block a deposit while a cached cap is being refetched', function () {
+    mockVaults([vaultFor(asset, true)])
+    vi.mocked(useDepositCap).mockReturnValue({
+      data: BigInt(baseTx.amountIn),
+      failureCount: 0,
+      isFetching: true,
+      status: 'success',
+    })
+
+    expect(useCanDepositForTransaction(deposit)).toMatchObject({
+      canDeposit: true,
+      isChecking: false,
+    })
+  })
+
+  it('blocks a remote retry whose amount now exceeds the cap', function () {
+    mockVaults([vaultFor(asset, true)])
+    vi.mocked(useDepositCap).mockReturnValue({
+      data: BigInt(baseTx.amountIn) - BigInt(1),
+      failureCount: 0,
+      status: 'success',
+    })
+
+    expect(useCanDepositForTransaction(deposit)).toMatchObject({
+      canDeposit: false,
+      reason: 'deposit-cap-exceeded',
+    })
+  })
+
+  it('blocks retries while the cap read is unavailable', function () {
+    mockVaults([vaultFor(asset, true)])
+    vi.mocked(useDepositCap).mockReturnValue({
+      data: BigInt(baseTx.amountIn),
+      failureCount: 1,
+      status: 'error',
+    })
+
+    expect(useCanDepositForTransaction(deposit)).toMatchObject({
+      canDeposit: false,
+      reason: 'deposit-cap-unavailable',
+    })
+  })
+
+  it.each([
+    { data: undefined, failureCount: 1, status: 'pending' },
+    { data: BigInt(baseTx.amountIn), failureCount: 1, status: 'success' },
+  ] as const)(
+    'keeps the gate blocked after a failed cap read',
+    function (query) {
+      mockVaults([vaultFor(asset, true)])
+      vi.mocked(useDepositCap).mockReturnValue(query)
+
+      expect(useCanDepositForTransaction(deposit)).toMatchObject({
+        canDeposit: false,
+        isChecking: false,
+        reason: 'deposit-cap-unavailable',
+      })
+    },
+  )
 
   // A failed query and a list without the vault are the same thing here:
   // neither can say whether the vault still takes deposits.
@@ -97,6 +166,11 @@ describe('useCanDepositForTransaction', function () {
 
   it('leaves a redeem alone when its vault is unresolved', function () {
     mockVaults(undefined)
+    vi.mocked(useDepositCap).mockReturnValue({
+      data: undefined,
+      failureCount: 0,
+      status: 'pending',
+    })
 
     expect(useCanDepositForTransaction(redeem)).toStrictEqual({
       canDeposit: true,

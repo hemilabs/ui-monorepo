@@ -62,6 +62,8 @@ contract PreviewableGatewayMock {
         UNKNOWN
     }
     DepositFailureMode public depositFailureMode;
+    // getRemoteMaxDeposit reads maxDeposit(tokenIn).
+    uint256 public maxDepositAmount;
     error InsufficientFee(uint256 required, uint256 provided);
 
     constructor(address peggedToken_) {
@@ -90,6 +92,14 @@ contract PreviewableGatewayMock {
 
     function setTreasury(address treasury_) external {
         _treasury = treasury_;
+    }
+
+    function maxDeposit(address) external view returns (uint256) {
+        return maxDepositAmount;
+    }
+
+    function setMaxDeposit(uint256 amount_) external {
+        maxDepositAmount = amount_;
     }
 
     function deposit(

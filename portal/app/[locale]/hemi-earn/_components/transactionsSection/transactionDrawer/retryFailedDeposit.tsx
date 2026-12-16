@@ -11,7 +11,7 @@ import {
 } from '../../../_constants/slippage'
 import { useCanDeposit } from '../../../_hooks/useCanDeposit'
 import { useRefreshTermsStep } from '../../../_hooks/useRefreshTermsStep'
-import { depositBlockMessageKey } from '../../../_utils/depositGate'
+import { depositBlockReasons } from '../../../_utils/depositGate'
 import { percentToBps, resolveRetrySlippage } from '../../../_utils/slippage'
 import { type TermsStep } from '../../../_utils/termsGate'
 import {
@@ -48,11 +48,15 @@ export const RetryFailedDeposit = function ({
   const [operationRunning, setOperationRunning] =
     useState<DepositOperationRunning>('idle')
   const t = useTranslations()
-  const depositGate = useCanDeposit(vault)
   const refreshTermsStep = useRefreshTermsStep()
 
   const amount = BigInt(transaction.amountIn)
   const input = formatUnits(amount, asset.token.decimals)
+  const depositGate = useCanDeposit({
+    amount,
+    asset: asset.address,
+    vault,
+  })
 
   const { data: quote } = useQuoteDeposit({
     amount,
@@ -158,7 +162,7 @@ export const RetryFailedDeposit = function ({
             disabled={depositGate.canDeposit}
             text={
               depositGate.reason &&
-              t(depositBlockMessageKey(depositGate.reason))
+              t(depositBlockReasons[depositGate.reason].messageKey)
             }
             variant="simple"
           >

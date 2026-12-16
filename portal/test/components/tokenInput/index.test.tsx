@@ -121,6 +121,10 @@ describe('TokenInput', function () {
     await screen.rerender(<TokenInput {...defaultProps} value="1" />)
 
     await expect.element(input).toHaveAttribute('aria-invalid', 'false')
+
+    await screen.rerender(<TokenInput {...defaultProps} isInvalid value="1" />)
+
+    await expect.element(input).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('calls onChange with the typed value', async function () {

@@ -48,7 +48,7 @@ export const fetchOraclePrices = async function (
 
   const entries = await Promise.all(
     tokenAddresses.map(async function (address) {
-      const [token, [, oracle]] = await Promise.all([
+      const [token, { oracle }] = await Promise.all([
         queryClient.ensureQueryData(
           tokenQueryOptions({ address, chainId: mainnet.id }),
         ),

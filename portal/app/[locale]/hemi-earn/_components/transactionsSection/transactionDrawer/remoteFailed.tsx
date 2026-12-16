@@ -11,6 +11,7 @@ import {
   useRetryRequest,
 } from '../../../_hooks/useRemoteFailedActions'
 import { useRemoteFailedState } from '../../../_hooks/useRemoteFailedState'
+import { depositBlockReasons } from '../../../_utils/depositGate'
 import { resolveRecoveryActions } from '../../../_utils/recoveryActions'
 import { remoteFailedSettlement } from '../../../_utils/settlement'
 import { type EarnSettlement, type EarnTransaction } from '../../../types'
@@ -161,15 +162,16 @@ export const RemoteFailedBanner = function ({
   }
   const blockedDepositReason =
     transaction.kind === 'DEPOSIT' ? reason : undefined
+  const noteKey =
+    blockedDepositReason && depositBlockReasons[blockedDepositReason].noteKey
   const suffix = transaction.kind === 'DEPOSIT' ? '-deposit' : ''
   const variant = category === 'slippage' ? '-slippage' : ''
   return (
     <TransferIncompleteBanner
       heading={t(`remote-failed.heading${variant}${suffix}`)}
       note={
-        blockedDepositReason === 'screening-unavailable'
-          ? tCommon('unexpected-error')
-          : blockedDepositReason && t(`remote-failed.${blockedDepositReason}`)
+        blockedDepositReason &&
+        (noteKey === undefined ? tCommon('unexpected-error') : t(noteKey))
       }
       requestTxHash={transaction.requestTxHash}
     />

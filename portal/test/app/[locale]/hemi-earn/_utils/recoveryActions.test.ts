@@ -23,7 +23,9 @@ describe('resolveRecoveryActions', function () {
   })
 
   it.each([
+    'deposit-cap-exceeded',
     'deposits-paused',
+    'deposits-unavailable',
     'restricted-location',
     'sanctioned-wallet',
   ] as const)('drops retry while %s blocks deposits', function (reason) {
@@ -40,6 +42,16 @@ describe('resolveRecoveryActions', function () {
         ...deposit,
         canDeposit: false,
         reason: 'screening-unavailable',
+      }),
+    ).toStrictEqual({ cancelOnly: false, retryBlocked: true })
+  })
+
+  it('keeps the recovery options visible while the cap read has failed', function () {
+    expect(
+      resolveRecoveryActions({
+        ...deposit,
+        canDeposit: false,
+        reason: 'deposit-cap-unavailable',
       }),
     ).toStrictEqual({ cancelOnly: false, retryBlocked: true })
   })

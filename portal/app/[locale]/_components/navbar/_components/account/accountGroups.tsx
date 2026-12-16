@@ -37,11 +37,13 @@ export const AccountGroups = function ({ close, language, legal }: Props) {
           address={evmWalletAddress}
           close={close}
           text={t('connect-wallets.evm-wallet')}
+          walletType="evm"
         />
         <WalletRow
           address={btcWalletAddress}
           close={close}
           text={t('connect-wallets.btc-wallet')}
+          walletType="btc"
         />
       </GroupItems>
       <GroupTitle text={t('navbar.settings')} />

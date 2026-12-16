@@ -96,7 +96,7 @@ export const AddTokenTableButton = function ({ token }: Props) {
 
   const onClick = function () {
     if (!isConnected) {
-      openDrawer?.()
+      openDrawer?.('evm')
       return
     }
     mutate()

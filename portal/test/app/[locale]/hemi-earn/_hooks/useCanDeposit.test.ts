@@ -121,7 +121,7 @@ describe('useCanDepositForTransaction', function () {
     })
   })
 
-  it('blocks retries with an unexpected error when the cap read failed', function () {
+  it('blocks retries while the cap read is unavailable', function () {
     mockVaults([vaultFor(asset, true)])
     vi.mocked(useDepositCap).mockReturnValue({
       data: BigInt(baseTx.amountIn),

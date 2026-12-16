@@ -30,7 +30,10 @@ import { useLocalEarnOperations } from '../../../_hooks/useLocalEarnOperations'
 import { type EarnAsset, type EarnVault } from '../../../types'
 import { getQuoteDepositQueryKey } from '../_fetchers/fetchQuoteDeposit'
 import { type DepositOperation, DepositStatus } from '../_types/operations'
-import { isInsufficientNativeFee } from '../_utils/failureReason'
+import {
+  isInsufficientNativeFee,
+  isRemoteMaxDepositExceeded,
+} from '../_utils/failureReason'
 
 type UseDeposit = {
   approvalAmount?: bigint
@@ -252,7 +255,7 @@ export const useDeposit = function ({
             }),
           })
         }
-        if (reason === 'amount exceeds remote max deposit') {
+        if (isRemoteMaxDepositExceeded(reason)) {
           queryClient.invalidateQueries({
             queryKey: getDepositCapQueryKey(selectedAsset.address),
           })

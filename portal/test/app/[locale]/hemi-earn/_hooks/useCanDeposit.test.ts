@@ -91,6 +91,22 @@ describe('useCanDepositForTransaction', function () {
     })
   })
 
+  it('holds a deposit while its cap is pending', function () {
+    mockVaults([vaultFor(asset, true)])
+    vi.mocked(useDepositCap).mockReturnValue({
+      data: undefined,
+      failureCount: 0,
+      status: 'pending',
+    })
+
+    expect(useCanDepositForTransaction(deposit)).toMatchObject({
+      canDeposit: false,
+      isChecking: true,
+      isPending: true,
+      reason: undefined,
+    })
+  })
+
   it('blocks a remote retry whose amount now exceeds the cap', function () {
     mockVaults([vaultFor(asset, true)])
     vi.mocked(useDepositCap).mockReturnValue({

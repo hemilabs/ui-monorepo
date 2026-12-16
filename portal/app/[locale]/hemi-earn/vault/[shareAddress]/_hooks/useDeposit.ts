@@ -25,6 +25,7 @@ import { useAccount, useConfig } from 'wagmi'
 import { getWalletClient } from 'wagmi/actions'
 
 import { earnTransactionsKeyPrefix } from '../../../_fetchers/fetchEarnTransactions'
+import { getDepositCapQueryKey } from '../../../_hooks/useDepositCap'
 import { useLocalEarnOperations } from '../../../_hooks/useLocalEarnOperations'
 import { type EarnAsset, type EarnVault } from '../../../types'
 import { getQuoteDepositQueryKey } from '../_fetchers/fetchQuoteDeposit'
@@ -249,6 +250,11 @@ export const useDeposit = function ({
               asset: selectedAsset.address,
               shareAddress: vault.shareAddress,
             }),
+          })
+        }
+        if (reason === 'amount exceeds remote max deposit') {
+          queryClient.invalidateQueries({
+            queryKey: getDepositCapQueryKey(selectedAsset.address),
           })
         }
         updateDepositOperation?.({

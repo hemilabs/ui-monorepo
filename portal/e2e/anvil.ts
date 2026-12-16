@@ -14,8 +14,6 @@ import { getBlock, increaseTime, mine } from 'viem/actions'
 
 export const anvilPort = 8547
 export const anvilUrl = `http://127.0.0.1:${anvilPort}`
-export const ethereumAnvilPort = 8548
-export const ethereumAnvilUrl = `http://127.0.0.1:${ethereumAnvilPort}`
 
 export const createHemiClient = () =>
   createPublicClient({ chain: hemi, transport: http(anvilUrl) })

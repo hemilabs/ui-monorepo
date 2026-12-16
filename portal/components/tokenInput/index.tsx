@@ -70,21 +70,23 @@ const FiatPreview = function ({
   )
 }
 
-const showsInputError = (
-  value: string,
-  errorKey: string | undefined,
-  isInvalid: boolean,
-) =>
+type InputErrorParams = {
+  errorKey: string | undefined
+  isInvalid: boolean
+  value: string
+}
+
+const showsInputError = ({ errorKey, isInvalid, value }: InputErrorParams) =>
   value !== '0' &&
   parseFloat(value) !== 0 &&
   (isInvalid || (errorKey !== undefined && isInputError(errorKey)))
 
-const getTextColor = function (
-  value: string,
-  errorKey: string | undefined,
-  isInvalid: boolean,
-) {
-  if (showsInputError(value, errorKey, isInvalid)) {
+const getTextColor = function ({
+  errorKey,
+  isInvalid,
+  value,
+}: InputErrorParams) {
+  if (showsInputError({ errorKey, isInvalid, value })) {
     return 'text-rose-500'
   }
   if (value === '0' || parseFloat(value) === 0) {
@@ -124,12 +126,12 @@ export const TokenInput = function <T extends Token>({
         <div className="min-w-0 flex-1">
           <input
             aria-describedby={errorId}
-            aria-invalid={showsInputError(value, errorKey, isInvalid)}
-            className={`w-full bg-transparent text-4xl ${getTextColor(
-              value,
+            aria-invalid={showsInputError({ errorKey, isInvalid, value })}
+            className={`w-full bg-transparent text-4xl ${getTextColor({
               errorKey,
               isInvalid,
-            )} outline-none`}
+              value,
+            })} outline-none`}
             disabled={disabled}
             id={inputId}
             onChange={e => onChange(e.target.value)}

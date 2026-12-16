@@ -5,6 +5,12 @@ import { mainnet } from 'networks/mainnet'
 import { getEvmL1PublicClient, getPublicClient } from 'utils/chainClients'
 import { type Address } from 'viem'
 
+export const getDepositCapQueryKey = (asset: Address | undefined) => [
+  'hemi-earn',
+  'remote-max-deposit',
+  asset,
+]
+
 export const useDepositCap = (asset: Address | undefined) =>
   useQuery({
     queryFn:
@@ -15,7 +21,7 @@ export const useDepositCap = (asset: Address | undefined) =>
               asset,
               ethereumClient: getEvmL1PublicClient(mainnet.id),
             }),
-    queryKey: ['hemi-earn', 'remote-max-deposit', asset],
+    queryKey: getDepositCapQueryKey(asset),
     // The cap changes on Ethereum; refresh it so temporary blocks clear.
     refetchInterval: 60_000,
     retry: true,

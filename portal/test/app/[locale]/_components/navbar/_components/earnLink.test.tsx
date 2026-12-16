@@ -1,5 +1,7 @@
 import { EarnLink } from 'app/[locale]/_components/navbar/_components/earnLink'
 import en from 'messages/en.json'
+import es from 'messages/es.json'
+import pt from 'messages/pt.json'
 import { MemoryRouter } from 'react-router'
 import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
@@ -11,9 +13,9 @@ vi.mock('hooks/useNetworkType', () => ({
 }))
 vi.mock('hooks/useUmami', () => ({ useUmami: () => ({}) }))
 
-const renderAt = (path: string) =>
+const renderAt = (path: string, { locale = 'en', messages = en } = {}) =>
   render(
-    <IntlProvider locale="en" messages={en}>
+    <IntlProvider locale={locale} messages={messages}>
       <MemoryRouter initialEntries={[path]}>
         <EarnLink />
       </MemoryRouter>
@@ -45,4 +47,17 @@ describe('EarnLink', function () {
     const screen = await renderAt('/en/hemi-stake')
     await expect.element(getLink(screen)).not.toHaveAttribute('aria-current')
   })
+
+  it.each([
+    { locale: 'es', messages: es, name: 'Earn por Vetro' },
+    { locale: 'pt', messages: pt, name: 'Earn pela Vetro' },
+  ])(
+    'should keep the Earn name in $locale',
+    async function ({ locale, messages, name }) {
+      const screen = await renderAt(`/${locale}/tunnel`, { locale, messages })
+      await expect
+        .element(screen.getByRole('link', { exact: true, name }))
+        .toBeVisible()
+    },
+  )
 })

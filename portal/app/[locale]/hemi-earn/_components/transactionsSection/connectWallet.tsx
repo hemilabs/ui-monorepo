@@ -11,7 +11,7 @@ export const ConnectWallet = function () {
   const { track } = useUmami()
 
   const onClick = function () {
-    openDrawer?.()
+    openDrawer?.('evm')
     track?.('evm connect')
   }
 

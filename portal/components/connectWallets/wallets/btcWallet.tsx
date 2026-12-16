@@ -37,7 +37,12 @@ const getBtcWalletDownloadUrl = function (wallet: BtcWalletData) {
   return wallet.downloadUrls?.chrome
 }
 
-export const BtcWallet = function () {
+type Props = {
+  isOpen: boolean
+  onToggle: VoidFunction
+}
+
+export const BtcWallet = function ({ isOpen, onToggle }: Props) {
   const { chainId, status } = useBtcAccount()
   const bitcoin = useBitcoin()
   const { btcWallets } = useAllWallets()
@@ -93,7 +98,9 @@ export const BtcWallet = function () {
         event="btc connect"
         getWalletState={getBtcWalletState}
         icon={<BtcLogo />}
+        isOpen={isOpen}
         onConnect={handleConnect}
+        onToggle={onToggle}
         renderLogo={wallet => (
           <BtcWalletLogo className="size-14" walletId={wallet.id} />
         )}

@@ -25,6 +25,7 @@ import { TestnetIndicator } from './testnetIndicator'
 
 const WalletDrawer = function ({ closeDrawer }: { closeDrawer: VoidFunction }) {
   const { track } = useUmami()
+  const { walletType } = useDrawerContext()
 
   const onClose = useCallback(
     function onWalletDrawerClose() {
@@ -36,7 +37,7 @@ const WalletDrawer = function ({ closeDrawer }: { closeDrawer: VoidFunction }) {
 
   return (
     <Drawer onClose={onClose}>
-      <ConnectWalletsDrawer closeDrawer={closeDrawer} />
+      <ConnectWalletsDrawer closeDrawer={closeDrawer} walletType={walletType} />
     </Drawer>
   )
 }

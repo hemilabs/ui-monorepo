@@ -38,7 +38,8 @@ export const useCanDeposit = function ({
   })
 }
 
-// Hold deposit actions until the vault list and deposit gate have resolved.
+// Until the vault list loads, a deposit's vault can't be checked, so isPending
+// tells callers to hold any deposit action instead of assuming it is listed.
 export const useCanDepositForTransaction = function (
   transaction: EarnTransaction | undefined,
 ) {
@@ -55,6 +56,6 @@ export const useCanDepositForTransaction = function (
   return {
     ...depositGate,
     canDeposit: depositGate.canDeposit && !(isDeposit && vault === undefined),
-    isPending: isDeposit && (areVaultsPending || depositGate.isChecking),
+    isPending: isDeposit && areVaultsPending,
   }
 }

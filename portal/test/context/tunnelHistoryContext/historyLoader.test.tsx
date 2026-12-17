@@ -110,17 +110,22 @@ const renderSyncedHistory = async function () {
     }),
   )
   const screen = await render(<History />)
-  await screen.getByRole('button', { name: 'Sync' }).click()
+  await screen.getByRole('button', { exact: true, name: 'Sync' }).click()
   await expect
-    .poll(() => readDeposits(depositKey))
-    .toEqual([expect.objectContaining({ transactionHash: '0xdeposit' })])
+    .poll(() => JSON.parse(localStorage.getItem(depositKey) ?? 'null')?.status)
+    .toBe('syncing')
   return screen
 }
+
+const expectNewDepositUnsaved = () =>
+  expect(readDeposits(depositKey)).not.toContainEqual(
+    expect.objectContaining({ transactionHash: '0xnew' }),
+  )
 
 const switchAccount = async function (screen: RenderResult) {
   account.address = otherAddress
   await screen.rerender(<History />)
-  await screen.getByRole('button', { name: 'Sync' }).click()
+  await screen.getByRole('button', { exact: true, name: 'Sync' }).click()
 }
 
 describe('HistoryLoader', function () {
@@ -206,6 +211,7 @@ describe('HistoryLoader', function () {
     const screen = await renderSyncedHistory()
 
     await screen.getByRole('button', { name: 'Add' }).click()
+    expectNewDepositUnsaved()
     await switchAccount(screen)
 
     await expect.poll(() => readDeposits(otherDepositKey)).toEqual([])
@@ -220,6 +226,7 @@ describe('HistoryLoader', function () {
     const screen = await renderSyncedHistory()
 
     await screen.getByRole('button', { name: 'Add' }).click()
+    expectNewDepositUnsaved()
     await screen.getByRole('button', { name: 'Resync' }).click()
 
     await new Promise(resolve => setTimeout(resolve, 700))

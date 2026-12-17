@@ -1,4 +1,7 @@
-import { useCanDepositForTransaction } from 'app/[locale]/hemi-earn/_hooks/useCanDeposit'
+import {
+  useCanDeposit,
+  useCanDepositForTransaction,
+} from 'app/[locale]/hemi-earn/_hooks/useCanDeposit'
 import { useDepositCap } from 'app/[locale]/hemi-earn/_hooks/useDepositCap'
 import { useEarnVaults } from 'app/[locale]/hemi-earn/_hooks/useEarnVaults'
 import { useIsSanctioned } from 'app/[locale]/hemi-earn/_hooks/useIsSanctioned'
@@ -38,8 +41,8 @@ const vaultFor = (address: Address, isListed: boolean) => ({
 const deposit = { ...baseTx, asset, kind: 'DEPOSIT' as const }
 const redeem = { ...baseTx, asset, kind: 'REDEEM' as const }
 
-const mockVaults = (data: unknown, isPending = false) =>
-  vi.mocked(useEarnVaults).mockReturnValue({ data, isPending })
+const mockVaults = (data: unknown, isPending = false, isError = false) =>
+  vi.mocked(useEarnVaults).mockReturnValue({ data, isError, isPending })
 
 describe('useCanDepositForTransaction', function () {
   beforeEach(function () {
@@ -58,10 +61,7 @@ describe('useCanDepositForTransaction', function () {
     mockVaults([vaultFor(asset, true)])
 
     expect(useCanDepositForTransaction(deposit)).toStrictEqual({
-      canDeposit: true,
-      isChecking: false,
-      isPending: false,
-      reason: undefined,
+      kind: 'allowed',
     })
   })
 
@@ -69,9 +69,7 @@ describe('useCanDepositForTransaction', function () {
     mockVaults([vaultFor(asset, false)])
 
     expect(useCanDepositForTransaction(deposit)).toStrictEqual({
-      canDeposit: false,
-      isChecking: false,
-      isPending: false,
+      kind: 'blocked',
       reason: 'vault-delisted',
     })
   })
@@ -86,8 +84,7 @@ describe('useCanDepositForTransaction', function () {
     })
 
     expect(useCanDepositForTransaction(deposit)).toMatchObject({
-      canDeposit: true,
-      isChecking: false,
+      kind: 'allowed',
     })
   })
 
@@ -100,7 +97,7 @@ describe('useCanDepositForTransaction', function () {
     })
 
     expect(useCanDepositForTransaction(deposit)).toMatchObject({
-      canDeposit: false,
+      kind: 'blocked',
       reason: 'deposit-cap-exceeded',
     })
   })
@@ -114,7 +111,7 @@ describe('useCanDepositForTransaction', function () {
     })
 
     expect(useCanDepositForTransaction(deposit)).toMatchObject({
-      canDeposit: false,
+      kind: 'blocked',
       reason: 'deposit-cap-unavailable',
     })
   })
@@ -129,27 +126,46 @@ describe('useCanDepositForTransaction', function () {
       vi.mocked(useDepositCap).mockReturnValue(query)
 
       expect(useCanDepositForTransaction(deposit)).toMatchObject({
-        canDeposit: false,
-        isChecking: false,
+        kind: 'blocked',
         reason: 'deposit-cap-unavailable',
       })
     },
   )
 
-  // A failed query and a list without the vault are the same thing here:
-  // neither can say whether the vault still takes deposits.
   it.each([
-    ['the query failed', undefined],
-    ['the list omits it', [vaultFor(otherAsset, true)]],
-  ])('blocks a deposit when %s', function (_name, vaults) {
-    mockVaults(vaults)
+    ['the query failed', undefined, true, 'vaults-unavailable'],
+    [
+      'the list omits it',
+      [vaultFor(otherAsset, true)],
+      false,
+      'vault-not-found',
+    ],
+  ])('blocks a deposit when %s', function (_name, vaults, isError, reason) {
+    mockVaults(vaults, false, isError)
 
     expect(useCanDepositForTransaction(deposit)).toStrictEqual({
-      canDeposit: false,
-      isChecking: false,
-      isPending: false,
-      reason: undefined,
+      kind: 'blocked',
+      reason,
     })
+  })
+
+  it('blocks on a vault-list error even with cached vaults', function () {
+    mockVaults([vaultFor(asset, true)], false, true)
+
+    expect(useCanDepositForTransaction(deposit)).toStrictEqual({
+      kind: 'blocked',
+      reason: 'vaults-unavailable',
+    })
+  })
+
+  it('uses the supplied vault without reading the list', function () {
+    expect(
+      useCanDeposit({
+        asset,
+        vault: { status: 'success', vault: vaultFor(asset, true) },
+      }),
+    ).toStrictEqual({ kind: 'allowed' })
+    expect(useEarnVaults).not.toHaveBeenCalled()
   })
 
   it('still reports the pause when the vault is unresolved', function () {
@@ -157,9 +173,7 @@ describe('useCanDepositForTransaction', function () {
     mockVaults(undefined)
 
     expect(useCanDepositForTransaction(deposit)).toStrictEqual({
-      canDeposit: false,
-      isChecking: false,
-      isPending: false,
+      kind: 'blocked',
       reason: 'deposits-paused',
     })
   })
@@ -173,10 +187,16 @@ describe('useCanDepositForTransaction', function () {
     })
 
     expect(useCanDepositForTransaction(redeem)).toStrictEqual({
-      canDeposit: true,
-      isChecking: false,
-      isPending: false,
-      reason: undefined,
+      kind: 'allowed',
+    })
+  })
+
+  it('ignores a deposit pause for a redeem', function () {
+    featureFlags.disableHemiEarnDeposits = true
+    mockVaults(undefined, true)
+
+    expect(useCanDepositForTransaction(redeem)).toStrictEqual({
+      kind: 'allowed',
     })
   })
 
@@ -185,7 +205,7 @@ describe('useCanDepositForTransaction', function () {
     ['does not hold a redeem', redeem, false],
   ])('%s while the vaults load', function (_name, transaction, isPending) {
     mockVaults(undefined, true)
-
-    expect(useCanDepositForTransaction(transaction).isPending).toBe(isPending)
+    const gate = useCanDepositForTransaction(transaction)
+    expect(gate.kind).toBe(isPending ? 'checking' : 'allowed')
   })
 })

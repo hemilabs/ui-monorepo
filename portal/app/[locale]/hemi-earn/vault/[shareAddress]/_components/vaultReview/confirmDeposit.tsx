@@ -56,7 +56,7 @@ export const ConfirmDeposit = function () {
   const depositGate = useCanDeposit({
     amount,
     asset: selectedAsset.address,
-    vault,
+    vault: { status: 'success', vault },
   })
   const slippage = useSlippage('deposit')
   const slippageBps = percentToBps(slippage)
@@ -121,7 +121,7 @@ export const ConfirmDeposit = function () {
     nativeFee: quote?.nativeFee,
   })
   const canSubmit =
-    depositGate.canDeposit &&
+    depositGate.kind === 'allowed' &&
     !!quote &&
     !!shares &&
     shares > BigInt(0) &&
@@ -162,10 +162,11 @@ export const ConfirmDeposit = function () {
       <SubmitWhenConnected
         submitButton={
           <Tooltip
-            disabled={depositGate.canDeposit}
+            disabled={depositGate.kind === 'allowed'}
             text={
-              depositGate.reason &&
-              t(depositBlockReasons[depositGate.reason].messageKey)
+              depositGate.kind === 'blocked'
+                ? t(depositBlockReasons[depositGate.reason].messageKey)
+                : undefined
             }
             variant="simple"
           >

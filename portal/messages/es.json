@@ -268,7 +268,8 @@
           "heading-slippage-deposit": "Su depósito no se completó",
           "restricted-location": "Hemi Earn no está disponible en su ubicación, así que devuelva sus fondos a su billetera.",
           "sanctioned-wallet": "Esta billetera no puede depositar en Hemi Earn, así que devuelva sus fondos a su billetera.",
-          "vault-delisted": "Este fondo ya no acepta depósitos, así que devuelva sus fondos a su billetera."
+          "vault-delisted": "Este fondo ya no acepta depósitos, así que devuelva sus fondos a su billetera.",
+          "vault-not-found": "Este fondo ya no está disponible, así que devuelva sus fondos a su billetera."
         },
         "transfer-incomplete": "Esta transferencia aún no se ha completado. Hemi no puede acceder a los activos en Hemi Earn, ni moverlos ni recuperarlos. Contacte al soporte de Vetro e incluya el hash de su transacción:",
         "withdraw": {
@@ -463,6 +464,7 @@
       "vault-contract": "Contrato del fondo",
       "your-deposits": "Sus depósitos"
     },
+    "vault-not-found": "Este fondo ya no está disponible.",
     "vetro-data-disclaimer": "Datos proporcionados por Vetro. Las cifras pueden estar retrasadas y no han sido verificadas por Hemi.",
     "view-fees": "Ver tarifas"
   },

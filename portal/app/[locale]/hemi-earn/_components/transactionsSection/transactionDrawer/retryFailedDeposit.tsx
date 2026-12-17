@@ -55,7 +55,7 @@ export const RetryFailedDeposit = function ({
   const depositGate = useCanDeposit({
     amount,
     asset: asset.address,
-    vault,
+    vault: { status: 'success', vault },
   })
 
   const { data: quote } = useQuoteDeposit({
@@ -121,7 +121,7 @@ export const RetryFailedDeposit = function ({
 
   const isDepositing = operationRunning === 'depositing'
   const canRetry =
-    depositGate.canDeposit &&
+    depositGate.kind === 'allowed' &&
     !!quote &&
     !!shares &&
     shares > BigInt(0) &&
@@ -159,10 +159,11 @@ export const RetryFailedDeposit = function ({
       <SubmitWhenConnected
         submitButton={
           <Tooltip
-            disabled={depositGate.canDeposit}
+            disabled={depositGate.kind === 'allowed'}
             text={
-              depositGate.reason &&
-              t(depositBlockReasons[depositGate.reason].messageKey)
+              depositGate.kind === 'blocked'
+                ? t(depositBlockReasons[depositGate.reason].messageKey)
+                : undefined
             }
             variant="simple"
           >

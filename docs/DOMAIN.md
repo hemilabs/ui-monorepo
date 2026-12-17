@@ -175,6 +175,8 @@ The Portal does not query The Graph directly. Requests go through the backend AP
 
 History itself is assembled in web workers so the UI stays responsive. The workers combine subgraph data with direct RPC reads — a subgraph lags behind the chain head, so recent blocks are still scanned — track how far each chain has been synced, and persist the result locally so a returning user sees their history immediately. Operation status is then refreshed against chain state: whether a withdrawal is provable, claimable or challengeable is always decided by the contracts, never by the cached record.
 
+If a history sync fails, its worker waits for both deposit and withdrawal syncs to settle before reporting the error, so the other direction can finish saving its progress. Operation updates and new operations continue to be saved locally. Retrying from the error state restarts only the failed chains from their saved sync progress, retaining cached transactions. The Reload action still clears history and starts a full resync.
+
 ## Further reading
 
 - [Hemi docs](https://docs.hemi.xyz), in particular [Tunnels](https://docs.hemi.xyz/foundational-topics/the-architecture/tunneling), [Ethereum Tunnel](https://docs.hemi.xyz/foundational-topics/the-architecture/tunneling/ethereum-tunnel), [Bitcoin Tunnel](https://docs.hemi.xyz/foundational-topics/the-architecture/tunneling/bitcoin-tunnel) and [Network details](https://docs.hemi.xyz/discover/network-details)

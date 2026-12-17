@@ -454,10 +454,14 @@ export const createBitcoinSync = function ({
   }
 
   const syncHistory = async function () {
-    await Promise.all([
+    const results = await Promise.allSettled([
       syncDeposits().then(() => debug('Deposits sync finished')),
       syncWithdrawals().then(() => debug('Withdrawals sync finished')),
     ])
+    const failedSync = results.find(result => result.status === 'rejected')
+    if (failedSync) {
+      throw failedSync.reason
+    }
 
     debug('Sync process finished')
   }

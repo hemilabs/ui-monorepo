@@ -207,7 +207,7 @@ const Loader = function ({
       if (
         !address ||
         !loadedFromLocalStorage ||
-        !['finished', 'syncing'].includes(history.status) ||
+        !['error', 'finished', 'syncing'].includes(history.status) ||
         // if we started resync, do not save!
         forceResync
       ) {

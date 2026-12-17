@@ -64,6 +64,8 @@ type SyncDepositsAction<
 type SyncFinished = Action<'sync-finished'> &
   Payload<{ chainId: RemoteChain['id'] }>
 
+type SyncError = Action<'sync-error'> & Payload<{ chainId: RemoteChain['id'] }>
+
 type SyncWithdrawalsAction<
   TOperation extends WithdrawTunnelOperation = WithdrawTunnelOperation,
   TSyncType extends SyncType = SyncType,
@@ -89,6 +91,7 @@ export type HistoryActions =
   | RestoreStateAction
   | SyncAction
   | SyncDepositsAction
+  | SyncError
   | SyncFinished
   | SyncWithdrawalsAction
   | UpdateDepositAction

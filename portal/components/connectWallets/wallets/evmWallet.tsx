@@ -27,7 +27,12 @@ import { WalletQRCodeView } from '../walletQRCodeView'
 
 const STALE_CONNECTING_MS = 10_000
 
-export const EvmWallet = function () {
+type Props = {
+  isOpen: boolean
+  onToggle: VoidFunction
+}
+
+export const EvmWallet = function ({ isOpen, onToggle }: Props) {
   const { chain, chainId, connector, status } = useEvmAccount()
   const t = useTranslations('connect-wallets')
   const { evmWallets } = useAllWallets()
@@ -118,7 +123,9 @@ export const EvmWallet = function () {
       event="evm connect"
       getWalletState={getEvmWalletState}
       icon={<EthLogo />}
+      isOpen={isOpen}
       onConnect={onConnect}
+      onToggle={onToggle}
       renderDetailView={(wallet, onBack) => (
         <WalletQRCodeView onBack={onBack} wallet={wallet} />
       )}

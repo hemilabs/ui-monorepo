@@ -74,9 +74,18 @@ describe('AccountPanel', function () {
     await screen.getByText('Account').click()
     clickInPanel(screen.getByRole('button', { name: /BTC Wallet/ }))
 
-    expect(mocks.openDrawer).toHaveBeenCalledOnce()
+    expect(mocks.openDrawer).toHaveBeenCalledExactlyOnceWith('btc')
     expect(mocks.track).toHaveBeenCalledExactlyOnceWith('connect wallets')
     await expect.element(screen.getByText('BTC Wallet')).not.toBeInTheDocument()
+  })
+
+  it('should open the Connect Wallets drawer on EVM from the EVM row', async function () {
+    const screen = await renderPanel()
+
+    await screen.getByText('Account').click()
+    clickInPanel(screen.getByRole('button', { name: /EVM Wallet/ }))
+
+    expect(mocks.openDrawer).toHaveBeenCalledExactlyOnceWith('evm')
   })
 
   it('should reopen without the submenu left open before a wallet was clicked', async function () {

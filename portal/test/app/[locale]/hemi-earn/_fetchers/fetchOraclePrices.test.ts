@@ -60,14 +60,14 @@ const seedToken = (
 describe('app/[locale]/hemi-earn/_fetchers/fetchOraclePrices', function () {
   beforeEach(function () {
     vi.mocked(getTreasury).mockResolvedValue(treasuryAddress)
-    vi.mocked(getTokenConfig).mockResolvedValue([
-      zeroAddress,
-      oracleAddress,
-      BigInt(0),
-      true,
-      true,
-      8,
-    ])
+    vi.mocked(getTokenConfig).mockResolvedValue({
+      decimals: 8,
+      depositActive: true,
+      oracle: oracleAddress,
+      stalePeriod: BigInt(0),
+      vault: zeroAddress,
+      withdrawActive: true,
+    })
   })
 
   it("keys each whitelisted token's oracle price by its uppercased symbol", async function () {
@@ -80,6 +80,10 @@ describe('app/[locale]/hemi-earn/_fetchers/fetchOraclePrices', function () {
     const result = await fetchOraclePrices(queryClient, gatewayAddress)
 
     expect(result).toEqual({ WBTC: '0.998' })
+    expect(readContract).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ address: oracleAddress }),
+    )
   })
 
   it('uppercases mixed-case token symbols so the alias lookup matches', async function () {

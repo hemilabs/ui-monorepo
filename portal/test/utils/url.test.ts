@@ -190,6 +190,11 @@ describe('utils/url', function () {
     it('does not match an unrelated path', function () {
       expect(isSamePathOrUnder('/stake', '/tunnel')).toBe(false)
     })
+
+    it('matches only the index itself for the root path', function () {
+      expect(isSamePathOrUnder('/', '/')).toBe(true)
+      expect(isSamePathOrUnder('/tunnel', '/')).toBe(false)
+    })
   })
 
   describe('unlocalizedPathname', function () {

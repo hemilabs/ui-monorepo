@@ -1,6 +1,6 @@
 import { ConnectWalletAccordion } from 'components/connectWallets/connectWalletAccordion'
 import en from 'messages/en.json'
-import { type ComponentProps } from 'react'
+import { type ComponentProps, useState } from 'react'
 import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -33,10 +33,13 @@ const renderDetailView = (wallet: Wallet, onBack: VoidFunction) => (
   </div>
 )
 
-const getAccordion = (
-  props: Partial<ComponentProps<typeof ConnectWalletAccordion<Wallet>>> = {},
-) => (
-  <IntlProvider locale="en" messages={en}>
+type AccordionProps = Partial<
+  ComponentProps<typeof ConnectWalletAccordion<Wallet>>
+>
+
+const Accordion = function (props: AccordionProps) {
+  const [isOpen, setIsOpen] = useState(true)
+  return (
     <ConnectWalletAccordion
       event="evm connect"
       getWalletState={wallet => ({
@@ -44,18 +47,25 @@ const getAccordion = (
         showInstall: false,
       })}
       icon={null}
+      isOpen={isOpen}
       onConnect={vi.fn()}
+      onToggle={() => setIsOpen(!isOpen)}
       renderLogo={() => null}
       text={headerText}
       wallets={wallets}
       {...props}
     />
+  )
+}
+
+const getAccordion = (props: AccordionProps = {}) => (
+  <IntlProvider locale="en" messages={en}>
+    <Accordion {...props} />
   </IntlProvider>
 )
 
-const renderAccordion = (
-  props: Partial<ComponentProps<typeof ConnectWalletAccordion<Wallet>>> = {},
-) => render(getAccordion(props))
+const renderAccordion = (props: AccordionProps = {}) =>
+  render(getAccordion(props))
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 50))
 

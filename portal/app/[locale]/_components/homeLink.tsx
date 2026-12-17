@@ -1,6 +1,5 @@
 import { HemiSymbol } from 'components/icons/hemiSymbol'
 import { Link } from 'components/link'
-import { landingPage } from 'utils/landingPage'
 
 import { HemiLogoFull } from './hemiLogo'
 
@@ -14,7 +13,7 @@ type Props = {
 }
 
 export const HomeLink = ({ variant }: Props) => (
-  <Link className={variants[variant].className} href={landingPage}>
+  <Link className={variants[variant].className} href="/">
     {variants[variant].logo}
   </Link>
 )

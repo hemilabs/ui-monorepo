@@ -183,7 +183,10 @@
       }
     },
     "could-not-load-vaults": "Não foi possível carregar os fundos",
+    "deposit-cap-exceeded": "O valor excede o limite de depósito",
+    "deposit-cap-unavailable": "Não foi possível verificar o limite de depósito. Tentando novamente…",
     "deposits-paused": "Os depósitos novos estão pausados no momento.",
+    "deposits-unavailable": "Os depósitos deste token estão temporariamente indisponíveis",
     "footer": {
       "attribution": "O Hemi Earn é operado pela Vetro Service & Support Corp. Os fundos disponíveis pelo Hemi Earn podem ser operados pela Vetro ou por terceiros. A Hemispheres Service & Support (BVI) Ltd., a Hemi Labs, Inc. e suas afiliadas não operam, administram, custodiam nem garantem o Hemi Earn ou qualquer fundo, e não são partes do seu acordo com a Vetro. O Hemi Earn não está disponível para pessoas dos EUA nem para outras pessoas restritas.",
       "vetro-privacy": "Política de Privacidade da Vetro",
@@ -255,7 +258,10 @@
           "heading": "Transação falhou"
         },
         "remote-failed": {
+          "deposit-cap-exceeded": "Este valor excede o limite de depósito, então devolva seus fundos à sua carteira por enquanto.",
+          "deposit-cap-unavailable": "Não foi possível verificar o limite de depósito. Tentando novamente…",
           "deposits-paused": "Os depósitos novos estão pausados, então devolva seus fundos à sua carteira por enquanto.",
+          "deposits-unavailable": "Os depósitos deste token estão temporariamente indisponíveis, então devolva seus fundos à sua carteira por enquanto.",
           "heading": "Seu saque travou na Ethereum",
           "heading-deposit": "Seu depósito travou na Ethereum",
           "heading-slippage": "Seu saque não foi concluído",
@@ -696,24 +702,54 @@
     "unlock-successful": "Desbloqueio bem-sucedido",
     "voting-power": "Poder de Voto"
   },
+  "home": {
+    "go-to": {
+      "explore": {
+        "description": "DEXs, pontes e demonstrações.",
+        "title": "Explorar"
+      },
+      "stake": {
+        "description": "Faça stake de HEMI e reclame recompensas.",
+        "title": "Stake"
+      },
+      "tunnel": {
+        "description": "Mova ativos para e da Hemi.",
+        "title": "Túnel"
+      }
+    },
+    "heading": "Início",
+    "hemi-price": "Preço do HEMI",
+    "sections": {
+      "full-analytics": "Veja nossas análises completas",
+      "go-to": "Ir para",
+      "numbers": "Hemi em números"
+    },
+    "sub-heading": "Seu stake e os números da Hemi.",
+    "your-stake": {
+      "available-to-claim": "Disponível para reclamar",
+      "connect": "Conecte uma carteira para ver seu stake e suas recompensas.",
+      "open-stake": "Abrir Stake",
+      "title": "Seu stake"
+    }
+  },
   "metadata": {
     "title": "Portal Hemi"
   },
   "navbar": {
     "account": "Conta",
     "agree-to-terms-and-policy": "Ao utilizar esta aplicação, concorda com os <terms>Termos de Utilização</terms> e a <policy>Política de Privacidade</policy>",
+    "back": "Voltar",
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
     "build": "Desenvolver",
-    "by-vetro": "pela Vetro",
+    "by-vetro": "pela <logo></logo>",
     "community": "Comunidade",
     "connect": "Conectar",
     "data-attribution": "Dados fornecidos por <link>CoinMarketCap.com</link>",
     "docs": "Documentação",
-    "earn": "Ganhar",
+    "earn": "Earn",
     "explore": "Explorar",
     "explorer": "Explorador",
-    "follow-us": "Siga-nos",
     "get-started": "Começar",
     "help": {
       "language": "Idioma",
@@ -722,10 +758,14 @@
     "help-group": "Ajuda",
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
+    "home": "Início",
     "more": "Mais",
     "network": "Rede",
     "network-status": "Estado da rede",
+    "privacy-policy": "Política de Privacidade",
     "settings": "Configurações",
+    "stake": "Stake",
+    "terms-of-use": "Termos de Utilização",
     "token-addresses": "Endereços de tokens",
     "tunnel": "Túnel",
     "tutorials": "Tutoriais",
@@ -873,6 +913,8 @@
         "tx-hash": "Hash da Transação",
         "type": "Tipo"
       },
+      "could-not-load-all-transactions": "Não foi possível carregar todas as suas transações",
+      "could-not-load-transactions": "Não foi possível carregar suas transações",
       "deposit": "Depósito",
       "filters": {
         "actions": {

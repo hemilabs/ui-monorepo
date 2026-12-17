@@ -117,36 +117,34 @@ export const updateOperation = <T extends TunnelOperation>(
 
 const isChainFinishedSyncing = (chain: StorageChain) =>
   chain.status === 'finished'
+const isChainInError = (chain: StorageChain) => chain.status === 'error'
 const isChainReady = (chain: StorageChain) => chain.status === 'ready'
 const isChainSyncing = (chain: StorageChain) => chain.status === 'syncing'
 
 export const getSyncStatus = function (
   state: Omit<HistoryReducerState, 'status'>,
 ): SyncStatus {
-  if (
-    state.deposits.some(isChainSyncing) ||
-    state.withdrawals.some(isChainSyncing)
-  ) {
+  const chains = [...state.deposits, ...state.withdrawals]
+
+  if (chains.some(isChainSyncing)) {
     return 'syncing'
   }
 
-  const hasLoaded = state.deposits.length > 0 || state.withdrawals.length > 0
+  if (chains.some(isChainInError)) {
+    return 'error'
+  }
+
+  const hasLoaded = chains.length > 0
 
   if (!hasLoaded) {
     return 'idle'
   }
 
-  if (
-    state.deposits.every(isChainFinishedSyncing) &&
-    state.withdrawals.every(isChainFinishedSyncing)
-  ) {
+  if (chains.every(isChainFinishedSyncing)) {
     return 'finished'
   }
 
-  if (
-    state.deposits.every(isChainReady) &&
-    state.withdrawals.every(isChainReady)
-  ) {
+  if (chains.every(isChainReady)) {
     return 'ready'
   }
 

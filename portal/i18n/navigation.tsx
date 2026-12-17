@@ -10,7 +10,11 @@ type NavigateOptions = {
 
 const withLocale = function (href: Href, locale: Locale) {
   const { hash, pathname, search } = toLocation(href)
-  return { hash, pathname: `/${locale}${pathname}`, search }
+  return {
+    hash,
+    pathname: pathname === '/' ? `/${locale}` : `/${locale}${pathname}`,
+    search,
+  }
 }
 
 export const usePathname = function () {

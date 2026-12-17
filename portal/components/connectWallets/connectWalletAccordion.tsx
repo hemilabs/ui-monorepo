@@ -32,9 +32,11 @@ type Props<T extends WalletItem> = {
   event: AnalyticsEvent
   getWalletState: (wallet: T) => WalletItemState
   icon: ReactNode
+  isOpen: boolean
   // Returns boolean or Promise<boolean> indicating if detail view should be shown
   // If not provided or returns true, and renderDetailView exists, detail view is shown
   onConnect: (wallet: T) => boolean | Promise<boolean> | void
+  onToggle: VoidFunction
   // Optional - if provided, enables detail view (e.g., QR code for EVM)
   renderDetailView?: (wallet: T, onBack: VoidFunction) => ReactNode
   renderLogo: (wallet: T) => ReactNode
@@ -46,7 +48,9 @@ export function ConnectWalletAccordion<T extends WalletItem>({
   event,
   getWalletState,
   icon,
+  isOpen,
   onConnect,
+  onToggle,
   renderDetailView,
   renderLogo,
   text,
@@ -54,7 +58,6 @@ export function ConnectWalletAccordion<T extends WalletItem>({
 }: Props<T>) {
   const { track } = useUmami()
   const t = useTranslations('connect-wallets')
-  const [isOpen, setIsOpen] = useState(true)
   const [selectedWallet, setSelectedWallet] = useState<T | null>(null)
   const detailViewRef = useRef<HTMLDivElement>(null)
   const walletButtonRefs = useRef(new Map<string, HTMLButtonElement>())
@@ -63,7 +66,7 @@ export function ConnectWalletAccordion<T extends WalletItem>({
 
   const handleClick = function () {
     track?.(event)
-    setIsOpen(!isOpen)
+    onToggle()
   }
 
   const handleWalletClick = async function (wallet: T) {

@@ -2,6 +2,7 @@ import { featureFlags } from 'app/featureFlags'
 import { lazyWithFallback } from 'components/lazyWithFallback'
 import { type Toast } from 'components/toast'
 import { ToastLoader } from 'components/toast/toastLoader'
+import { useCollectRewardsOperation } from 'context/collectRewardsOperationContext'
 import { type ComponentProps, Suspense, useState } from 'react'
 import {
   CollectAllRewardsDashboardStatus,
@@ -11,7 +12,11 @@ import {
 import { useTranslations } from 'use-intl'
 
 import { useStakingDashboard } from '../_context/stakingDashboardContext'
-import { useDrawerStakingQueryString } from '../_hooks/useDrawerStakingQueryString'
+import {
+  type DrawerModes,
+  drawerModes,
+  useDrawerStakingQueryString,
+} from '../_hooks/useDrawerStakingQueryString'
 
 import { StakeReview } from './stakeReview'
 
@@ -30,7 +35,7 @@ const ClaimRewardsFailedToast = lazyWithFallback(
 
 const ClaimRewardsFailedNotice = function () {
   const { drawerMode } = useDrawerStakingQueryString()
-  const { collectRewardsDashboardOperation } = useStakingDashboard()
+  const { collectRewardsDashboardOperation } = useCollectRewardsOperation()
 
   const isDrawerOpen = drawerMode === 'claimingRewards'
   const hasFailed =
@@ -51,13 +56,11 @@ const ClaimRewardsFailedNotice = function () {
   return showToast ? <ClaimRewardsFailedToast /> : null
 }
 
-const SideDrawer = function () {
+const SideDrawer = function ({ modes }: { modes: readonly DrawerModes[] }) {
   const { drawerMode, setDrawerQueryString } = useDrawerStakingQueryString()
-  const {
-    collectRewardsDashboardOperation,
-    stakingDashboardOperation,
-    unlockingDashboardOperation,
-  } = useStakingDashboard()
+  const { collectRewardsDashboardOperation } = useCollectRewardsOperation()
+  const { stakingDashboardOperation, unlockingDashboardOperation } =
+    useStakingDashboard()
 
   const hasRequiredOperation: Record<
     NonNullable<typeof drawerMode>,
@@ -73,23 +76,61 @@ const SideDrawer = function () {
     unlocking: !!unlockingDashboardOperation,
   }
 
-  if (!drawerMode || !hasRequiredOperation[drawerMode]) {
+  if (
+    !drawerMode ||
+    !modes.includes(drawerMode) ||
+    !hasRequiredOperation[drawerMode]
+  ) {
     return null
   }
 
   return <StakeReview closeDrawer={() => setDrawerQueryString(null)} />
 }
 
+const CollectRewardsToast = function () {
+  const { collectRewardsDashboardOperation } = useCollectRewardsOperation()
+  const t = useTranslations()
+
+  const transactionHash =
+    collectRewardsDashboardOperation?.status ===
+    CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED
+      ? collectRewardsDashboardOperation.transactionHash
+      : undefined
+  const isConfirmed = transactionHash !== undefined
+
+  const [prevIsConfirmed, setPrevIsConfirmed] = useState(isConfirmed)
+  const [showToast, setShowToast] = useState(false)
+
+  if (isConfirmed !== prevIsConfirmed) {
+    setPrevIsConfirmed(isConfirmed)
+    setShowToast(isConfirmed)
+  }
+
+  return showToast && transactionHash ? (
+    <StakeToast
+      title={t('hemi-stake.claim-rewards-successful')}
+      transactionHash={transactionHash}
+    />
+  ) : null
+}
+
+export const ClaimDrawers = () => (
+  <>
+    <CollectRewardsToast />
+    <Suspense>
+      <ClaimRewardsFailedNotice />
+      <SideDrawer modes={['claimingRewards']} />
+    </Suspense>
+  </>
+)
+
 type Props = {
   stakeToastGoTo?: ComponentProps<typeof Toast>['goTo']
 }
 
 export const StakeDrawers = function ({ stakeToastGoTo }: Props) {
-  const {
-    collectRewardsDashboardOperation,
-    stakingDashboardOperation,
-    unlockingDashboardOperation,
-  } = useStakingDashboard()
+  const { stakingDashboardOperation, unlockingDashboardOperation } =
+    useStakingDashboard()
   const t = useTranslations()
 
   const showStakeToast =
@@ -101,11 +142,6 @@ export const StakeDrawers = function ({ stakeToastGoTo }: Props) {
     unlockingDashboardOperation?.status ===
       UnlockingDashboardStatus.UNLOCK_TX_CONFIRMED &&
     unlockingDashboardOperation.transactionHash
-
-  const showCollectRewardsToast =
-    collectRewardsDashboardOperation?.status ===
-      CollectAllRewardsDashboardStatus.COLLECT_TX_CONFIRMED &&
-    collectRewardsDashboardOperation.transactionHash
 
   return (
     <>
@@ -122,15 +158,10 @@ export const StakeDrawers = function ({ stakeToastGoTo }: Props) {
           transactionHash={unlockingDashboardOperation.transactionHash!}
         />
       )}
-      {showCollectRewardsToast && (
-        <StakeToast
-          title={t('hemi-stake.claim-rewards-successful')}
-          transactionHash={collectRewardsDashboardOperation.transactionHash!}
-        />
-      )}
+      <CollectRewardsToast />
       <Suspense>
         <ClaimRewardsFailedNotice />
-        <SideDrawer />
+        <SideDrawer modes={drawerModes} />
       </Suspense>
     </>
   )

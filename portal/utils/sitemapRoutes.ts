@@ -29,8 +29,8 @@ export const sitemapRoutes = function (
   return [
     ...new Set(
       collect(locale?.children ?? [], '', flags)
-        .filter(path => path && !/[:*]/.test(path))
-        .map(path => `/${path}`),
+        .filter(path => !/[:*]/.test(path))
+        .map(path => (path ? `/${path}` : '')),
     ),
   ].sort()
 }

@@ -1,6 +1,6 @@
 import { parseAsStringLiteral, useQueryState } from 'nuqs'
 
-const drawerModes = [
+export const drawerModes = [
   'increasingAmount',
   'increasingUnlockTime',
   'staking',
@@ -8,7 +8,7 @@ const drawerModes = [
   'unlocking',
   'claimingRewards',
 ] as const
-type DrawerModes = (typeof drawerModes)[number]
+export type DrawerModes = (typeof drawerModes)[number]
 
 export const useDrawerStakingQueryString = function () {
   const [drawerMode, setDrawerMode] = useQueryState(

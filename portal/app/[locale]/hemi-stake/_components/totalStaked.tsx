@@ -3,8 +3,9 @@ import { RenderFiatBalance } from 'components/fiatBalance'
 import { ArrowGrowingIcon } from 'components/icons/arrowGrowingIcon'
 import { StatBadgeSkeleton } from 'components/statBadgeSkeleton'
 import { StatCard } from 'components/statCard'
+import { hemi } from 'hemi-viem'
 import { useFormat } from 'hooks/useFormat'
-import { useHemiToken } from 'hooks/useHemiToken'
+import { getHemiToken } from 'hooks/useHemiToken'
 import { useTranslations } from 'use-intl'
 import { isDataUnavailable } from 'utils/queryStatus'
 import { formatUnits } from 'viem'
@@ -14,8 +15,10 @@ import { useStakeStats } from '../_hooks/useStakeStats'
 
 const selectTotalStaked = (stats: StakeStats) => stats.totalStaked
 
+// The stake stats API only serves mainnet
+const token = getHemiToken(hemi.id)
+
 export const TotalStaked = function () {
-  const token = useHemiToken()
   const { formatCompactFiat, formatCompactFiatParts } = useFormat()
   const t = useTranslations('hemi-stake.stats')
   const { data, fetchStatus, isPending, status } =

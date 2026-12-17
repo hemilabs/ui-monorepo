@@ -8,8 +8,9 @@ import { AccountPanel } from './_components/account/accountPanel'
 import { EarnLink } from './_components/earnLink'
 import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
-import { HemiEarn } from './_components/hemiEarn'
+import { HomePageLink } from './_components/homePageLink'
 import { MorePanel } from './_components/morePanel'
+import { StakeLink } from './_components/stakeLink'
 import { TunnelLink } from './_components/tunnelLink'
 import { Tvl } from './_components/tvl'
 import { VideoAsset } from './_components/videoAsset'
@@ -34,11 +35,14 @@ export const NavbarDesktop = () => (
     </div>
     <ul className="z-10 flex h-full flex-col gap-y-0.5 overflow-y-auto overflow-x-hidden [&>li:not(.no-padding)]:px-3">
       <PaddedListItem>
-        <EarnLink />
+        <HomePageLink />
+      </PaddedListItem>
+      <PaddedListItem>
+        <StakeLink />
       </PaddedListItem>
       {featureFlags.enableHemiEarnPage && (
         <PaddedListItem>
-          <HemiEarn />
+          <EarnLink />
         </PaddedListItem>
       )}
       <PaddedListItem>

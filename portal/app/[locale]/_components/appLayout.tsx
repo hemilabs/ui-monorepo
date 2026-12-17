@@ -19,12 +19,13 @@ import { AppLayoutContainer } from './appLayoutContainer'
 import { Header } from './header'
 import { MainContainer } from './mainContainer'
 import { MobileBottomBar } from './mobileBottomBar'
-import { NavbarResponsive } from './navbar/navbarResponsive'
+import { NavbarDrawer } from './navbar/navbarDrawer'
 import { NavBarUrlSync } from './navbar/navBarUrlSync'
 import { TestnetIndicator } from './testnetIndicator'
 
 const WalletDrawer = function ({ closeDrawer }: { closeDrawer: VoidFunction }) {
   const { track } = useUmami()
+  const { walletType } = useDrawerContext()
 
   const onClose = useCallback(
     function onWalletDrawerClose() {
@@ -36,7 +37,7 @@ const WalletDrawer = function ({ closeDrawer }: { closeDrawer: VoidFunction }) {
 
   return (
     <Drawer onClose={onClose}>
-      <ConnectWalletsDrawer closeDrawer={closeDrawer} />
+      <ConnectWalletsDrawer closeDrawer={closeDrawer} walletType={walletType} />
     </Drawer>
   )
 }
@@ -114,7 +115,7 @@ export const AppLayout = function ({ children }: Props) {
         </MainContainer>
         {showNavbarDrawer && (
           <Drawer onClose={closeNavbar} open={isNavbarOpen} position="left">
-            <NavbarResponsive />
+            <NavbarDrawer />
           </Drawer>
         )}
         {isDrawerOpen && <WalletDrawer closeDrawer={closeDrawer} />}

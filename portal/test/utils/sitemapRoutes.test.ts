@@ -22,7 +22,7 @@ const pageRoutes = function (dir: string, route = ''): string[] {
   const entries = fs.readdirSync(dir, { withFileTypes: true })
   const own = entries.some(entry => entry.isFile() && entry.name === 'page.tsx')
   return [
-    ...(own && route ? [route] : []),
+    ...(own ? [route] : []),
     ...entries
       .filter(entry => entry.isDirectory() && !entry.name.startsWith('_'))
       .flatMap(entry =>
@@ -59,6 +59,7 @@ describe('utils/sitemapRoutes', function () {
 
   it('should return the routes served today', function () {
     const common = [
+      '',
       '/explore',
       '/get-started',
       '/hemi-stake',
@@ -109,10 +110,10 @@ describe('utils/sitemapRoutes', function () {
       ).toEqual(['/parent', '/parent/nested'])
     })
 
-    it('should skip an index route without a parent path', function () {
+    it('should list the locale index as an empty route', function () {
       expect(
         sitemapRoutes(allOn, withLocale([{ id: 'home', index: true }])),
-      ).toEqual([])
+      ).toEqual([''])
     })
 
     it('should skip paths with a param or a splat', function () {

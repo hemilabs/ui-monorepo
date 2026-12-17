@@ -104,6 +104,10 @@ export const historyReducer = function (
         const { chainId } = action.payload
         return updateChainSyncStatus(state, chainId, 'finished')
       }
+      case 'sync-error': {
+        const { chainId } = action.payload
+        return updateChainSyncStatus(state, chainId, 'error')
+      }
       case 'sync-withdrawals': {
         const { chainId } = action.payload
         const withdrawals = state.withdrawals.map(chainWithdrawals =>

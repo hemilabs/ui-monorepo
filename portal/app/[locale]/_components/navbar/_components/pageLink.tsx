@@ -4,7 +4,7 @@ import { usePathname } from 'i18n/navigation'
 import { cloneElement, isValidElement, Suspense } from 'react'
 import { isSamePathOrUnder } from 'utils/url'
 
-import { IconContainer as DefaultIconContainer } from './iconContainer'
+import { IconContainer } from './iconContainer'
 import { ItemContainer, ItemLinkProps, ItemText, Row } from './navItem'
 
 type Props = {
@@ -15,22 +15,19 @@ type Props = {
 const PageLinkUI = ({
   href,
   icon,
-  iconContainer: IconContainer = DefaultIconContainer,
-  itemContainer: ContainerComponent = ItemContainer,
   onClick,
   rightSection,
-  row: RowComponent = Row,
   selected,
   text,
 }: Omit<Props, 'event'>) => (
-  <ContainerComponent selected={selected}>
+  <ItemContainer selected={selected}>
     <Link
       aria-current={selected ? 'page' : undefined}
       className="w-full"
       href={href}
       onClick={onClick}
     >
-      <RowComponent>
+      <Row>
         <IconContainer selected={selected}>
           {isValidElement(icon)
             ? // Need to use any so I don't type _all_ icons with "selected" as optional props
@@ -41,9 +38,9 @@ const PageLinkUI = ({
         </IconContainer>
         <ItemText selected={selected} text={text} />
         {rightSection}
-      </RowComponent>
+      </Row>
     </Link>
-  </ContainerComponent>
+  </ItemContainer>
 )
 
 const PageLinkImpl = function ({ event, onClick, ...props }: Props) {
@@ -63,10 +60,8 @@ export const PageLink = function ({
   event,
   href,
   icon,
-  itemContainer,
   onClick,
   rightSection,
-  row,
   text,
 }: ItemLinkProps & Pick<Props, 'onClick'>) {
   const pathname = usePathname()
@@ -79,9 +74,7 @@ export const PageLink = function ({
   const props = {
     href,
     icon,
-    itemContainer,
     rightSection,
-    row,
     selected,
     text,
   }

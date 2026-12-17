@@ -20,7 +20,7 @@ export const routes = [
   },
   {
     children: [
-      { id: 'landingRedirect', index: true, redirect: true },
+      { id: 'homePage', index: true },
       {
         children: [
           { id: 'tunnelPage', index: true },

@@ -14,8 +14,10 @@ import { requestDeposit } from '@vetro-protocol/hemi-earn/actions'
 import { EventEmitter } from 'events'
 import { getTokenBalanceQueryKey } from 'hooks/useBalance'
 import { useUmami } from 'hooks/useUmami'
+import { mainnet } from 'networks/mainnet'
 import { buildAllowanceQueryKey } from 'utils/allowanceQueryKey'
 import { maxBigInt } from 'utils/bigint'
+import { getEvmL1PublicClient } from 'utils/chainClients'
 import { unixNowTimestamp } from 'utils/time'
 import { parseTokenUnits } from 'utils/token'
 import { type Address, type Hash } from 'viem'
@@ -23,11 +25,15 @@ import { useAccount, useConfig } from 'wagmi'
 import { getWalletClient } from 'wagmi/actions'
 
 import { earnTransactionsKeyPrefix } from '../../../_fetchers/fetchEarnTransactions'
+import { getDepositCapQueryKey } from '../../../_hooks/useDepositCap'
 import { useLocalEarnOperations } from '../../../_hooks/useLocalEarnOperations'
 import { type EarnAsset, type EarnVault } from '../../../types'
 import { getQuoteDepositQueryKey } from '../_fetchers/fetchQuoteDeposit'
 import { type DepositOperation, DepositStatus } from '../_types/operations'
-import { isInsufficientNativeFee } from '../_utils/failureReason'
+import {
+  isInsufficientNativeFee,
+  isRemoteMaxDepositExceeded,
+} from '../_utils/failureReason'
 
 type UseDeposit = {
   approvalAmount?: bigint
@@ -131,6 +137,7 @@ export const useDeposit = function ({
         approvalAmount,
         asset: selectedAsset.address,
         callbackFee,
+        ethereumClient: getEvmL1PublicClient(mainnet.id),
         operator: address,
         receiver: address,
         sharesOutMin,
@@ -246,6 +253,11 @@ export const useDeposit = function ({
               asset: selectedAsset.address,
               shareAddress: vault.shareAddress,
             }),
+          })
+        }
+        if (isRemoteMaxDepositExceeded(reason)) {
+          queryClient.invalidateQueries({
+            queryKey: getDepositCapQueryKey(selectedAsset.address),
           })
         }
         updateDepositOperation?.({

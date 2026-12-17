@@ -26,7 +26,7 @@ const supportLink = (chunks: ReactNode) => (
 
 export const OperatorBanner = function () {
   const t = useTranslations('hemi-earn.operator')
-  const { reason } = useCanDeposit(undefined)
+  const { reason } = useCanDeposit({ vault: undefined })
 
   return (
     <Banner>

@@ -57,6 +57,7 @@ export const historyReducer = function (
         const { payload } = action
         return {
           ...state,
+          address: payload.address,
           deposits: payload.deposits.map(chainDeposits => ({
             ...chainDeposits,
             content: chainDeposits.content.map(

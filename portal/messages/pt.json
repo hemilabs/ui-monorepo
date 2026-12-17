@@ -704,13 +704,13 @@
   },
   "home": {
     "go-to": {
-      "earn": {
-        "description": "Faça stake de HEMI e reclame recompensas.",
-        "title": "Ganhar"
-      },
       "explore": {
         "description": "DEXs, pontes e demonstrações.",
         "title": "Explorar"
+      },
+      "stake": {
+        "description": "Faça stake de HEMI e reclame recompensas.",
+        "title": "Stake"
       },
       "tunnel": {
         "description": "Mova ativos para e da Hemi.",
@@ -728,7 +728,7 @@
     "your-stake": {
       "available-to-claim": "Disponível para reclamar",
       "connect": "Conecte uma carteira para ver seu stake e suas recompensas.",
-      "open-earn": "Abrir Ganhar",
+      "open-stake": "Abrir Stake",
       "title": "Seu stake"
     }
   },
@@ -742,12 +742,12 @@
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
     "build": "Desenvolver",
-    "by-vetro": "pela Vetro",
+    "by-vetro": "pela <logo></logo>",
     "community": "Comunidade",
     "connect": "Conectar",
     "data-attribution": "Dados fornecidos por <link>CoinMarketCap.com</link>",
     "docs": "Documentação",
-    "earn": "Ganhar",
+    "earn": "Earn",
     "explore": "Explorar",
     "explorer": "Explorador",
     "get-started": "Começar",
@@ -764,6 +764,7 @@
     "network-status": "Estado da rede",
     "privacy-policy": "Política de Privacidade",
     "settings": "Configurações",
+    "stake": "Stake",
     "terms-of-use": "Termos de Utilização",
     "token-addresses": "Endereços de tokens",
     "tunnel": "Túnel",

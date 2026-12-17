@@ -145,10 +145,10 @@ describe('HomePage', function () {
     await expect.element(screen.getByText('13,353')).toBeVisible()
   })
 
-  it('should link to Earn, Tunnel and Explore', async function () {
+  it('should link to Stake, Tunnel and Explore', async function () {
     const screen = await renderPage()
     await expect
-      .element(screen.getByRole('link', { name: /^Earn/ }))
+      .element(screen.getByRole('link', { name: /^Stake/ }))
       .toHaveAttribute('href', '/en/hemi-stake')
     await expect
       .element(screen.getByRole('link', { name: /Tunnel/ }))
@@ -221,15 +221,15 @@ describe('HomePage', function () {
         .poll(() => statCardText(screen, 'Available to claim'))
         .toBe('Available to claim$887.15')
       await expect
-        .element(screen.getByRole('link', { name: 'Open Earn' }))
+        .element(screen.getByRole('link', { name: 'Open Stake' }))
         .toHaveAttribute('href', '/en/hemi-stake')
     })
 
-    it('should open Earn on mainnet from testnet', async function () {
+    it('should open Stake on mainnet from testnet', async function () {
       network.type = 'testnet'
       const screen = await renderPage()
       await expect
-        .element(screen.getByRole('link', { name: 'Open Earn' }))
+        .element(screen.getByRole('link', { name: 'Open Stake' }))
         .toHaveAttribute('href', '/en/hemi-stake?networkType=mainnet')
     })
 
@@ -250,7 +250,7 @@ describe('HomePage', function () {
       stake.positionsWithRewards = []
       const screen = await renderPage()
       await expect
-        .element(screen.getByRole('link', { name: 'Open Earn' }))
+        .element(screen.getByRole('link', { name: 'Open Stake' }))
         .toBeVisible()
       await expect
         .element(screen.getByRole('button', { name: 'Claim all rewards' }))

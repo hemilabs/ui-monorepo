@@ -62,7 +62,7 @@ const Claimable = function () {
   const { isError, isLoading, prices, withBalance } = useWalletClaimable()
   const { positionsWithRewards, tokenIds } = usePositionsWithRewards(data)
   const isCollecting = useIsCollectingRewards()
-  const earnHref = useMainnetHref('/hemi-stake')
+  const stakeHref = useMainnetHref('/hemi-stake')
 
   return (
     <div className="flex flex-col gap-y-4">
@@ -87,8 +87,8 @@ const Claimable = function () {
         {(positionsWithRewards.length > 0 || isCollecting) && (
           <ClaimRewardsButton size="small" tokenIds={tokenIds} />
         )}
-        <ButtonLink href={earnHref} size="small" variant="secondary">
-          {t('open-earn')}
+        <ButtonLink href={stakeHref} size="small" variant="secondary">
+          {t('open-stake')}
         </ButtonLink>
       </div>
     </div>

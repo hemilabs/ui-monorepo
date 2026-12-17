@@ -1,7 +1,7 @@
 import { Card } from 'components/card'
 import { Chevron } from 'components/icons/chevron'
 import { EcosystemIcon } from 'components/icons/ecosystemIcon'
-import { SparkleIcon } from 'components/icons/sparkleIcon'
+import { StakeIcon } from 'components/icons/stakeIcon'
 import { TunnelIcon } from 'components/icons/tunnelIcon'
 import { Link } from 'components/link'
 import { type ReactNode } from 'react'
@@ -10,8 +10,8 @@ import { useTranslations } from 'use-intl'
 const destinations = [
   {
     href: '/hemi-stake',
-    icon: <SparkleIcon className="text-neutral-400" />,
-    id: 'earn',
+    icon: <StakeIcon />,
+    id: 'stake',
   },
   { href: '/tunnel', icon: <TunnelIcon className="size-3" />, id: 'tunnel' },
   {

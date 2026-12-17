@@ -8,9 +8,9 @@ import { AccountPanel } from './_components/account/accountPanel'
 import { EarnLink } from './_components/earnLink'
 import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
-import { HemiEarn } from './_components/hemiEarn'
 import { HomePageLink } from './_components/homePageLink'
 import { MorePanel } from './_components/morePanel'
+import { StakeLink } from './_components/stakeLink'
 import { TunnelLink } from './_components/tunnelLink'
 import { Tvl } from './_components/tvl'
 import { VideoAsset } from './_components/videoAsset'
@@ -38,11 +38,11 @@ export const NavbarDesktop = () => (
         <HomePageLink />
       </PaddedListItem>
       <PaddedListItem>
-        <EarnLink />
+        <StakeLink />
       </PaddedListItem>
       {featureFlags.enableHemiEarnPage && (
         <PaddedListItem>
-          <HemiEarn />
+          <EarnLink />
         </PaddedListItem>
       )}
       <PaddedListItem>

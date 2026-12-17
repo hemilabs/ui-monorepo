@@ -83,7 +83,7 @@ describe('NavbarDrawer', function () {
   it('should list the pages, More and Account', async function () {
     const screen = await renderMenu()
     await Promise.all(
-      ['Home', 'Earn', 'Tunnel', 'Explore'].map(name =>
+      ['Home', 'Stake', 'Tunnel', 'Explore'].map(name =>
         expect
           .element(screen.getByRole('link', { exact: true, name }))
           .toBeVisible(),

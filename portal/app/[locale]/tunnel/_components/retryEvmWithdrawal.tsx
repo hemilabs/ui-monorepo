@@ -41,9 +41,14 @@ const Retry = function ({
       emitter.on('user-signing-withdraw-error', () =>
         setOperationStatus('rejected'),
       )
+      emitter.on('withdraw-failed', () => setOperationStatus('failed'))
+      emitter.on('withdraw-failed-validation', () =>
+        setOperationStatus('failed'),
+      )
       emitter.on('withdraw-transaction-reverted', () =>
         setOperationStatus('failed'),
       )
+      emitter.on('unexpected-error', () => setOperationStatus('failed'))
     },
     to: withdrawal.to as Address,
     toToken,
@@ -54,7 +59,7 @@ const Retry = function ({
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
     setOperationStatus('withdrawing')
-    withdraw()
+    withdraw(undefined, { onError: () => setOperationStatus('failed') })
   }
 
   return (

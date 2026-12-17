@@ -21,6 +21,8 @@ export const ProveWithdrawal = function ({ withdrawal }: Props) {
       emitter.on('user-signed-prove-error', () =>
         setOperationStatus('rejected'),
       )
+      emitter.on('prove-failed', () => setOperationStatus('failed'))
+      emitter.on('prove-failed-validation', () => setOperationStatus('failed'))
       emitter.on('prove-transaction-succeeded', () =>
         setOperationStatus('idle'),
       )
@@ -38,7 +40,9 @@ export const ProveWithdrawal = function ({ withdrawal }: Props) {
   const handleProve = function (e: FormEvent) {
     e.preventDefault()
     setOperationStatus('proving')
-    proveWithdrawal()
+    proveWithdrawal(undefined, {
+      onError: () => setOperationStatus('failed'),
+    })
   }
 
   const getText = function () {

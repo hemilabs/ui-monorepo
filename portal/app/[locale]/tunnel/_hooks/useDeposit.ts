@@ -52,9 +52,8 @@ export const useDeposit = function ({
 
   const { address } = useAccount()
   const ensureConnectedTo = useEnsureConnectedTo()
-  const { addTransaction, clearTransactionsInMemory } = useContext(
-    TransactionsInProgressContext,
-  )
+  const { addTransaction, clearTransactionsInMemory, updateTransaction } =
+    useContext(TransactionsInProgressContext)
   const { queryKey: nativeTokenBalanceQueryKey } = useNativeBalance(
     fromToken.chainId,
   )
@@ -153,9 +152,15 @@ export const useDeposit = function ({
         updateTxHash(approvalTxHash, { history: 'push' })
       })
       emitter.on('approve-transaction-reverted', function (receipt) {
+        updateTransaction(deposit!.transactionHash, {
+          status: EvmDepositStatus.APPROVAL_TX_FAILED,
+        })
         updateNativeBalanceAfterFees(receipt)
       })
       emitter.on('approve-transaction-succeeded', function (receipt) {
+        updateTransaction(deposit!.transactionHash, {
+          status: EvmDepositStatus.APPROVAL_TX_COMPLETED,
+        })
         updateNativeBalanceAfterFees(receipt)
         queryClient.invalidateQueries({ queryKey: allowanceQueryKey })
       })

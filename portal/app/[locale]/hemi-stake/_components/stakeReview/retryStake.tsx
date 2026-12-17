@@ -27,7 +27,12 @@ export const RetryStake = function () {
     input,
     lockupDays,
     on(emitter) {
+      emitter.on('approve-failed', () => setOperationRunning('failed'))
       emitter.on('approve-transaction-reverted', () =>
+        setOperationRunning('failed'),
+      )
+      emitter.on('lock-creation-failed', () => setOperationRunning('failed'))
+      emitter.on('lock-creation-failed-validation', () =>
         setOperationRunning('failed'),
       )
       emitter.on('lock-creation-transaction-reverted', () =>
@@ -53,7 +58,7 @@ export const RetryStake = function () {
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
     setOperationRunning('staking')
-    runStake()
+    runStake({ onError: () => setOperationRunning('idle') })
   }
 
   return (

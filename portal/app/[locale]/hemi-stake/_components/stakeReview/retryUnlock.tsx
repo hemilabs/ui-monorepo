@@ -53,7 +53,7 @@ export const RetryUnlock = function () {
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
     setOperationRunning('unlocking')
-    runUnlock()
+    runUnlock(undefined, { onError: () => setOperationRunning('failed') })
   }
 
   return (

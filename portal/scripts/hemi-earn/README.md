@@ -17,7 +17,7 @@ From the repo root:
 pnpm --filter portal sandbox:hemi-earn -- setup --address 0xYourEOA
 ```
 
-That single command starts an Anvil fork of Hemi mainnet on port 8545, deploys the mocks, funds the test account with ETH and hemiBTC, and enables cooldown. Anvil is detached (`child.unref()` inside `@hemilabs/anvil-fork-setup`), so it keeps running after the script exits and the portal can talk to it.
+That single command starts an Anvil fork of Hemi mainnet on port 8545, deploys the mocks, funds the test account with ETH and hemiBTC, and enables cooldown. Anvil keeps running after the script exits and the portal can talk to it.
 
 The `--` before the subcommand is required — otherwise pnpm intercepts flags like `--address` as its own options.
 
@@ -29,7 +29,7 @@ VITE_CUSTOM_RPC_URL_MAINNET=http://127.0.0.1:8545
 VITE_ENABLE_HEMI_EARN_PAGE=true
 ```
 
-The sandbox runs both chains on this one fork, so the Ethereum-side reads go to it too. The Router mock keeps the production Router's storage (owner, request ids, its peer), and `setup` checks that wiring after the alias: if a Vetro upgrade changes that storage layout, it fails there instead of leaving a half-working sandbox.
+The sandbox runs both chains on this one fork, so the Ethereum-side reads go to it too.
 
 ### Bring your own Anvil
 

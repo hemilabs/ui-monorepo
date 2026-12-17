@@ -144,15 +144,15 @@ pnpm --filter portal sandbox:hemi-earn -- relayer \
 
 `PreviewableGatewayMock` (aliased at the Vetro gateway production address by `setup`) exposes revert-mode toggles that let a deposit or a redeem fail deterministically on the Agent side. Combined with the [`relayer`](#relayer) subcommand, this is what makes the REMOTE_FAILED UI (Retry / "Return share tokens" / cancel bridge CTAs) end-to-end testable locally without any external infra.
 
-Each mode maps to a distinct revert shape that the portal's `failureReason` decoder classifies into a category, which in turn decides which CTAs render:
+Each mode maps to a distinct revert shape that the portal's `failureReason` decoder classifies into a category:
 
-| `--mode`   | Revert shape                          | Portal category | CTAs shown                    |
-| ---------- | ------------------------------------- | --------------- | ----------------------------- |
-| `slippage` | `Error("insufficient output amount")` | `slippage`      | "Return share tokens" only    |
-| `fee`      | `InsufficientFee(1e15, 5e14)`         | `gas`           | Retry + "Return share tokens" |
-| `unknown`  | `Error("boom")`                       | `unknown`       | Retry + "Return share tokens" |
-| `on`       | legacy bool `revert("...failed")`     | `unknown`       | Retry + "Return share tokens" |
-| `off`      | clears both legacy bool and mode      | —               | request proceeds normally     |
+| `--mode`   | Revert shape                          | Portal category |
+| ---------- | ------------------------------------- | --------------- |
+| `slippage` | `Error("insufficient output amount")` | `slippage`      |
+| `fee`      | `InsufficientFee(1e15, 5e14)`         | `gas`           |
+| `unknown`  | `Error("boom")`                       | `unknown`       |
+| `on`       | legacy bool `revert("...failed")`     | `unknown`       |
+| `off`      | clears both legacy bool and mode      | —               |
 
 ```bash
 # Read the current state without changing anything

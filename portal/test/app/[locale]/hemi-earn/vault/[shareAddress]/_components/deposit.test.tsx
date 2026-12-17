@@ -124,8 +124,7 @@ describe('Deposit', function () {
     'marks the amount invalid for %s only when appropriate',
     async function (reason, invalid) {
       vi.mocked(useCanDeposit).mockReturnValue({
-        canDeposit: false,
-        isChecking: false,
+        kind: 'blocked',
         reason,
       })
 

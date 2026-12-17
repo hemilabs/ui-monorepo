@@ -47,19 +47,18 @@ export const DepositBlocked = function ({
   reason: DepositBlockReason
 }) {
   const t = useTranslations()
+  const blockReason = depositBlockReasons[reason]
 
-  if (reason === 'restricted-location' || reason === 'sanctioned-wallet') {
+  if (blockReason.view === 'support') {
     return (
       <WarningBox
-        heading={t(`hemi-earn.blocked.${reason}.heading`)}
-        subheading={t.rich(`hemi-earn.blocked.${reason}.body`, {
-          link: supportLink,
-        })}
+        heading={t(blockReason.headingKey)}
+        subheading={t.rich(blockReason.bodyKey, { link: supportLink })}
       />
     )
   }
-  if (reason === 'screening-unavailable') {
+  if (blockReason.view === 'retry-screening') {
     return <ScreeningUnavailable />
   }
-  return <WarningBox subheading={t(depositBlockReasons[reason].messageKey)} />
+  return <WarningBox subheading={t(blockReason.messageKey)} />
 }

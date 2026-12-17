@@ -268,7 +268,8 @@
           "heading-slippage-deposit": "Your deposit didn't complete",
           "restricted-location": "Hemi Earn isn't available in your location, so return your funds to your wallet.",
           "sanctioned-wallet": "This wallet can't deposit into Hemi Earn, so return your funds to your wallet.",
-          "vault-delisted": "This vault no longer accepts deposits, so return your funds to your wallet."
+          "vault-delisted": "This vault no longer accepts deposits, so return your funds to your wallet.",
+          "vault-not-found": "This vault is no longer available, so return your funds to your wallet."
         },
         "transfer-incomplete": "This transfer hasn't completed yet. Hemi can't access, move or recover assets in Hemi Earn. Please contact Vetro support and include your transaction hash:",
         "withdraw": {
@@ -463,6 +464,7 @@
       "vault-contract": "Vault contract",
       "your-deposits": "Your deposits"
     },
+    "vault-not-found": "This vault is no longer available.",
     "vetro-data-disclaimer": "Data provided by Vetro. Figures may be delayed and have not been verified by Hemi.",
     "view-fees": "View fees"
   },

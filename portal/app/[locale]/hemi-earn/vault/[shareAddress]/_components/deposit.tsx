@@ -22,6 +22,7 @@ import { useIsCooldownEligible } from '../../../_hooks/useIsCooldownEligible'
 import {
   depositBlockReasons,
   type DepositBlockReason,
+  type DepositGate,
 } from '../../../_utils/depositGate'
 import { percentToBps } from '../../../_utils/slippage'
 import { useVaultForm } from '../_context/vaultFormContext'
@@ -49,8 +50,8 @@ import { VaultFormContent } from './vaultFormContent'
 const shouldShowBlockedDeposit = (reason: DepositBlockReason) =>
   depositBlockReasons[reason].blocksForm
 
-const isAmountInvalid = (reason: DepositBlockReason | undefined) =>
-  reason !== undefined && depositBlockReasons[reason].marksAmount
+const isAmountInvalid = (gate: DepositGate) =>
+  gate.kind === 'blocked' && depositBlockReasons[gate.reason].marksAmount
 
 type Props = {
   onSwitchToWithdraw: VoidFunction
@@ -75,10 +76,12 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
   const depositGate = useCanDeposit({
     amount,
     asset: selectedAsset.address,
-    vault,
+    vault: { status: 'success', vault },
   })
   const gateMessage =
-    depositGate.reason && t(depositBlockReasons[depositGate.reason].messageKey)
+    depositGate.kind === 'blocked'
+      ? t(depositBlockReasons[depositGate.reason].messageKey)
+      : undefined
   const slippage = useSlippage('deposit')
   const slippageBps = percentToBps(slippage)
   const extraApprovalAmount = getExtraApprovalAmount(amount, approveExtraAmount)
@@ -154,7 +157,7 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
 
   const handleDeposit = function () {
     if (
-      !depositGate.canDeposit ||
+      depositGate.kind !== 'allowed' ||
       !canDeposit ||
       !quote ||
       nativeFeeError ||
@@ -195,9 +198,12 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
       isNativeBalancePending,
       isPreviewLoading,
       validInput,
-    }) || depositGate.isChecking
+    }) || depositGate.kind === 'checking'
 
-  if (depositGate.reason && shouldShowBlockedDeposit(depositGate.reason)) {
+  if (
+    depositGate.kind === 'blocked' &&
+    shouldShowBlockedDeposit(depositGate.reason)
+  ) {
     return (
       <VaultFormLayout
         formContent={
@@ -271,7 +277,7 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
                 operation="deposit"
               />
             }
-            isInvalid={isAmountInvalid(depositGate.reason)}
+            isInvalid={isAmountInvalid(depositGate)}
             label={t('common.deposit')}
             onChange={updateInput}
             token={selectedAsset.token}
@@ -285,7 +291,7 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
       onSubmit={handleDeposit}
       submitButton={
         <SubmitDeposit
-          canDeposit={depositGate.canDeposit && canDeposit && hasQuote}
+          canDeposit={depositGate.kind === 'allowed' && canDeposit && hasQuote}
           isAllowanceError={isAllowanceError}
           isLoading={isSubmitLoading}
           isRunningOperation={isRunningOperation}

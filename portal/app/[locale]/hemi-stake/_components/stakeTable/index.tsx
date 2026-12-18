@@ -47,7 +47,7 @@ const allStakingColumns = ({
     ),
     header: () => <Header text={t('table.locked-amount')} />,
     id: 'locked-amount',
-    meta: { className: cellClassName, width: 172 },
+    meta: { className: cellClassName, width: 120 },
   },
   {
     cell({ row }) {
@@ -67,7 +67,7 @@ const allStakingColumns = ({
     },
     header: () => <Header text={t('table.lockup')} />,
     id: 'lockup',
-    meta: { className: cellClassName, width: 130 },
+    meta: { className: cellClassName, width: 80 },
   },
   {
     cell({ row }) {
@@ -80,7 +80,7 @@ const allStakingColumns = ({
     },
     header: () => <Header text={t('voting-power')} />,
     id: 'voting-power',
-    meta: { className: cellClassName, width: 124 },
+    meta: { className: cellClassName, width: 120 },
   },
   {
     cell: ({ row }) => <RewardsDisplay tokenId={row.original.tokenId} />,
@@ -92,13 +92,13 @@ const allStakingColumns = ({
     cell: ({ row }) => <AutoRelockBadge enabled={row.original.autoRelock} />,
     header: () => <Header text={t('table.auto-relock')} />,
     id: 'auto-relock',
-    meta: { className: cellClassName, width: 150 },
+    meta: { className: cellClassName, width: 80 },
   },
   {
     cell: ({ row }) => <PositionActions row={row} />,
     header: () => <Header text={t('table.action')} />,
     id: 'action',
-    meta: { className: `${cellClassName} lg:justify-end`, width: 265 },
+    meta: { className: `${cellClassName} lg:justify-end`, width: 160 },
   },
 ]
 

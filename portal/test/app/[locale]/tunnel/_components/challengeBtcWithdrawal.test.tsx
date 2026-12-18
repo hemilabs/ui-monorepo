@@ -6,7 +6,8 @@ import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
-const { track, updateWithdrawal } = vi.hoisted(() => ({
+const { receipt, track, updateWithdrawal } = vi.hoisted(() => ({
+  receipt: { error: new Error('reverted') },
   track: vi.fn(),
   updateWithdrawal: vi.fn(),
 }))
@@ -16,7 +17,7 @@ vi.mock('@hemilabs/react-hooks/useNativeBalance', () => ({
 }))
 vi.mock('hooks/useBtcTunnel', () => ({
   useChallengeBitcoinWithdrawal: () => ({
-    challengeReceiptError: new Error('reverted'),
+    challengeReceiptError: receipt.error,
     challengeWithdrawal: vi.fn(),
   }),
 }))
@@ -29,14 +30,23 @@ vi.mock('wagmi', async importOriginal => ({
   useAccount: () => ({}),
 }))
 
-const renderChallenge = (status: number) =>
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <IntlProvider locale="en" messages={en}>
-        <ChallengeBtcWithdrawal withdrawal={{ l2ChainId: 743111, status }} />
-      </IntlProvider>
-    </QueryClientProvider>,
-  )
+const queryClient = new QueryClient()
+
+const challenge = (status: number) => (
+  <QueryClientProvider client={queryClient}>
+    <IntlProvider locale="en" messages={en}>
+      <ChallengeBtcWithdrawal
+        withdrawal={{
+          challengeTxHash: `0x${'1'.repeat(64)}`,
+          l2ChainId: 743111,
+          status,
+        }}
+      />
+    </IntlProvider>
+  </QueryClientProvider>
+)
+
+const renderChallenge = (status: number) => render(challenge(status))
 
 describe('ChallengeBtcWithdrawal', function () {
   it('marks a reverted challenge as failed', async function () {
@@ -57,5 +67,17 @@ describe('ChallengeBtcWithdrawal', function () {
       .poll(() => track)
       .toHaveBeenCalledWith('btc - challenge failed')
     expect(updateWithdrawal).not.toHaveBeenCalled()
+  })
+
+  it('tracks a failed challenge once when its receipt errors again', async function () {
+    const { rerender } = await renderChallenge(
+      BtcWithdrawStatus.CHALLENGE_FAILED,
+    )
+    await expect.poll(() => track).toHaveBeenCalledOnce()
+
+    receipt.error = new Error('reverted again')
+    await rerender(challenge(BtcWithdrawStatus.CHALLENGE_FAILED))
+
+    expect(track).toHaveBeenCalledOnce()
   })
 })

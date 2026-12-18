@@ -148,6 +148,14 @@ const Loader = function ({
   const [loadedFromLocalStorage, setLoadedFromLocalStorage] = useState(false)
 
   useEffect(
+    () =>
+      function flushPendingSave() {
+        debouncedSaveToStorage.flush()
+      },
+    [],
+  )
+
+  useEffect(
     function resetState() {
       if (!address || !loadedFromLocalStorage) {
         setLoadedFromLocalStorage(false)
@@ -188,7 +196,7 @@ const Loader = function ({
 
       // Dispatch initial load, flag to enable workers to start syncing
       dispatch({
-        payload: { deposits, withdrawals },
+        payload: { address, deposits, withdrawals },
         type: 'restore',
       })
     },
@@ -235,6 +243,7 @@ const Loader = function ({
       if (!forceResync) {
         return
       }
+      debouncedSaveToStorage.cancel()
       // clear local storage
       clearHistoryInLocalStorage({
         address: address!,
@@ -275,7 +284,8 @@ const Loader = function ({
 }
 
 export const HistoryLoader = function (props: Props) {
+  const { address } = useAccount()
   const l2ChainId = useHemi().id
 
-  return <Loader {...props} key={l2ChainId} />
+  return <Loader {...props} key={`${l2ChainId}-${address}`} />
 }

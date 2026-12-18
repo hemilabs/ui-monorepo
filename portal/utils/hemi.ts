@@ -251,12 +251,12 @@ export const getHemiStatusOfBtcWithdrawal = async function ({
     }
   }
   if (
-    withdrawal.status === BtcWithdrawStatus.READY_TO_CHALLENGE &&
+    withdrawal.status === BtcWithdrawStatus.CHALLENGE_IN_PROGRESS &&
     withdrawal.challengeTxHash
   ) {
     const hash = withdrawal.challengeTxHash
 
-    const handleReadyToChallenge = async function () {
+    const getChallengeStatus = async function () {
       const receipt = await hemiClient
         .getTransactionReceipt({ hash })
         .catch(function (err) {
@@ -274,7 +274,7 @@ export const getHemiStatusOfBtcWithdrawal = async function ({
         : BtcWithdrawStatus.CHALLENGE_FAILED
     }
 
-    return handleReadyToChallenge()
+    return getChallengeStatus()
   }
   // if we reach this point, return the same status as before
   return withdrawal.status

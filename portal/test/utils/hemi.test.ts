@@ -245,6 +245,58 @@ describe('utils/hemi', function () {
 
       expect(status).toBe(BtcWithdrawStatus.READY_TO_CHALLENGE)
     })
+
+    describe('when a challenge was sent', function () {
+      const challengeTxHash =
+        '0x0000000000000000000000000000000000000000000000000000000000000004'
+      const challengingWithdrawal = {
+        ...withdrawal,
+        challengeTxHash,
+        status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS,
+      }
+
+      it(`should return ${BtcWithdrawStatus.CHALLENGE_IN_PROGRESS} while the challenge is not mined`, async function () {
+        vi.mocked(hemiClient.getTransactionReceipt).mockRejectedValue({
+          name: 'TransactionReceiptNotFoundError',
+        })
+
+        const status = await getHemiStatusOfBtcWithdrawal({
+          hemiClient,
+          withdrawal: challengingWithdrawal,
+        })
+
+        expect(status).toBe(BtcWithdrawStatus.CHALLENGE_IN_PROGRESS)
+        expect(hemiClient.getTransactionReceipt).toHaveBeenCalledWith({
+          hash: challengeTxHash,
+        })
+      })
+
+      it(`should return ${BtcWithdrawStatus.WITHDRAWAL_CHALLENGED} once the challenge is mined`, async function () {
+        vi.mocked(hemiClient.getTransactionReceipt).mockResolvedValue({
+          status: 'success',
+        })
+
+        const status = await getHemiStatusOfBtcWithdrawal({
+          hemiClient,
+          withdrawal: challengingWithdrawal,
+        })
+
+        expect(status).toBe(BtcWithdrawStatus.WITHDRAWAL_CHALLENGED)
+      })
+
+      it(`should return ${BtcWithdrawStatus.CHALLENGE_FAILED} if the challenge reverts`, async function () {
+        vi.mocked(hemiClient.getTransactionReceipt).mockResolvedValue({
+          status: 'reverted',
+        })
+
+        const status = await getHemiStatusOfBtcWithdrawal({
+          hemiClient,
+          withdrawal: challengingWithdrawal,
+        })
+
+        expect(status).toBe(BtcWithdrawStatus.CHALLENGE_FAILED)
+      })
+    })
   })
 
   describe('isValidBtcAddress', function () {

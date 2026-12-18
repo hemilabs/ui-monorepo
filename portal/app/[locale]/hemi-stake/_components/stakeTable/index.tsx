@@ -138,8 +138,8 @@ export function StakeTable({
       columns={cols}
       containerClassName="flex h-full flex-col"
       data={data}
-      fitContainer
       loading={loading}
+      mode="static"
       priorityColumnIdsOnSmall={['action']}
     />
   )

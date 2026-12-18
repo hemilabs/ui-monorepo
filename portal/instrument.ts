@@ -6,7 +6,7 @@ import {
   useLocation,
   useNavigationType,
 } from 'react-router'
-import { scrubAddresses } from 'utils/scrubAddresses'
+import { scrubIdentifiers } from 'sentry-privacy'
 import { isWalletNoise } from 'utils/sentry'
 
 const unsupportedWalletErrors = [
@@ -99,12 +99,12 @@ function enableSentry() {
     // User addresses must not leave the browser. They show up in API URLs,
     // breadcrumbs, spans and error messages, and denyUrls does not help here,
     // as it only filters by the URL of the stack frames.
-    beforeBreadcrumb: breadcrumb => scrubAddresses(breadcrumb),
+    beforeBreadcrumb: breadcrumb => scrubIdentifiers(breadcrumb),
     // Wallet and extension noise that is not ours to fix is dropped before
     // it uses quota.
     beforeSend: (event, hint) =>
-      isWalletNoise(event, hint) ? null : scrubAddresses(event),
-    beforeSendSpan: span => scrubAddresses(span),
+      isWalletNoise(event, hint) ? null : scrubIdentifiers(event),
+    beforeSendSpan: span => scrubIdentifiers(span),
     dataCollection: {
       cookies: false,
       databaseQueryData: false,

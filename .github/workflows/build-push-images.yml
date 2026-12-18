@@ -9,6 +9,7 @@ on:
       # `pnpm deploy`, so changes to them must republish it. Ideally this would
       # be dependency-aware via `pnpm --filter "...[ref]"`, but that needs a
       # dynamic-matrix rework — tracked for a future PR/issue.
+      - 'packages/sentry-privacy/**'
       - 'packages/ve-hemi-actions/**'
       - 'packages/ve-hemi-epoch-rewards/**'
       - 'portal-backend/**'

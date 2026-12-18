@@ -1,0 +1,28 @@
+{
+  "name": "sentry-privacy",
+  "version": "1.0.0",
+  "description": "Sentry privacy settings and address and transaction hash redaction",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "lodash": "4.18.1"
+  },
+  "devDependencies": {
+    "@sentry/core": "11.9.0",
+    "@tsconfig/node24": "24.0.3",
+    "@types/lodash": "4.17.16",
+    "typescript": "5.8.3",
+    "vitest": "5.0.1"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "compiled": "./dist/index.js",
+      "default": "./index.ts"
+    }
+  }
+}

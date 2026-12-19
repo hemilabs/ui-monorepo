@@ -1,4 +1,5 @@
 .DS_Store
+.dev.vars
 .claude/worktrees/
 .env.local
 .eslintcache
@@ -12,6 +13,8 @@ lerna-debug.log
 node_modules
 out
 packages/*/dist
+api/.wrangler
+api/compare-results
 # Vite build output and wrangler local state
 portal/.wrangler
 portal/dist

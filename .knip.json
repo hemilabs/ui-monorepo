@@ -1,10 +1,15 @@
 {
   "ignore": [
+    "api/scripts/**",
     "portal/worker/worker-configuration.d.ts",
     "subgraphs/utils/index.ts"
   ],
   "ignoreBinaries": ["jq"],
-  "ignoreDependencies": ["assemblyscript", "eslint-config-prettier"],
+  "ignoreDependencies": [
+    "assemblyscript",
+    "cloudflare",
+    "eslint-config-prettier"
+  ],
   "workspaces": {
     "portal": {
       "typescript": {

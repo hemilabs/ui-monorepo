@@ -8,6 +8,7 @@ allowBuilds:
   workerd: false # wrangler dev fetches the runtime it needs on its own; vite build never uses it
 
 packages:
+  - 'api'
   - 'packages/*'
   - 'portal'
   - 'portal-backend/api'

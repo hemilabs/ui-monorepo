@@ -36,7 +36,7 @@ const getUnmirroredTests = async function (testDir: string) {
   )
 
   return testFiles
-    .map(file => path.join(testDir, file))
+    .map(file => path.join(testDir, file).split(path.sep).join('/'))
     .filter(file => !exceptions.includes(file))
     .filter(function (file) {
       const stem = path.join(

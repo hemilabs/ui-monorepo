@@ -7,7 +7,7 @@ const hashPlaceholder = '<hash>'
 // No lookbehind is needed as "x" is not a hex char.
 const evmAddressRegex = /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g
 const transactionHashRegex =
-  /(?<![0-9a-fA-F])(?:0x)?[0-9a-fA-F]{64}(?![0-9a-fA-F])/g
+  /(?<=^|[^0-9a-fA-F]|%[0-9a-fA-F]{2})(?:0x)?[0-9a-fA-F]{64}(?![0-9a-fA-F])/g
 
 // BTC addresses must start after a non alphanumeric char, or after a
 // percent-encoded char (such as "%2F" in URLs), which is kept in the output.

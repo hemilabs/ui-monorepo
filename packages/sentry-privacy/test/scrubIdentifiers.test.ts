@@ -60,6 +60,14 @@ describe('scrubIdentifiers', function () {
       )
     })
 
+    it('should redact a bare transaction hash after an encoded slash', function () {
+      expect(scrubIdentifiers(`%2F${txHash.slice(2)}`)).toBe('%2F<hash>')
+    })
+
+    it('should redact a prefixed transaction hash after an encoded colon', function () {
+      expect(scrubIdentifiers(`%3a${txHash}`)).toBe('%3a<hash>')
+    })
+
     it('should keep hex ids and incomplete or oversized hashes', function () {
       ;[16, 32, 63, 65].forEach(function (length) {
         const value = 'a'.repeat(length)

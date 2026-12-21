@@ -72,4 +72,52 @@ describe('nodeSentryOptions', function () {
       message: 'failed <hash>',
     })
   })
+
+  it('scrubs metrics', function () {
+    expect(
+      nodeSentryOptions.beforeSendMetric({
+        attributes: { address },
+        name: `transaction ${hash}`,
+        type: 'counter',
+        value: 1,
+      }),
+    ).toEqual({
+      attributes: { address: '<address>' },
+      name: 'transaction <hash>',
+      type: 'counter',
+      value: 1,
+    })
+  })
+
+  it('scrubs streamed spans', function () {
+    const span = {
+      attributes: { 'url.full': `https://api.example/${address}` },
+      is_segment: true,
+      name: `transaction ${hash}`,
+      span_id: '0123456789abcdef',
+      start_timestamp: 1,
+      status: 'ok',
+      trace_id: '0123456789abcdef0123456789abcdef',
+    }
+
+    expect(nodeSentryOptions.beforeSendSpan(span)).toEqual({
+      ...span,
+      attributes: { 'url.full': 'https://api.example/<address>' },
+      name: 'transaction <hash>',
+    })
+  })
+
+  it('scrubs static transactions and nested spans', function () {
+    const transaction = {
+      spans: [{ data: { 'url.path': `/${address}` }, description: hash }],
+      transaction: `GET /${address}`,
+      type: 'transaction',
+    }
+
+    expect(nodeSentryOptions.beforeSendTransaction(transaction)).toEqual({
+      spans: [{ data: { 'url.path': '/<address>' }, description: '<hash>' }],
+      transaction: 'GET /<address>',
+      type: 'transaction',
+    })
+  })
 })

@@ -24,6 +24,9 @@ export const nodeSentryOptions = {
     return scrubIdentifiers(rest)
   },
   beforeSendLog: log => scrubIdentifiers(log),
+  beforeSendMetric: metric => scrubIdentifiers(metric),
+  beforeSendSpan: span => scrubIdentifiers(span),
+  beforeSendTransaction: event => scrubIdentifiers(event),
   dataCollection: {
     cookies: false,
     databaseQueryData: false,

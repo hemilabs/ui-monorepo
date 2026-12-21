@@ -136,6 +136,54 @@ describe('Sentry route privacy', function () {
     )
   })
 
+  it('scrubs addresses from streamed request spans', async function () {
+    await Sentry.close()
+    Sentry.init({
+      ...nodeSentryOptions,
+      dsn: 'https://public@example.invalid/1',
+      traceLifecycle: 'stream',
+      tracesSampleRate: 1,
+      transport,
+    })
+    events.length = 0
+    const response = await fetch(`${baseUrl}/subgraphs/1/deposits/${address}`)
+    expect(response.status).toBe(500)
+    await Sentry.flush(5000)
+    const spanItems = events
+      .flatMap(([, items]) => items)
+      .filter(([itemHeader]) => itemHeader.type === 'span')
+      .flatMap(([, payload]) => payload.items)
+    const requestSpan = spanItems.find(span =>
+      span.attributes['url.full']?.value?.includes('/subgraphs/1/deposits/'),
+    )
+    expect(requestSpan).toBeDefined()
+    expect(requestSpan.attributes['url.full'].value).toContain('<address>')
+    expect(requestSpan.attributes['url.path'].value).toContain('<address>')
+    expect(JSON.stringify(spanItems)).not.toContain(address)
+  })
+
+  it('scrubs addresses from static transaction events', async function () {
+    await Sentry.close()
+    Sentry.init({
+      ...nodeSentryOptions,
+      dsn: 'https://public@example.invalid/1',
+      traceLifecycle: 'static',
+      tracesSampleRate: 1,
+      transport,
+    })
+    events.length = 0
+    const response = await fetch(`${baseUrl}/subgraphs/1/deposits/${address}`)
+    expect(response.status).toBe(500)
+    await Sentry.flush(5000)
+    const transactions = events
+      .flatMap(([, items]) => items)
+      .filter(([itemHeader]) => itemHeader.type === 'transaction')
+    const serialized = JSON.stringify(transactions)
+    expect(transactions.length).toBeGreaterThan(0)
+    expect(serialized).toContain('<address>')
+    expect(serialized).not.toContain(address)
+  })
+
   it('does not collect headers, query parameters or user information', async function () {
     await Sentry.close()
     Sentry.init({

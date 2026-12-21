@@ -8,7 +8,7 @@ import {
   toDate,
   toRpcUrls,
   toSnapshot,
-} from '../src/mappings/supplyHandlers.ts'
+} from '../../src/mappings/supplyHandlers.ts'
 
 const toOpValues = (
   chainId: typeof base.id | typeof bsc.id | typeof hemi.id | typeof mainnet.id,

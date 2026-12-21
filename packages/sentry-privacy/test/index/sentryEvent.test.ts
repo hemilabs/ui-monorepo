@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { nodeSentryOptions } from '../index.ts'
-
-import event from './fixtures/sentryEvent.json'
+import { nodeSentryOptions } from '../../index.ts'
+import event from '../fixtures/sentryEvent.json'
 
 describe('real portal backend event', function () {
   it('removes synthetic addresses, IPs and Cloudflare headers', function () {

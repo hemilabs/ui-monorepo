@@ -2,13 +2,13 @@ import type { Address } from 'viem'
 import { readContract } from 'viem/actions'
 import { describe, expect, it, vi } from 'vitest'
 
-import { getRewardTokens } from '../../actions/public/veHemiRewards'
+import { getRewardTokens } from '../../../../actions/public/veHemiRewards'
 
 vi.mock('viem/actions', () => ({
   readContract: vi.fn(),
 }))
 
-vi.mock('../../constants', () => ({
+vi.mock('../../../../constants', () => ({
   getVeHemiRewardsContractAddress: vi.fn(() => '0x123'),
 }))
 

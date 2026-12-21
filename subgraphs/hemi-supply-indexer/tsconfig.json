@@ -6,5 +6,5 @@
   },
   "extends": "@tsconfig/node24/tsconfig.json",
   "exclude": ["node_modules", ".envio"],
-  "include": ["src/**/*.ts", "tests/**/*.ts", "envio-env.d.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "envio-env.d.ts"]
 }

@@ -64,7 +64,7 @@
     "smart-round": "3.0.1",
     "umami-analytics": "2.0.1",
     "use-intl": "4.11.0",
-    "use-local-storage-state": "19.5.0",
+    "use-local-storage-state": "20.0.0",
     "ve-hemi-actions": "workspace:*",
     "ve-hemi-epoch-rewards": "workspace:*",
     "victory": "37.3.6",

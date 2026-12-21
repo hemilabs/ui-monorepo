@@ -36,7 +36,7 @@
     },
     {
       "extends": ["bloq/node", "bloq/typescript", "prettier"],
-      "files": ["portal/scripts/hemi-earn/**/*.ts"],
+      "files": ["portal/scripts/hemi-earn/**/*.ts", "scripts/**/*.mts"],
       "rules": {
         "no-console": "off",
         "no-process-exit": "off",

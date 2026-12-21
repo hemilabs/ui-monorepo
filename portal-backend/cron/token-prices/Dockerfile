@@ -39,6 +39,8 @@ ENV pnpm_config_verify_deps_before_run=false
 WORKDIR /app
 
 ENV NODE_ENV=production
+# Workspace packages ship raw .ts by default for local development. Node can't
+# strip types under node_modules, so resolve their compiled JS exports instead.
 ENV NODE_OPTIONS=--conditions=compiled
 
 COPY --from=build --chown=node:node /app .

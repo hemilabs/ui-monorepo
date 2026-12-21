@@ -8,7 +8,7 @@
     "portal/test-results",
     "subgraphs/**/*.ts",
     "!subgraphs/hemi-supply-indexer/src/**/*.ts",
-    "!subgraphs/hemi-supply-indexer/tests/**/*.ts",
+    "!subgraphs/hemi-supply-indexer/test/**/*.ts",
     "!subgraphs/hemi-supply-indexer/*.config.ts"
   ],
   "overrides": [
@@ -110,7 +110,7 @@
     },
     {
       "extends": ["bloq/node", "bloq/typescript", "prettier"],
-      "files": ["subgraphs/hemi-supply-indexer/{src,tests}/**/*.ts"],
+      "files": ["subgraphs/hemi-supply-indexer/{src,test}/**/*.ts"],
       "rules": {
         "arrow-body-style": ["warn", "as-needed"],
         "node/no-unsupported-features/es-syntax": [
@@ -122,7 +122,7 @@
       }
     },
     {
-      "files": ["subgraphs/hemi-supply-indexer/tests/**/*.ts"],
+      "files": ["subgraphs/hemi-supply-indexer/test/**/*.ts"],
       "rules": {
         "node/no-unpublished-import": ["error", { "allowModules": ["vitest"] }]
       }

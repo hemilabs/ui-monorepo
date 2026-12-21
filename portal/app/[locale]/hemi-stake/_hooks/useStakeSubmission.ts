@@ -129,7 +129,7 @@ export const useStakeSubmission = function ({
 
   const submit = function () {
     startStakingDashboardOperation({})
-    stake()
+    stake({ onError: () => setOperationRunning('idle') })
     if (needsApproval) {
       setOperationRunning('approving')
     } else {

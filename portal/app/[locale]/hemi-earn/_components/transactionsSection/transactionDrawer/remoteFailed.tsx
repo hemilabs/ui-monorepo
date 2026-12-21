@@ -74,11 +74,7 @@ export const RemoteFailedCta = function ({
 }) {
   const [, setTxDrawerQueryString] = useTxDrawerQueryString()
   const { category, show } = useRemoteFailedState(transaction)
-  const {
-    canDeposit,
-    isPending: isDepositGatePending,
-    reason,
-  } = useCanDepositForTransaction(transaction)
+  const depositGate = useCanDepositForTransaction(transaction)
 
   const on = redirectOnSign
     ? (emitter: EventEmitter<RetryRequestEvents>) =>
@@ -92,10 +88,9 @@ export const RemoteFailedCta = function ({
 
   const marker = remoteFailedSettlement(transaction.settlement)
   const { cancelOnly, retryBlocked } = resolveRecoveryActions({
-    canDeposit,
     category,
+    gate: depositGate,
     isDeposit: transaction.kind === 'DEPOSIT',
-    reason,
   })
   const retryConfig: RecoveryConfig = {
     idleKey: 'retry',
@@ -120,7 +115,7 @@ export const RemoteFailedCta = function ({
     c => c.mutation.isPending || (marker?.kind === c.kind && !marker.failed),
   )
 
-  if (!show || isDepositGatePending) {
+  if (!show) {
     return <>{fallback}</>
   }
 
@@ -155,13 +150,15 @@ export const RemoteFailedBanner = function ({
   const t = useTranslations('hemi-earn.transactions.banner')
   const tCommon = useTranslations('common')
   const { category, show } = useRemoteFailedState(transaction)
-  const { reason } = useCanDepositForTransaction(transaction)
+  const depositGate = useCanDepositForTransaction(transaction)
 
   if (!show || !transaction) {
     return null
   }
   const blockedDepositReason =
-    transaction.kind === 'DEPOSIT' ? reason : undefined
+    transaction.kind === 'DEPOSIT' && depositGate.kind === 'blocked'
+      ? depositGate.reason
+      : undefined
   const noteKey =
     blockedDepositReason && depositBlockReasons[blockedDepositReason].noteKey
   const suffix = transaction.kind === 'DEPOSIT' ? '-deposit' : ''

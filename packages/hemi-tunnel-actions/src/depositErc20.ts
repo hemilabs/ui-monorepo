@@ -145,6 +145,10 @@ const runDepositErc20 = ({
             : 'approve-transaction-reverted',
           approveReceipt,
         )
+
+        if (approveReceipt.status !== 'success') {
+          return
+        }
       }
 
       emitter.emit('pre-deposit')

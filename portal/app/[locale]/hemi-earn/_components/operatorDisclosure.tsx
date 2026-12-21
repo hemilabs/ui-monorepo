@@ -26,11 +26,13 @@ const supportLink = (chunks: ReactNode) => (
 
 export const OperatorBanner = function () {
   const t = useTranslations('hemi-earn.operator')
-  const { reason } = useCanDeposit({ vault: undefined })
+  const depositGate = useCanDeposit({ vault: undefined })
+  const isPaused =
+    depositGate.kind === 'blocked' && depositGate.reason === 'deposits-paused'
 
   return (
     <Banner>
-      {reason === 'deposits-paused' && (
+      {isPaused && (
         <p className="mb-3">
           {t.rich('deposits-paused-details', { link: supportLink })}
         </p>

@@ -34,6 +34,8 @@ export const getEpochStreams = async function (
     functionName: 'streamsForEpoch',
   })
 
+  // The Lens returns the whole stream registry and may return zero and cross-token rows.
+  // This action keeps only positive streams for the requested token.
   return streams
     .filter(
       stream =>

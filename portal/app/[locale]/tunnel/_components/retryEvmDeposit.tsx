@@ -61,7 +61,7 @@ const Retry = function ({
   const handleRetry = function (e: FormEvent) {
     e.preventDefault()
     setOperationStatus('depositing')
-    runDeposit()
+    runDeposit(undefined, { onError: () => setOperationStatus('failed') })
   }
 
   return (

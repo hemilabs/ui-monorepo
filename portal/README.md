@@ -27,8 +27,6 @@ Follow the steps in the [main README](../README.md). No extra actions are needed
 The environment variables are defined in the `.env` file at the root of the project.
 The prefix `VITE_` is required: Vite only exposes variables carrying it to the browser, and inlines them at build time. A few variables can be set locally (in a `.env.local`), in addition to the ones already defined in the `.env`.
 
-> If you have a `.env.local` from before the Vite migration, rename its keys from `NEXT_PUBLIC_` to `VITE_`. It is gitignored, so the rename does not reach it on its own, and a stale key is read as `undefined` without any warning.
-
 This is the list of all variables that can be configured:
 
 ```sh
@@ -80,7 +78,7 @@ SENTRY_ORG=<string> # Sentry organization slug
 SENTRY_PROJECT=<string> # Sentry project slug
 VITE_SENTRY_DSN=<dsn> # Sentry DSN. Also what enables the build-time plugin
 VITE_SENTRY_FILTER_KEY_ID=<string> # Application key used to tell first-party frames from third-party ones. The filtering is skipped when it does not reach the build
-VITE_SENTRY_RELEASE=<string> # Release name, in the "portal@yyyymmdd_sequence" format. Envelopes not matching it are rewritten
+VITE_SENTRY_RELEASE=<string> # Release name, in the "portal@yyyymmdd_sequence" format
 VITE_TRACES_SAMPLE_RATE=<number> # Ratio of transactions sampled for tracing. Ignored when not a number
 ```
 

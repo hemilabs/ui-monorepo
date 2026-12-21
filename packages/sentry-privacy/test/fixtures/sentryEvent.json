@@ -1,0 +1,252 @@
+{
+  "breadcrumbs": [
+    {
+      "category": "console",
+      "data": {
+        "arguments": ["Portal backend v4.3.0 running on port 3000"],
+        "logger": "console"
+      },
+      "level": "info",
+      "message": "Portal backend v4.3.0 running on port 3000",
+      "timestamp": 1766620800.0
+    }
+  ],
+  "contexts": {
+    "app": {
+      "app_memory": 100000000,
+      "app_start_time": "2025-12-25T00:00:00.000Z",
+      "free_memory": 300000000
+    },
+    "cloud_resource": {},
+    "culture": {
+      "locale": "en-US",
+      "timezone": "UTC"
+    },
+    "device": {
+      "arch": "x64",
+      "boot_time": "2025-11-27T00:00:00.000Z",
+      "cpu_description": "Example CPU",
+      "free_memory": 8000000000,
+      "memory_size": 16000000000,
+      "processor_count": 4,
+      "processor_frequency": 0
+    },
+    "os": {
+      "kernel_version": "6.12.113+",
+      "name": "Alpine Linux",
+      "os": "Alpine Linux 3.24.3\n",
+      "version": "3.24.3\n"
+    },
+    "runtime": {
+      "name": "node",
+      "runtime": "node v24.22.1",
+      "version": "v24.22.1"
+    },
+    "trace": {
+      "span_id": "0123456789abcdef",
+      "status": "unknown",
+      "trace_id": "0123456789abcdef0123456789abcdef"
+    }
+  },
+  "environment": "production",
+  "event_id": "abcdef0123456789abcdef0123456789",
+  "exception": {
+    "values": [
+      {
+        "mechanism": {
+          "handled": false,
+          "type": "auto.http.express"
+        },
+        "stacktrace": {
+          "frames": [
+            {
+              "colno": 27,
+              "context_line": "      const withdrawals = await getWithdrawals({ address, ...req.data })",
+              "filename": "/app/src/subgraphs/router.ts",
+              "in_app": true,
+              "lineno": 213,
+              "module": "src.subgraphs:router.ts",
+              "post_context": [
+                "      res.status(200).json({ withdrawals })",
+                "    },",
+                "  )",
+                "",
+                "  router.get("
+              ],
+              "pre_context": [
+                "",
+                "      const getWithdrawals =",
+                "        type === 'evm' ? getEvmWithdrawals : getBtcWithdrawals",
+                "",
+                "      // @ts-expect-error: req.data is populated by parseChainId and parseQueryParams"
+              ]
+            },
+            {
+              "colno": 5,
+              "filename": "node:internal/process/task_queues",
+              "function": "process.processTicksAndRejections",
+              "in_app": false,
+              "lineno": 104,
+              "module": "task_queues"
+            },
+            {
+              "colno": 7,
+              "context_line": "      checkGraphQLErrors(response)",
+              "filename": "/app/src/subgraphs/subgraph.ts",
+              "in_app": true,
+              "lineno": 190,
+              "module": "src.subgraphs:subgraph.ts",
+              "post_context": [
+                "      return response.data.btcWithdrawals.map(d => ({",
+                "        // The Subgraph lowercases all the addresses when saving, so better convert them",
+                "        // into checksum format to avoid errors when trying to get balances or other operations.",
+                "        // GraphQL also converts BigInt as strings",
+                "        ...d,"
+              ],
+              "pre_context": [
+                "    variables: { address, fromBlock, limit, orderBy, orderDirection, skip },",
+                "  }",
+                "",
+                "  return request<GetBtcWithdrawalsQueryResponse>(url, schema).then(",
+                "    function (response) {"
+              ]
+            },
+            {
+              "colno": 11,
+              "context_line": "    throw new UpstreamGraphQLError(`GraphQL Error: ${errorMessages}`)",
+              "filename": "/app/src/subgraphs/subgraph.ts",
+              "function": "checkGraphQLErrors",
+              "in_app": true,
+              "lineno": 92,
+              "module": "src.subgraphs:subgraph.ts",
+              "post_context": [
+                "  }",
+                "}",
+                "",
+                "/**",
+                " * Retrieves the Last indexed block by the subgraph for the given chain."
+              ],
+              "pre_context": [
+                "): asserts response is SuccessResponse<T> {",
+                "  // Check if response has errors",
+                "  if ('errors' in response && response.errors.length > 0) {",
+                "    // Extract error messages and join them",
+                "    const errorMessages = response.errors.map(e => e.message).join(', ')"
+              ]
+            }
+          ]
+        },
+        "type": "UpstreamGraphQLError",
+        "value": "GraphQL Error: Type `BtcWithdrawal` has no field `vault`"
+      }
+    ]
+  },
+  "level": "error",
+  "modules": {
+    "@sentry/core": "11.9.0",
+    "@sentry/node": "11.9.0",
+    "@total-typescript/ts-reset": "0.6.1",
+    "@tsconfig/node24": "24.0.3",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "config": "5.0.1",
+    "cors": "2.8.5",
+    "esplora-client": "1.2.0",
+    "express": "5.1.0",
+    "hemi-viem": "2.9.0",
+    "promise-mem": "1.0.4",
+    "promise-swr": "1.0.2",
+    "redis": "4.7.1",
+    "safe-async-fn": "1.0.0",
+    "tiny-fetch-json": "2.0.1",
+    "typescript": "5.8.3",
+    "ve-hemi-actions": "workspace:*",
+    "ve-hemi-epoch-rewards": "workspace:*",
+    "viem": "2.28.4",
+    "viem-erc20": "2.2.1",
+    "vitest": "5.0.1"
+  },
+  "platform": "node",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "accept-encoding": "gzip, br",
+      "accept-language": "en-US,en;q=0.9",
+      "cdn-loop": "cloudflare; loops=1",
+      "cf-connecting-ip": "2001:db8::1",
+      "cf-ipcity": "Example City",
+      "cf-ipcontinent": "EU",
+      "cf-ipcountry": "ZZ",
+      "cf-iplatitude": "12.34567",
+      "cf-iplongitude": "-76.54321",
+      "cf-postal-code": "00000",
+      "cf-ray": "0123456789abcdef-AAA",
+      "cf-region": "Example Region",
+      "cf-region-code": "EX",
+      "cf-timezone": "Etc/UTC",
+      "cf-visitor": "{\"scheme\":\"https\"}",
+      "host": "portal-api.hemi.xyz",
+      "origin": "https://app.hemi.xyz",
+      "priority": "u=1, i",
+      "referer": "https://app.hemi.xyz/",
+      "sec-fetch-dest": "empty",
+      "sec-fetch-mode": "cors",
+      "sec-fetch-site": "same-site",
+      "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "x-forwarded-for": "10.0.0.1",
+      "x-forwarded-host": "portal-api.hemi.xyz",
+      "x-forwarded-port": "443",
+      "x-forwarded-proto": "https",
+      "x-forwarded-server": "traefik-0000000000-aaaaa",
+      "x-real-ip": "10.0.0.1"
+    },
+    "method": "GET",
+    "query_string": "fromBlock=0&limit=100&skip=0",
+    "url": "https://portal-api.hemi.xyz/subgraphs/743111/withdrawals/0xabCDeF0123456789AbcdEf0123456789aBCDEF01/btc?fromBlock=0&limit=100&skip=0"
+  },
+  "sdk": {
+    "integrations": [
+      "EventFilters",
+      "FunctionToString",
+      "LinkedErrors",
+      "Dedupe",
+      "RequestData",
+      "NodeSystemError",
+      "ConversationId",
+      "Console",
+      "Http",
+      "NodeFetch",
+      "OnUncaughtException",
+      "OnUnhandledRejection",
+      "ContextLines",
+      "LocalVariablesAsync",
+      "Context",
+      "ChildProcess",
+      "WorkerThreads",
+      "ProcessSession",
+      "Modules",
+      "Express",
+      "Fastify",
+      "Hapi",
+      "Hono",
+      "Koa",
+      "Nitro",
+      "ConsoleLogs",
+      "SpanStreaming"
+    ],
+    "name": "sentry.javascript.node",
+    "packages": [
+      {
+        "name": "npm:@sentry/node",
+        "version": "11.9.0"
+      }
+    ],
+    "version": "11.9.0"
+  },
+  "server_name": "portal-api-0000000000-aaaaa",
+  "timestamp": 1767225600.0,
+  "transaction": "GET /subgraphs/743111/withdrawals/0xabCDeF0123456789AbcdEf0123456789aBCDEF01/btc",
+  "user": {
+    "ip_address": "10.0.0.1"
+  }
+}

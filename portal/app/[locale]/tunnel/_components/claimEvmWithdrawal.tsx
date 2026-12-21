@@ -22,6 +22,10 @@ export const ClaimEvmWithdrawal = function ({ withdrawal }: Props) {
       emitter.on('user-signed-finalize-error', () =>
         setOperationStatus('rejected'),
       )
+      emitter.on('finalize-failed', () => setOperationStatus('failed'))
+      emitter.on('finalize-failed-validation', () =>
+        setOperationStatus('failed'),
+      )
       emitter.on('finalize-transaction-succeeded', () =>
         setOperationStatus('idle'),
       )
@@ -40,7 +44,9 @@ export const ClaimEvmWithdrawal = function ({ withdrawal }: Props) {
   const handleClaim = function (e: FormEvent) {
     e.preventDefault()
     setOperationStatus('claiming')
-    claimWithdrawal()
+    claimWithdrawal(undefined, {
+      onError: () => setOperationStatus('failed'),
+    })
   }
 
   const getText = function () {

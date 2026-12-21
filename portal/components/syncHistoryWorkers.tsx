@@ -137,7 +137,12 @@ export const SyncHistoryWorkers = function () {
   const historyChainSync = []
 
   // We need to be ready or syncing to return workers
-  if (isConnected && address && ['ready', 'syncing'].includes(syncStatus)) {
+  if (
+    isConnected &&
+    address &&
+    history.address === address &&
+    ['ready', 'syncing'].includes(syncStatus)
+  ) {
     // Add workers for every pair L1-Hemi chain
     historyChainSync.push(
       ...remoteNetworks

@@ -19,7 +19,8 @@ import { Column } from './_components/column'
 import { ColumnHeader } from './_components/columnHeader'
 import { LoadingMoreIndicator } from './_components/loadingMoreIndicator'
 import { LoadingSkeletonRows } from './_components/loadingSkeletonRows'
-import { StaticRows } from './_components/staticRows'
+import { StaticColumn } from './_components/staticColumn'
+import { StaticTable } from './_components/staticTable'
 import { TableBodyContainer } from './_components/tableBodyContainer'
 import { VirtualRows } from './_components/virtualRows'
 import { useInfiniteScroll } from './_hooks/useInfiniteScroll'
@@ -204,86 +205,6 @@ function TableBody<TData>({
   )
 }
 
-type StaticTableBodyProps<TData> = {
-  bodyContainerClassName?: string
-  CellComponent: ComponentType<ComponentProps<'td'>>
-  headerScrollRef: RefObject<HTMLDivElement | null>
-  loading: boolean
-  onRowClick?: (row: TData) => void
-  onRowHover?: (index: number | null) => void
-  placeholder?: ReactNode
-  scrollRef: RefObject<HTMLDivElement | null>
-  skeletonRows: number
-  table: ReturnType<typeof useReactTable<TData>>
-  tableMinWidth: number
-}
-
-function StaticTableBody<TData>({
-  bodyContainerClassName,
-  CellComponent,
-  headerScrollRef,
-  loading,
-  onRowClick,
-  onRowHover,
-  placeholder,
-  scrollRef,
-  skeletonRows,
-  table,
-  tableMinWidth,
-}: StaticTableBodyProps<TData>) {
-  const { rows } = table.getRowModel()
-
-  const handleScroll: UIEventHandler<HTMLDivElement> = function (e) {
-    if (headerScrollRef.current) {
-      headerScrollRef.current.scrollLeft = e.currentTarget.scrollLeft
-    }
-  }
-
-  return (
-    <div
-      className={
-        bodyContainerClassName ??
-        '-mt-1.5 mb-1 overflow-hidden rounded-lg bg-white shadow-sm'
-      }
-    >
-      <div
-        className="overflow-x-auto"
-        onScroll={handleScroll}
-        ref={scrollRef}
-        style={{
-          scrollbarColor: '#d4d4d4 transparent',
-          scrollbarWidth: 'thin',
-        }}
-      >
-        {!placeholder ? (
-          <table
-            className="w-full border-separate border-spacing-0 whitespace-nowrap"
-            style={{ minWidth: `${tableMinWidth}px` }}
-          >
-            <tbody>
-              <LoadingSkeletonRows
-                CellComponent={CellComponent}
-                loading={loading}
-                rows={rows}
-                skeletonRows={skeletonRows}
-                table={table}
-              />
-              <StaticRows
-                CellComponent={CellComponent}
-                onRowClick={onRowClick}
-                onRowHover={onRowHover}
-                rows={rows}
-              />
-            </tbody>
-          </table>
-        ) : (
-          placeholder
-        )}
-      </div>
-    </div>
-  )
-}
-
 export type TableProps<TData> = {
   bodyContainerClassName?: string
   cellComponent?: ComponentType<ComponentProps<'td'>>
@@ -307,7 +228,7 @@ export type TableProps<TData> = {
 
 export function Table<TData>({
   bodyContainerClassName,
-  cellComponent: CellComponent = Column,
+  cellComponent,
   columns,
   containerClassName,
   data,
@@ -327,7 +248,6 @@ export function Table<TData>({
 }: TableProps<TData>) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const headerScrollRef = useRef<HTMLDivElement>(null)
-  const staticScrollRef = useRef<HTMLDivElement>(null)
   const { height, width } = useWindowSize()
 
   const hasVerticalBodyScrollbar = useScrollbarDetection({
@@ -383,10 +303,28 @@ export function Table<TData>({
   const heightClass = isVirtual ? ' h-full' : ''
   const rootClassName = containerClassName ?? `flex flex-col px-1${heightClass}`
 
+  if (!isVirtual) {
+    return (
+      <div className={rootClassName}>
+        <StaticTable
+          CellComponent={cellComponent ?? StaticColumn}
+          loading={loading}
+          onRowClick={onRowClick}
+          onRowHover={onRowHover}
+          placeholder={placeholder}
+          skeletonRows={skeletonRows}
+          table={table}
+        />
+      </div>
+    )
+  }
+
+  const CellComponent = cellComponent ?? Column
+
   return (
     <div className={rootClassName}>
       <TableHeader
-        bodyScrollRef={isVirtual ? scrollContainerRef : staticScrollRef}
+        bodyScrollRef={scrollContainerRef}
         fitContainer={fitToContainer}
         hasVerticalBodyScrollbar={hasVerticalBodyScrollbar}
         headerScrollRef={headerScrollRef}
@@ -395,40 +333,24 @@ export function Table<TData>({
         tableMinWidth={tableMinWidth}
         width={width}
       />
-      {isVirtual ? (
-        <TableBody
-          CellComponent={CellComponent}
-          bodyContainerClassName={bodyContainerClassName}
-          fetchMoreOnBottomReached={fetchMoreOnBottomReached}
-          headerScrollRef={headerScrollRef}
-          isFetching={isFetching}
-          loading={loading}
-          onRowClick={onRowClick}
-          onRowHover={onRowHover}
-          placeholder={placeholder}
-          rowSize={rowSize}
-          rowVirtualizer={rowVirtualizer}
-          scrollContainerRef={scrollContainerRef}
-          skeletonRows={skeletonRows}
-          table={table}
-          tableMinWidth={tableMinWidth}
-          virtualItems={virtualItems}
-        />
-      ) : (
-        <StaticTableBody
-          CellComponent={CellComponent}
-          bodyContainerClassName={bodyContainerClassName}
-          headerScrollRef={headerScrollRef}
-          loading={loading}
-          onRowClick={onRowClick}
-          onRowHover={onRowHover}
-          placeholder={placeholder}
-          scrollRef={staticScrollRef}
-          skeletonRows={skeletonRows}
-          table={table}
-          tableMinWidth={tableMinWidth}
-        />
-      )}
+      <TableBody
+        CellComponent={CellComponent}
+        bodyContainerClassName={bodyContainerClassName}
+        fetchMoreOnBottomReached={fetchMoreOnBottomReached}
+        headerScrollRef={headerScrollRef}
+        isFetching={isFetching}
+        loading={loading}
+        onRowClick={onRowClick}
+        onRowHover={onRowHover}
+        placeholder={placeholder}
+        rowSize={rowSize}
+        rowVirtualizer={rowVirtualizer}
+        scrollContainerRef={scrollContainerRef}
+        skeletonRows={skeletonRows}
+        table={table}
+        tableMinWidth={tableMinWidth}
+        virtualItems={virtualItems}
+      />
     </div>
   )
 }

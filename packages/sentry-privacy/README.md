@@ -1,0 +1,7 @@
+# Sentry privacy
+
+Shared address and transaction hash redaction for Sentry events. Import
+`scrubIdentifiers` for browser hooks, or spread `nodeSentryOptions` into a Node
+Sentry initialization to disable automatic data collection and scrub events,
+breadcrumbs, logs, metrics, spans and transactions. Build with `pnpm build`
+for the `compiled` export.

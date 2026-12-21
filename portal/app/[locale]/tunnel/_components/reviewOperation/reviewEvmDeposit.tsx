@@ -35,6 +35,16 @@ const getCallToAction = (deposit: EvmDepositOperation) =>
     <RetryEvmDeposit deposit={deposit} />
   ) : null
 
+const getApprovalStepStatus = function (depositStatus: EvmDepositStatusType) {
+  if (depositStatus === EvmDepositStatus.APPROVAL_TX_FAILED) {
+    return ProgressStatus.FAILED
+  }
+  if (depositStatus === EvmDepositStatus.APPROVAL_TX_PENDING) {
+    return ProgressStatus.PROGRESS
+  }
+  return ProgressStatus.COMPLETED
+}
+
 type Props = {
   deposit: EvmDepositOperation
   onClose: () => void
@@ -91,21 +101,20 @@ const ReviewContent = function ({
       />
     ),
     explorerChainId: deposit.l1ChainId,
-    fees:
-      depositStatus === EvmDepositStatus.APPROVAL_TX_PENDING
-        ? {
-            amount: formatUnits(
-              approvalTokenGasFees,
-              fromChain.nativeCurrency.decimals,
-            ),
-            isError: isApprovalTokenGasFeesError,
-            token: getNativeToken(fromChain.id),
-          }
-        : undefined,
-    status:
-      depositStatus >= EvmDepositStatus.APPROVAL_TX_COMPLETED
-        ? ProgressStatus.COMPLETED
-        : ProgressStatus.PROGRESS,
+    fees: [
+      EvmDepositStatus.APPROVAL_TX_FAILED,
+      EvmDepositStatus.APPROVAL_TX_PENDING,
+    ].includes(depositStatus)
+      ? {
+          amount: formatUnits(
+            approvalTokenGasFees,
+            fromChain.nativeCurrency.decimals,
+          ),
+          isError: isApprovalTokenGasFeesError,
+          token: getNativeToken(fromChain.id),
+        }
+      : undefined,
+    status: getApprovalStepStatus(depositStatus),
     txHash: deposit.approvalTxHash,
   })
 
@@ -113,6 +122,7 @@ const ReviewContent = function ({
     const statusMap: Partial<Record<EvmDepositStatusType, ProgressStatusType>> =
       {
         [EvmDepositStatus.APPROVAL_TX_COMPLETED]: ProgressStatus.READY,
+        [EvmDepositStatus.APPROVAL_TX_FAILED]: ProgressStatus.NOT_READY,
         [EvmDepositStatus.APPROVAL_TX_PENDING]: ProgressStatus.NOT_READY,
         [EvmDepositStatus.DEPOSIT_TX_CONFIRMED]: ProgressStatus.COMPLETED,
         [EvmDepositStatus.DEPOSIT_TX_FAILED]: ProgressStatus.FAILED,

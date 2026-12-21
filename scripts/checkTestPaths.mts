@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from 'fs'
 import { glob } from 'fs/promises'
 import path from 'path'
 
-// Checks that cover a whole workspace, not a single source file
+// Tests with no single source file in their workspace
 const exceptions = [
   'portal-backend/api/test/config.test.ts',
+  'portal-backend/api/test/sentryPrivacy.test.ts',
   'portal/test/imageDimensions.test.ts',
   'portal/test/locale.test.ts',
 ]

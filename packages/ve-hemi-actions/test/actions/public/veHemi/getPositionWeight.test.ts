@@ -2,9 +2,9 @@ import { zeroAddress } from 'viem'
 import { multicall } from 'viem/actions'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { veHemiAbi } from '../../../abi'
-import { getPositionWeight } from '../../../actions'
-import * as constants from '../../../constants'
+import { veHemiAbi } from '../../../../abi'
+import { getPositionWeight } from '../../../../actions'
+import * as constants from '../../../../constants'
 
 vi.mock('viem/actions')
 

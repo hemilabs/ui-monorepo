@@ -7,14 +7,14 @@ import { readContract } from 'viem/actions'
 import { hemi } from 'viem/chains'
 import { describe, expect, it, vi } from 'vitest'
 
-import { veHemiRewardsAbi } from '../../abi'
-import { getRewardPeriod } from '../../actions/public/getRewardPeriod'
+import { veHemiRewardsAbi } from '../../../abi'
+import { getRewardPeriod } from '../../../actions/public/getRewardPeriod'
 
 vi.mock('viem/actions', () => ({
   readContract: vi.fn(),
 }))
 
-vi.mock('../../constants', () => ({
+vi.mock('../../../constants', () => ({
   getVeHemiRewardsContractAddress: vi.fn(() => '0x123'),
 }))
 

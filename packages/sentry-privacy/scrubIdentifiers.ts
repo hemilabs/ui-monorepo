@@ -1,10 +1,13 @@
-import isPlainObject from 'lodash/isPlainObject'
+import isPlainObject from 'lodash/isPlainObject.js'
 
-const placeholder = '<address>'
+const addressPlaceholder = '<address>'
+const hashPlaceholder = '<hash>'
 
-// 0x + 40 hex chars, not followed by more hex, so tx hashes (0x + 64) are kept.
+// 0x + 40 hex chars, not followed by more hex.
 // No lookbehind is needed as "x" is not a hex char.
 const evmAddressRegex = /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g
+const transactionHashRegex =
+  /(?<=^|[^0-9a-fA-F]|%[0-9a-fA-F]{2})(?:0x)?[0-9a-fA-F]{64}(?![0-9a-fA-F])/g
 
 // BTC addresses must start after a non alphanumeric char, or after a
 // percent-encoded char (such as "%2F" in URLs), which is kept in the output.
@@ -39,12 +42,13 @@ const skippedKeys = ['debug_meta', 'sdkProcessingMetadata', 'stacktrace']
 
 const scrubString = (value: string) =>
   value
-    .replace(evmAddressRegex, placeholder)
-    .replace(bech32AddressRegex, placeholder)
+    .replace(transactionHashRegex, hashPlaceholder)
+    .replace(evmAddressRegex, addressPlaceholder)
+    .replace(bech32AddressRegex, addressPlaceholder)
     // Sentry trace ids are 32 hex chars, which may also be valid base58, so
     // keep any match made only of hex chars.
     .replace(base58AddressRegex, match =>
-      hexOnlyRegex.test(match) ? match : placeholder,
+      hexOnlyRegex.test(match) ? match : addressPlaceholder,
     )
 
 // Appends a numeric suffix to the key until it does not collide with any used
@@ -108,7 +112,7 @@ function scrubValue(value: unknown, copies: WeakMap<object, unknown>) {
   return value
 }
 
-// Replaces any EVM or BTC address found in the strings of the value with a
+// Replaces EVM or BTC addresses and transaction hashes in strings with a
 // placeholder, walking arrays and plain objects. It does not mutate the value.
-export const scrubAddresses = <T>(value: T) =>
+export const scrubIdentifiers = <T>(value: T) =>
   scrubValue(value, new WeakMap()) as T

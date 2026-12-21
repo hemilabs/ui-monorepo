@@ -11,6 +11,7 @@ ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile --filter vaults-monitor-cron...
+RUN pnpm --filter "vaults-monitor-cron^..." run build
 # --legacy: this workspace doesn't set inject-workspace-packages, which pnpm v10's
 # default deploy now requires.
 RUN pnpm deploy --filter=vaults-monitor-cron --prod --legacy /app
@@ -38,6 +39,9 @@ ENV pnpm_config_verify_deps_before_run=false
 WORKDIR /app
 
 ENV NODE_ENV=production
+# Workspace packages ship raw .ts by default for local development. Node can't
+# strip types under node_modules, so resolve their compiled JS exports instead.
+ENV NODE_OPTIONS=--conditions=compiled
 
 COPY --from=build --chown=node:node /app .
 

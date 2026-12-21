@@ -1,7 +1,8 @@
 // Sentry event, span and breadcrumb fields are snake_case
 /* eslint-disable camelcase */
-import { scrubAddresses } from 'utils/scrubAddresses'
 import { describe, expect, it } from 'vitest'
+
+import { scrubIdentifiers } from '../scrubIdentifiers.ts'
 
 const checksummedAddress = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
 const lowercaseAddress = '0xfb6916095ca1df60bb79ce92ce3ea74c37c5d359'
@@ -22,45 +23,72 @@ const p2shTestnet = '2N2JD6wb56AFK4JsCN5uMPo3TWLGdChJEHY'
 // 32 hex chars, starts with "1" and has no "0", so it is valid base58
 const traceId = '1a2b3c4d5e6f7a8b9c1d2e3f4a5b6c7d'
 
-describe('utils/scrubAddresses', function () {
+describe('scrubIdentifiers', function () {
   describe('EVM addresses', function () {
     it('should replace a checksummed address in a portal API URL', function () {
-      expect(scrubAddresses(`https://api/locks/${checksummedAddress}`)).toBe(
+      expect(scrubIdentifiers(`https://api/locks/${checksummedAddress}`)).toBe(
         'https://api/locks/<address>',
       )
     })
 
     it('should replace a lowercase address in a portal API URL', function () {
       expect(
-        scrubAddresses(`https://api/earn-requests/${lowercaseAddress}`),
+        scrubIdentifiers(`https://api/earn-requests/${lowercaseAddress}`),
       ).toBe('https://api/earn-requests/<address>')
     })
 
     it('should replace the address in the subgraph deposits URL', function () {
       expect(
-        scrubAddresses(`https://api/subgraphs/1/deposits/${lowercaseAddress}`),
+        scrubIdentifiers(
+          `https://api/subgraphs/1/deposits/${lowercaseAddress}`,
+        ),
       ).toBe('https://api/subgraphs/1/deposits/<address>')
     })
 
     it('should replace the address in the withdrawals URL', function () {
       expect(
-        scrubAddresses(`https://api/withdrawals/${checksummedAddress}/evm`),
+        scrubIdentifiers(`https://api/withdrawals/${checksummedAddress}/evm`),
       ).toBe('https://api/withdrawals/<address>/evm')
     })
 
-    it('should keep a tx hash unchanged', function () {
-      expect(scrubAddresses(`tx ${txHash}`)).toBe(`tx ${txHash}`)
+    it('should redact transaction hashes with and without a prefix', function () {
+      expect(scrubIdentifiers(`/${txHash}/${txHash.slice(2)}`)).toBe(
+        '/<hash>/<hash>',
+      )
+      expect(scrubIdentifiers(txHash.toUpperCase().replace('0X', '0x'))).toBe(
+        '<hash>',
+      )
+    })
+
+    it('should redact a bare transaction hash after an encoded slash', function () {
+      expect(scrubIdentifiers(`%2F${txHash.slice(2)}`)).toBe('%2F<hash>')
+    })
+
+    it('should redact a prefixed transaction hash after an encoded colon', function () {
+      expect(scrubIdentifiers(`%3a${txHash}`)).toBe('%3a<hash>')
+    })
+
+    it('should keep hex ids and incomplete or oversized hashes', function () {
+      ;[16, 32, 63, 65].forEach(function (length) {
+        const value = 'a'.repeat(length)
+        expect(scrubIdentifiers(value)).toBe(value)
+        expect(scrubIdentifiers(`0x${value}`)).toBe(`0x${value}`)
+      })
+      expect(scrubIdentifiers(`a${txHash.slice(2)}`)).toBe(
+        `a${txHash.slice(2)}`,
+      )
+      expect(scrubIdentifiers(`${txHash}a`)).toBe(`${txHash}a`)
     })
 
     it('should replace several addresses in one string', function () {
       const message = `Transaction failed.\nfrom: ${checksummedAddress}\nto: ${lowercaseAddress}\nhash: ${txHash}`
-      expect(scrubAddresses(message)).toBe(
-        `Transaction failed.\nfrom: <address>\nto: <address>\nhash: ${txHash}`,
+      expect(scrubIdentifiers(message)).toBe(
+        'Transaction failed.\nfrom: <address>\nto: <address>\nhash: <hash>',
       )
     })
 
     it('should replace an address that follows a URL-encoded slash', function () {
-      expect(scrubAddresses(`https://x/?path=%2F${lowercaseAddress}`)).toBe(
+      expect(scrubIdentifiers(`https://x/?path=%2F${lowercaseAddress}`)).toBe(
         'https://x/?path=%2F<address>',
       )
     })
@@ -69,99 +97,99 @@ describe('utils/scrubAddresses', function () {
   describe('BTC addresses', function () {
     it('should replace a bech32 mainnet address in a mempool.space URL', function () {
       expect(
-        scrubAddresses(
+        scrubIdentifiers(
           `https://mempool.space/api/address/${bech32Mainnet}/txs`,
         ),
       ).toBe('https://mempool.space/api/address/<address>/txs')
     })
 
     it('should replace a taproot address', function () {
-      expect(scrubAddresses(`address ${bech32Taproot}`)).toBe(
+      expect(scrubIdentifiers(`address ${bech32Taproot}`)).toBe(
         'address <address>',
       )
     })
 
     it('should replace a bech32 testnet address', function () {
       expect(
-        scrubAddresses(
+        scrubIdentifiers(
           `https://mempool.space/testnet/api/address/${bech32Testnet}/utxo`,
         ),
       ).toBe('https://mempool.space/testnet/api/address/<address>/utxo')
     })
 
     it('should replace a bech32 regtest address', function () {
-      expect(scrubAddresses(`address ${bech32Regtest}`)).toBe(
+      expect(scrubIdentifiers(`address ${bech32Regtest}`)).toBe(
         'address <address>',
       )
     })
 
     it('should replace base58 P2PKH and P2SH mainnet addresses', function () {
-      expect(scrubAddresses(`${p2pkhMainnet} and ${p2shMainnet}`)).toBe(
+      expect(scrubIdentifiers(`${p2pkhMainnet} and ${p2shMainnet}`)).toBe(
         '<address> and <address>',
       )
     })
 
     it('should replace base58 testnet addresses', function () {
       expect(
-        scrubAddresses(`${p2pkhTestnetM}/${p2pkhTestnetN}/${p2shTestnet}`),
+        scrubIdentifiers(`${p2pkhTestnetM}/${p2pkhTestnetN}/${p2shTestnet}`),
       ).toBe('<address>/<address>/<address>')
     })
 
     it('should replace a bech32 address that follows a URL-encoded slash', function () {
-      expect(scrubAddresses(`https://x/?path=%2F${bech32Mainnet}`)).toBe(
+      expect(scrubIdentifiers(`https://x/?path=%2F${bech32Mainnet}`)).toBe(
         'https://x/?path=%2F<address>',
       )
     })
 
     it('should replace a base58 address that follows a URL-encoded slash', function () {
-      expect(scrubAddresses(`https://x/?path=%2F${p2pkhMainnet}`)).toBe(
+      expect(scrubIdentifiers(`https://x/?path=%2F${p2pkhMainnet}`)).toBe(
         'https://x/?path=%2F<address>',
       )
     })
 
     it('should replace BTC addresses that follow a lowercase URL-encoded char', function () {
       expect(
-        scrubAddresses(`path=%2f${bech32Testnet}&to=%3a${p2shMainnet}`),
+        scrubIdentifiers(`path=%2f${bech32Testnet}&to=%3a${p2shMainnet}`),
       ).toBe('path=%2f<address>&to=%3a<address>')
     })
 
     it('should keep the URL-encoded char before a 33 chars base58 address', function () {
       const shortP2pkh = '1BoatSLRHtKNngkdXEeobR76b53LETtpy'
-      expect(scrubAddresses(`x=%2F${shortP2pkh}&y=%3A${shortP2pkh}`)).toBe(
+      expect(scrubIdentifiers(`x=%2F${shortP2pkh}&y=%3A${shortP2pkh}`)).toBe(
         'x=%2F<address>&y=%3A<address>',
       )
     })
 
     it('should replace a base58 address right after a bare percent sign', function () {
-      expect(scrubAddresses('50%1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2')).toBe(
+      expect(scrubIdentifiers('50%1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2')).toBe(
         '50%<address>',
       )
     })
 
     it('should replace a P2SH address right after a bare percent sign', function () {
-      expect(scrubAddresses(`50%${p2shMainnet}`)).toBe('50%<address>')
+      expect(scrubIdentifiers(`50%${p2shMainnet}`)).toBe('50%<address>')
     })
 
     it('should replace a bech32 address right after a bare percent sign', function () {
       expect(
-        scrubAddresses('fee 1%bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq'),
+        scrubIdentifiers('fee 1%bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq'),
       ).toBe('fee 1%<address>')
     })
 
     it('should keep BTC addresses glued to an alphanumeric char', function () {
-      expect(scrubAddresses(`x${bech32Mainnet} x${p2pkhMainnet}`)).toBe(
+      expect(scrubIdentifiers(`x${bech32Mainnet} x${p2pkhMainnet}`)).toBe(
         `x${bech32Mainnet} x${p2pkhMainnet}`,
       )
     })
 
     it('should keep BTC addresses after a hex pair with no percent sign', function () {
-      expect(scrubAddresses(`2F${bech32Mainnet} 2F${p2pkhMainnet}`)).toBe(
+      expect(scrubIdentifiers(`2F${bech32Mainnet} 2F${p2pkhMainnet}`)).toBe(
         `2F${bech32Mainnet} 2F${p2pkhMainnet}`,
       )
     })
 
     it('should keep a 32 hex chars trace id that is valid base58', function () {
-      expect(scrubAddresses(`sentry-trace ${traceId}-1`)).toBe(
+      expect(scrubIdentifiers(`sentry-trace ${traceId}-1`)).toBe(
         `sentry-trace ${traceId}-1`,
       )
     })
@@ -169,16 +197,16 @@ describe('utils/scrubAddresses', function () {
 
   describe('non-string values', function () {
     it('should return numbers, booleans, null and undefined unchanged', function () {
-      expect(scrubAddresses(42)).toBe(42)
-      expect(scrubAddresses(true)).toBe(true)
-      expect(scrubAddresses(false)).toBe(false)
-      expect(scrubAddresses(null)).toBe(null)
-      expect(scrubAddresses(undefined)).toBe(undefined)
+      expect(scrubIdentifiers(42)).toBe(42)
+      expect(scrubIdentifiers(true)).toBe(true)
+      expect(scrubIdentifiers(false)).toBe(false)
+      expect(scrubIdentifiers(null)).toBe(null)
+      expect(scrubIdentifiers(undefined)).toBe(undefined)
     })
 
     it('should keep non-string primitives inside objects', function () {
       expect(
-        scrubAddresses({
+        scrubIdentifiers({
           count: 3,
           empty: null,
           enabled: false,
@@ -232,7 +260,7 @@ describe('utils/scrubAddresses', function () {
         tags: { network: 'mainnet' },
       }
 
-      expect(scrubAddresses(event)).toEqual({
+      expect(scrubIdentifiers(event)).toEqual({
         breadcrumbs: [
           {
             category: 'fetch',
@@ -265,7 +293,7 @@ describe('utils/scrubAddresses', function () {
         },
         extra: {
           account: '<address>',
-          addresses: ['<address>', txHash],
+          addresses: ['<address>', '<hash>'],
         },
         message: 'HTTP Client Error with status code: 500 for <address>',
         request: {
@@ -287,7 +315,7 @@ describe('utils/scrubAddresses', function () {
         trace_id: traceId,
       }
 
-      expect(scrubAddresses(span)).toEqual({
+      expect(scrubIdentifiers(span)).toEqual({
         data: {
           'http.url': 'https://mempool.space/api/address/<address>/txs',
           'url': 'https://mempool.space/api/address/<address>/txs',
@@ -301,7 +329,7 @@ describe('utils/scrubAddresses', function () {
 
     it('should scrub object keys that are addresses', function () {
       expect(
-        scrubAddresses({
+        scrubIdentifiers({
           balances: { [bech32Mainnet]: 2 },
           [checksummedAddress]: { balance: '1' },
         }),
@@ -313,19 +341,19 @@ describe('utils/scrubAddresses', function () {
 
     it('should scrub an address key without losing a sibling value', function () {
       expect(
-        scrubAddresses({ [checksummedAddress]: `owner ${lowercaseAddress}` }),
+        scrubIdentifiers({ [checksummedAddress]: `owner ${lowercaseAddress}` }),
       ).toEqual({ '<address>': 'owner <address>' })
     })
 
     it('should keep every entry when several keys are addresses', function () {
       expect(
-        scrubAddresses({ [checksummedAddress]: 1, [lowercaseAddress]: 2 }),
+        scrubIdentifiers({ [checksummedAddress]: 1, [lowercaseAddress]: 2 }),
       ).toEqual({ '<address>': 1, '<address>#2': 2 })
     })
 
     it('should suffix colliding keys that only partially hold an address', function () {
       expect(
-        scrubAddresses({
+        scrubIdentifiers({
           [`balance_${checksummedAddress}`]: 1,
           [`balance_${lowercaseAddress}`]: 2,
           [`balance_${bech32Mainnet}`]: 3,
@@ -339,7 +367,7 @@ describe('utils/scrubAddresses', function () {
 
     it('should not overwrite an existing placeholder key', function () {
       expect(
-        scrubAddresses(
+        scrubIdentifiers(
           Object.fromEntries([
             [checksummedAddress, 1],
             ['<address>', 'x'],
@@ -349,7 +377,7 @@ describe('utils/scrubAddresses', function () {
     })
 
     it('should scrub nested values under colliding address keys', function () {
-      const result = scrubAddresses({
+      const result = scrubIdentifiers({
         [checksummedAddress]: { owner: lowercaseAddress },
         [lowercaseAddress]: [bech32Mainnet, { [p2pkhMainnet]: true }],
       })
@@ -367,7 +395,7 @@ describe('utils/scrubAddresses', function () {
     })
 
     it('should scrub top-level arrays', function () {
-      expect(scrubAddresses([checksummedAddress, 'ok', 1])).toEqual([
+      expect(scrubIdentifiers([checksummedAddress, 'ok', 1])).toEqual([
         '<address>',
         'ok',
         1,
@@ -381,7 +409,7 @@ describe('utils/scrubAddresses', function () {
       const debugMeta = { images: [{ code_file: `/${lowercaseAddress}` }] }
       const sdkProcessingMetadata = { request: { url: `/${p2pkhMainnet}` } }
 
-      const result = scrubAddresses({
+      const result = scrubIdentifiers({
         debug_meta: debugMeta,
         exception: {
           values: [{ stacktrace, value: `from ${checksummedAddress}` }],
@@ -411,7 +439,7 @@ describe('utils/scrubAddresses', function () {
         message: `from ${checksummedAddress}`,
       }
 
-      const result = scrubAddresses(input)
+      const result = scrubIdentifiers(input)
 
       expect(result).not.toBe(input)
       expect(result.extra).not.toBe(input.extra)
@@ -431,7 +459,7 @@ describe('utils/scrubAddresses', function () {
       list.push(list)
       input.list = list
 
-      const result = scrubAddresses(input) as Record<string, unknown>
+      const result = scrubIdentifiers(input) as Record<string, unknown>
 
       expect(result.url).toBe('/locks/<address>')
       expect(result.self).toBe(result)

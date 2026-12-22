@@ -1,5 +1,5 @@
+import { useDepositBitcoin } from 'app/[locale]/tunnel/_hooks/useBtcTunnel'
 import { Button } from 'components/button'
-import { useDepositBitcoin } from 'hooks/useBtcTunnel'
 import { useUmami } from 'hooks/useUmami'
 import { type FormEvent, useEffect, useState } from 'react'
 import { BtcDepositOperation, BtcDepositStatus } from 'types/tunnel'

@@ -1,5 +1,5 @@
+import { useWithdrawBitcoin } from 'app/[locale]/tunnel/_hooks/useBtcTunnel'
 import { Button } from 'components/button'
-import { useWithdrawBitcoin } from 'hooks/useBtcTunnel'
 import { type FormEvent, useEffect, useState } from 'react'
 import { ToBtcWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'

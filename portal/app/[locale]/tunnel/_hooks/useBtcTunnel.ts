@@ -4,6 +4,12 @@ import { useTunnelOperation } from 'app/[locale]/tunnel/_hooks/useTunnelOperatio
 import { BtcChain } from 'btc-wallet/chains'
 import { useAccount as useBtcAccount } from 'btc-wallet/hooks/useAccount'
 import { Satoshis } from 'btc-wallet/unisat'
+import { useBitcoin } from 'hooks/useBitcoin'
+import { useBtcDeposits } from 'hooks/useBtcDeposits'
+import { useBtcWithdrawals } from 'hooks/useBtcWithdrawals'
+import { useHemi } from 'hooks/useHemi'
+import { useHemiClient, useHemiWalletClient } from 'hooks/useHemiClient'
+import { useTunnelHistory } from 'hooks/useTunnelHistory'
 import { useCallback, useEffect } from 'react'
 import {
   BtcDepositOperation,
@@ -29,12 +35,6 @@ import {
   useWaitForTransactionReceipt as useWaitForEvmTransactionReceipt,
 } from 'wagmi'
 
-import { useBitcoin } from './useBitcoin'
-import { useBtcDeposits } from './useBtcDeposits'
-import { useBtcWithdrawals } from './useBtcWithdrawals'
-import { useHemi } from './useHemi'
-import { useHemiClient, useHemiWalletClient } from './useHemiClient'
-import { useTunnelHistory } from './useTunnelHistory'
 import { useWaitForTransactionReceipt as useWaitForBtcTransactionReceipt } from './useWaitForTransactionReceipt'
 
 export const useConfirmBitcoinDeposit = function (

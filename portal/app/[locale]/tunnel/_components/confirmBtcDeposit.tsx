@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useConfirmBitcoinDeposit } from 'app/[locale]/tunnel/_hooks/useBtcTunnel'
 import { Button } from 'components/button'
 import { useBitcoinBalance } from 'hooks/useBitcoinBalance'
-import { useConfirmBitcoinDeposit } from 'hooks/useBtcTunnel'
 import { useTunnelHistory } from 'hooks/useTunnelHistory'
 import { useUmami } from 'hooks/useUmami'
 import { type FormEvent, useEffect, useState } from 'react'

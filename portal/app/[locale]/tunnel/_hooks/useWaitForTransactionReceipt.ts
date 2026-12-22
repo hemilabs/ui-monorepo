@@ -2,9 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useAccount } from 'btc-wallet/hooks/useAccount'
 import { type BtcTransaction } from 'btc-wallet/unisat'
 import { isChainIdSupported } from 'btc-wallet/utils/chains'
+import { useNetworkType } from 'hooks/useNetworkType'
 import { createBtcApi } from 'utils/btcApi'
-
-import { useNetworkType } from './useNetworkType'
 
 type Args = {
   txId: BtcTransaction | undefined

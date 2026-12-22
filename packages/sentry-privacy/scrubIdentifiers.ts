@@ -11,7 +11,7 @@ const oversizedHexValueRegex = /0x[0-9a-fA-F]{65,}/g
 const transactionHashRegex =
   /(?<=^|[^0-9a-fA-F]|%[0-9a-fA-F]{2})(?:0x)?[0-9a-fA-F]{64}(?![0-9a-fA-F])/g
 const ensNameRegex =
-  /(?<![^\s/?#&=:@"'`<>(){}[\],])(?:[^\s/?#&=:@"'`<>(){}[\],.]+\.)+eth(?![a-z0-9-])/gi
+  /(?<![^\s/?#&=:@"'`<>(){}[\],])(?:[^\s/?#&=:@"'`<>(){}[\],.]+\.)+eth(?![\w-])/gi
 const eucLiPathRegex = /(https?:\/\/euc\.li)\/[^?#\s"'<>]*/gi
 
 // BTC addresses must start after a non alphanumeric char, or after a

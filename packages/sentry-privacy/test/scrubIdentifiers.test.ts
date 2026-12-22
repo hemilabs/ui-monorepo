@@ -124,6 +124,17 @@ describe('scrubIdentifiers', function () {
       )
     })
 
+    it.each(['window.ethereum.eth_requestAccounts', 'provider.eth_call'])(
+      'should keep wallet method name %s',
+      function (value) {
+        expect(scrubIdentifiers(value)).toBe(value)
+      },
+    )
+
+    it('should redact .eth names followed by punctuation', function () {
+      expect(scrubIdentifiers('Resolved alice.eth.')).toBe('Resolved <ens>.')
+    })
+
     it('should redact the whole euc.li path', function () {
       expect(scrubIdentifiers('https://euc.li/alice/nested-name?chain=1')).toBe(
         'https://euc.li/<ens>?chain=1',

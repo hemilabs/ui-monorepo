@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react'
 import { ExploreLayout } from 'app/[locale]/explore/layout'
 import { ExplorePage } from 'app/[locale]/explore/page'
 import { GetStartedLayout } from 'app/[locale]/get-started/layout'
@@ -31,10 +30,6 @@ import {
   useLocation,
 } from 'react-router'
 import { type RouteDefinition, type RouteId, routes } from 'utils/routes'
-
-// Without this the route tree never reaches Sentry, and every transaction is
-// named after the raw pathname instead of the pattern it matched.
-const SentryRoutes = Sentry.wrapReactRouterRouting(Routes)
 
 const loadStakeDashboardPage = () =>
   import('app/[locale]/stake/dashboard/page').then(mod => ({
@@ -173,7 +168,7 @@ export const App = () => (
   >
     <BrowserRouter>
       <NuqsAdapter>
-        <SentryRoutes>{renderRoutes(routes)}</SentryRoutes>
+        <Routes>{renderRoutes(routes)}</Routes>
       </NuqsAdapter>
     </BrowserRouter>
   </ErrorBoundary>

@@ -2,10 +2,10 @@ import { zeroAddress } from 'viem'
 import { multicall, readContract } from 'viem/actions'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { veHemiAbi } from '../../../abi'
-import { getPositionsVotingPowerSum } from '../../../actions/public/veHemi'
-import * as constants from '../../../constants'
-import { veHemiVoteDelegationAbi } from '../../../voteDelegationAbi'
+import { veHemiAbi } from '../../../../abi'
+import { getPositionsVotingPowerSum } from '../../../../actions/public/veHemi'
+import * as constants from '../../../../constants'
+import { veHemiVoteDelegationAbi } from '../../../../voteDelegationAbi'
 
 vi.mock('viem/actions')
 

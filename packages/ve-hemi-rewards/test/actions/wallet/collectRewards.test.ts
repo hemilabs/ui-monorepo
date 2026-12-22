@@ -8,16 +8,16 @@ import {
 import { waitForTransactionReceipt, writeContract } from 'viem/actions'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-import { veHemiRewardsAbi } from '../../abi'
+import { veHemiRewardsAbi } from '../../../abi'
 import {
   collectAllRewards,
   encodeCollectAllRewards,
-} from '../../actions/wallet/collectRewards'
-import { getVeHemiRewardsContractAddress } from '../../constants'
+} from '../../../actions/wallet/collectRewards'
+import { getVeHemiRewardsContractAddress } from '../../../constants'
 
 vi.mock('to-promise-event')
 vi.mock('viem/actions')
-vi.mock('../../constants')
+vi.mock('../../../constants')
 
 describe('collectAllRewards', function () {
   const mockAccount: Address = '0xabcdefabcdefabcdefabcdefabcdefabcdefabcd'

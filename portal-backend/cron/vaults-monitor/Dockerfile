@@ -24,6 +24,8 @@ RUN apk update
 RUN apk add --upgrade openssl=3.5.10-r0
 # https://scout.docker.com/v/CVE-2026-4738
 RUN apk add --upgrade zlib=1.4-r0
+# https://scout.docker.com/v/CVE-2026-124747
+RUN apk add --upgrade busybox=1.37.0-r35
 RUN corepack enable
 # npm is unused at runtime (the app uses pnpm); removing it shrinks the image
 # and eliminates its transitive vulnerabilities (e.g. sigstore).

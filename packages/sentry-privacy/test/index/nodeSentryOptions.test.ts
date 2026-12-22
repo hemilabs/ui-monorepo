@@ -1,7 +1,7 @@
 /* eslint-disable camelcase -- Sentry event fields use snake_case */
 import { describe, expect, it } from 'vitest'
 
-import { nodeSentryOptions } from '../index.ts'
+import { nodeSentryOptions } from '../../index.ts'
 
 const address = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
 const hash = '88df016429689c079f3b2f6ad39fa052532c56795b733da78a91ebe6a713944b'

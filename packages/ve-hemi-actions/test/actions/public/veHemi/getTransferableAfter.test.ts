@@ -2,9 +2,9 @@ import { hemi } from 'hemi-viem'
 import { multicall } from 'viem/actions'
 import { describe, expect, it, vi } from 'vitest'
 
-import { veHemiAbi } from '../../../abi'
-import { getTransferableAfter } from '../../../actions/public/veHemi'
-import { getVeHemiContractAddress } from '../../../constants'
+import { veHemiAbi } from '../../../../abi'
+import { getTransferableAfter } from '../../../../actions/public/veHemi'
+import { getVeHemiContractAddress } from '../../../../constants'
 
 vi.mock('viem/actions')
 

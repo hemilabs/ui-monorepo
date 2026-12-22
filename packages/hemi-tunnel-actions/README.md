@@ -10,6 +10,31 @@ The deposit and initiate actions take the L1 and L2 chains as viem `Chain` objec
 
 The prove and finalize actions take no chains: they read them from their clients, so `l1WalletClient`, `l1PublicClient` and `l2PublicClient` must have `chain` set.
 
+## Usage
+
+```ts
+import { hemi } from 'hemi-viem'
+import { depositEth } from 'hemi-tunnel-actions'
+import { parseEther } from 'viem'
+import { mainnet } from 'viem/chains'
+
+const { emitter, promise } = depositEth({
+  account,
+  amount: parseEther('0.1'),
+  l1Chain: mainnet,
+  l1PublicClient,
+  l1WalletClient,
+  l2Chain: hemi,
+})
+
+emitter.on('deposit-failed-validation', reason => console.error(reason))
+emitter.on('deposit-transaction-succeeded', receipt =>
+  console.log('Deposited in', receipt.transactionHash),
+)
+
+await promise
+```
+
 ## Exports
 
 Each action returns `{ emitter, promise }`: the emitter reports every step of the transaction, and the promise settles when the action ends.

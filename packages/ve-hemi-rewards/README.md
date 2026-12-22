@@ -13,6 +13,27 @@ This is the original rewards contract. The per-epoch rewards contract has its ow
 
 `getVeHemiRewardsContractAddress` throws on any other chain. Every action reads the chain from its client, so the client must have `chain` set.
 
+## Usage
+
+```ts
+import { collectAllRewards } from 've-hemi-rewards/actions'
+
+const { emitter, promise } = collectAllRewards({
+  account,
+  tokenId,
+  walletClient,
+})
+
+emitter.on('collect-all-rewards-failed-validation', reason =>
+  console.error(reason),
+)
+emitter.on('collect-all-rewards-transaction-succeeded', receipt =>
+  console.log('Collected in', receipt.transactionHash),
+)
+
+await promise
+```
+
 ## Exports
 
 From `ve-hemi-rewards`:

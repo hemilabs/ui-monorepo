@@ -13,6 +13,28 @@ Each position is an NFT identified by its `tokenId`.
 
 `getVeHemiContractAddress` throws on any other chain. Every action reads the chain from its client, so the client must have `chain` set.
 
+## Usage
+
+```ts
+import { getLockEvent, MaxLockDurationSeconds } from 've-hemi-actions'
+import { createLock } from 've-hemi-actions/actions'
+import { parseEther } from 'viem'
+
+const { emitter, promise } = createLock({
+  account,
+  amount: parseEther('100'),
+  lockDurationInSeconds: MaxLockDurationSeconds,
+  walletClient,
+})
+
+emitter.on('lock-creation-failed-validation', reason => console.error(reason))
+emitter.on('lock-creation-transaction-succeeded', function (receipt) {
+  console.log('Locked as', getLockEvent(receipt)?.tokenId)
+})
+
+await promise
+```
+
 ## Exports
 
 From `ve-hemi-actions`:

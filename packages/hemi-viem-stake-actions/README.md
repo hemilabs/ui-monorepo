@@ -13,6 +13,38 @@ It is a different contract from veHEMI, whose actions live in [`ve-hemi-actions`
 
 The actions read the address from the client's `chain`, so the client must have one of these chains set.
 
+## Usage
+
+```ts
+import { hemi } from 'hemi-viem'
+import {
+  hemiPublicStakeActions,
+  hemiWalletStakeActions,
+} from 'hemi-viem-stake-actions'
+import { createPublicClient, createWalletClient, custom, http } from 'viem'
+
+const publicClient = createPublicClient({
+  chain: hemi,
+  transport: http(),
+}).extend(hemiPublicStakeActions())
+const walletClient = createWalletClient({
+  chain: hemi,
+  transport: custom(window.ethereum),
+}).extend(hemiWalletStakeActions())
+
+const hash = await walletClient.stakeERC20Token({
+  amount,
+  forAccount: account,
+  tokenAddress,
+})
+await publicClient.waitForTransactionReceipt({ hash })
+
+const staked = await publicClient.stakedBalance({
+  address: account,
+  tokenAddress,
+})
+```
+
 ## Exports
 
 From `hemi-viem-stake-actions`:

@@ -94,7 +94,7 @@ const transaction = function (
     })
   }
   return {
-    status: { blockTime, confirmed },
+    status: confirmed ? { blockTime, confirmed } : { confirmed },
     txId,
     vin: [{ prevout: { scriptpubkeyAddress: 'bc1sender' } }],
     vout,
@@ -299,11 +299,11 @@ describe('createBitcoinSync', function () {
 
       expect(
         savedOf(saveHistory, 'sync-deposits')[0].content.map(
-          ({ status }) => status,
+          ({ status, timestamp }) => ({ status, timestamp }),
         ),
       ).toEqual([
-        BtcDepositStatus.BTC_TX_CONFIRMED,
-        BtcDepositStatus.BTC_TX_PENDING,
+        { status: BtcDepositStatus.BTC_TX_CONFIRMED, timestamp: blockTime },
+        { status: BtcDepositStatus.BTC_TX_PENDING, timestamp: undefined },
       ])
       expect(getHemiStatusOfBtcDeposit).toHaveBeenCalledExactlyOnceWith({
         deposit: expect.objectContaining({ transactionHash: 'confirmed' }),
@@ -403,6 +403,22 @@ describe('createBitcoinSync', function () {
         [custodyOf(1), undefined],
         [custodyOf(1), 'new'],
       ])
+      expect(syncInfoOf(saveHistory).map(({ toKnownTx }) => toKnownTx)).toEqual(
+        ['known', 'new'],
+      )
+    })
+
+    it('keeps the transaction synced last time when there is nothing new', async function () {
+      const { run, saveHistory } = createSync({
+        batches: { [custodyOf(1)]: [[transaction('known')]] },
+        depositsSyncInfo: { toKnownTx: 'known' },
+      })
+
+      await run()
+
+      expect(syncInfoOf(saveHistory).map(({ toKnownTx }) => toKnownTx)).toEqual(
+        ['known'],
+      )
     })
 
     it('syncs every vault and only marks the sync done after the last one', async function () {

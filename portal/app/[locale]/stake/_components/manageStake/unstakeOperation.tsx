@@ -1,4 +1,4 @@
-import { HemiFees } from 'components/hemiFees'
+import { HemiFees } from 'app/[locale]/stake/_components/hemiFees'
 import { lazyWithFallback } from 'components/lazyWithFallback'
 import { ProgressStatus } from 'components/reviewOperation/progressStatus'
 import { StepPropsWithoutPosition } from 'components/reviewOperation/step'

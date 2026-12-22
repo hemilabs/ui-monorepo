@@ -149,12 +149,10 @@ const createSync = function ({
     withdrawalsSyncInfo,
   })
   const run = async function () {
-    const result = syncHistory().then(
-      () => undefined,
-      error => error,
-    )
+    const sync = syncHistory()
+    sync.catch(() => undefined)
     await vi.runAllTimersAsync()
-    return result
+    return sync
   }
   return { run, saveHistory, syncHistory }
 }

@@ -30,10 +30,10 @@ From `ve-hemi-actions/actions`:
 ### Public actions
 
 - `getLockedBalance(client, tokenId)`: the locked `amount` and the `end` the contract stores.
-- `getAutoRelockStatus(client, tokenIds)`: for each position, `effectiveLockEnd` and `isAutoRelockEnabled`, in one multicall.
+- `getAutoRelockStatus(client, tokenIds)`: `effectiveLockEnd` and `isAutoRelockEnabled` of each position.
 - `getLivePositionClass(client, tokenId)`: `forfeitable` and `transferableAfter` of a position.
-- `getTransferableAfter(client, tokenIds)`: `transferableAfter` of each position, in one multicall.
-- `getPositionWeight(client, tokenId, now)`: the weight of a position at `now` (`current`), and the weight it holds at the middle of the current epoch (`relocked`), which is what an armed auto-relock keeps it at.
+- `getTransferableAfter(client, tokenIds)`: `transferableAfter` of each position.
+- `getPositionWeight(client, tokenId, now)`: the weight of a position at `now` (`current`), and the weight auto-relock keeps it at (`relocked`).
 - `getTotalVotingPower({ client, ownerAddress })`: the votes of an address.
 - `getPositionVotingPowerDetails({ client, ownerAddress, tokenId })`: the `delegatee`, whether the position is delegated away, and the voting power it gives its owner.
 - `getPositionsDelegatedAway({ client, ownerAddress, tokenIds })`: whether each position is delegated away, keyed by `tokenId` as a string.
@@ -54,9 +54,8 @@ Each wallet action returns `{ emitter, promise }`: the emitter reports every ste
 
 - **Validation fails as an event, not an exception.** Each wallet action checks its inputs first, and emits `*-failed-validation` with the reason instead of sending the transaction.
 - **`approvalAmount` can be larger than the amount.** It sets how much is approved, so a caller can approve more than one lock needs. It can't be smaller.
-- **`end` is stale for auto-relocked positions.** An armed auto-relock doesn't move the stored `end`, so read `effectiveLockEnd` from `getAutoRelockStatus` instead. `autoRelockSupported` tells `increaseAmount` and `increaseUnlockTime` to do the same. In `withdraw` it only adds the auto-relock check below, and the expiry still comes from the stored `end`. Pass `false` only for a contract without auto-relock.
+- **Use `effectiveLockEnd` for positions with auto-relock on.** Their `end` isn't updated. Pass `autoRelockSupported: false` only for a contract without auto-relock.
 - **A lock with auto-relock on can't be withdrawn.** Turn it off first and wait for the lock to end.
-- **The time constants follow the contract.** A year is 365.25 days and an epoch is a sixtieth of it (525,960 seconds), so they don't line up with calendar days.
 
 ## Build
 

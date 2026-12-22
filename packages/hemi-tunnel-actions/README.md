@@ -23,7 +23,7 @@ Each action returns `{ emitter, promise }`: the emitter reports every step of th
 ### Withdrawal (L2 to L1)
 
 1. `initiateWithdrawEth({ account, amount, l1Chain, l2Chain, l2PublicClient, l2TokenAddress, l2WalletClient, to })` or `initiateWithdrawErc20(...)` with the same parameters: starts the withdrawal on L2. `encodeInitiateWithdraw({ amount, l2TokenAddress, to })` encodes the call.
-2. `proveWithdrawal({ account, l1WalletClient, l2PublicClient, withdrawalTransactionHash })`: proves the withdrawal on L1. `prepareProveWithdrawal({ account, hash, l1PublicClient, l2PublicClient })` builds the same request without sending it, for gas estimates.
+2. `proveWithdrawal({ account, l1WalletClient, l2PublicClient, withdrawalTransactionHash })`: proves the withdrawal on L1. `prepareProveWithdrawal({ account, hash, l1PublicClient, l2PublicClient })` returns a promise with the prove request, for gas estimates. Its clients must be extended with viem's `publicActionsL1()` and `publicActionsL2()`.
 3. `finalizeWithdrawal({ account, l1WalletClient, l2PublicClient, withdrawalTransactionHash })`: releases the funds on L1.
 
 ### Event maps

@@ -21,7 +21,7 @@ export const Providers = ({ children }: { children: React.ReactNode }) => (
 )
 ```
 
-`BtcWalletProvider` throws when `chains` is empty or holds a chain other than the two below. `react` and `@tanstack/react-query` are peer dependencies.
+`chains` accepts `bitcoinMainnet` and `bitcoinTestnet`. `react` and `@tanstack/react-query` are peer dependencies. In the browser, the app must polyfill the global `Buffer`.
 
 ## Exports
 
@@ -54,6 +54,5 @@ Each hook lives in `btc-wallet/hooks/<name>`.
 
 ## Things to know
 
-- **The connection lives in React state.** The provider keeps it in memory, so a reload starts disconnected.
-- **OKX's own `sendBitcoin` ignores the memo.** So the OKX connector builds and signs the transaction itself to add it, reading UTXOs and fees from the public Esplora API.
-- **OKX can't switch networks.** Its connector has `supportsSwitchNetwork: false`, so check it before offering a network switch.
+- **The connection isn't kept across reloads.** Users have to connect again.
+- **Not every wallet can switch networks.** Check the connector's `supportsSwitchNetwork` before offering it. OKX doesn't support it.

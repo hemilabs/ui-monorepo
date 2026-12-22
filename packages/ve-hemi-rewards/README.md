@@ -30,7 +30,7 @@ From `ve-hemi-rewards/actions`:
 
 ### Wallet actions
 
-- `collectAllRewards({ account, addToPositionBPS, tokenId, walletClient })`: collects every reward token of a position. `addToPositionBPS` is the share of the HEMI rewards, in basis points, to add to the position instead of sending to the wallet, and defaults to `0`. Other reward tokens always go to the wallet. A non-zero value reverts while the contract's `compoundingEnabled` is `false`, as it is on Hemi mainnet. It returns `{ emitter, promise }`: the emitter reports every step of the transaction, and the promise settles when the action ends.
+- `collectAllRewards({ account, addToPositionBPS, tokenId, walletClient })`: collects every reward token of a position. `addToPositionBPS` is the share of the HEMI rewards, in basis points, to add to the position instead of sending to the wallet, and defaults to `0`. Other reward tokens always go to the wallet. A non-zero value only works while the contract has compounding enabled. It returns `{ emitter, promise }`: the emitter reports every step of the transaction, and the promise settles when the action ends.
 - `encodeCollectAllRewards({ addToPositionBPS, tokenId })`: encodes the same call, for gas estimates and batches.
 
 ## Things to know

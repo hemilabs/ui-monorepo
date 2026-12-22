@@ -48,7 +48,7 @@ Each wallet action returns `{ emitter, promise }`: the emitter reports every ste
 - `increaseAmount({ account, additionalAmount, approvalAdditionalAmount, autoRelockSupported, tokenId, walletClient })`: approves when needed, then adds HEMI to a lock.
 - `increaseUnlockTime({ account, autoRelockSupported, lockDurationInSeconds, tokenId, walletClient })`: extends a lock. `lockDurationInSeconds` is the new duration counted from now, not the time to add, and the new end is rounded down to the start of an epoch, so it must land after the current one.
 - `toggleAutoRelock({ account, enable, tokenId, walletClient })`: turns auto-relock on or off.
-- `withdraw({ account, autoRelockSupported, tokenId, walletClient })`: withdraws an expired lock.
+- `withdraw({ account, autoRelockSupported, tokenId, walletClient })`: withdraws an expired lock. It doesn't record the position's class first, so unclaimed epoch rewards can be lost for good. To unlock a position, use `captureAndWithdraw` from [`ve-hemi-epoch-rewards`](../ve-hemi-epoch-rewards) instead.
 
 ## Things to know
 

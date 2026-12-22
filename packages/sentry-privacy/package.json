@@ -1,7 +1,7 @@
 {
   "name": "sentry-privacy",
   "version": "1.0.0",
-  "description": "Sentry privacy settings and address and transaction hash redaction",
+  "description": "Sentry privacy settings and address, ENS name and transaction hash redaction",
   "license": "MIT",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

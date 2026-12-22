@@ -1,13 +1,18 @@
 import isPlainObject from 'lodash/isPlainObject.js'
 
 const addressPlaceholder = '<address>'
+const ensPlaceholder = '<ens>'
 const hashPlaceholder = '<hash>'
 
 // 0x + 40 hex chars, not followed by more hex.
 // No lookbehind is needed as "x" is not a hex char.
 const evmAddressRegex = /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g
+const oversizedHexValueRegex = /0x[0-9a-fA-F]{65,}/g
 const transactionHashRegex =
   /(?<=^|[^0-9a-fA-F]|%[0-9a-fA-F]{2})(?:0x)?[0-9a-fA-F]{64}(?![0-9a-fA-F])/g
+const ensNameRegex =
+  /(?<![^\s/?#&=:@"'`<>(){}[\],])(?:[^\s/?#&=:@"'`<>(){}[\],.]+\.)+eth(?![a-z0-9-])/gi
+const eucLiPathRegex = /(https?:\/\/euc\.li)\/[^?#\s"'<>]*/gi
 
 // BTC addresses must start after a non alphanumeric char, or after a
 // percent-encoded char (such as "%2F" in URLs), which is kept in the output.
@@ -42,6 +47,9 @@ const skippedKeys = ['debug_meta', 'sdkProcessingMetadata', 'stacktrace']
 
 const scrubString = (value: string) =>
   value
+    .replace(eucLiPathRegex, `$1/${ensPlaceholder}`)
+    .replace(ensNameRegex, ensPlaceholder)
+    .replace(oversizedHexValueRegex, hashPlaceholder)
     .replace(transactionHashRegex, hashPlaceholder)
     .replace(evmAddressRegex, addressPlaceholder)
     .replace(bech32AddressRegex, addressPlaceholder)
@@ -112,7 +120,7 @@ function scrubValue(value: unknown, copies: WeakMap<object, unknown>) {
   return value
 }
 
-// Replaces EVM or BTC addresses and transaction hashes in strings with a
-// placeholder, walking arrays and plain objects. It does not mutate the value.
+// Replaces identifiers in strings with placeholders, walking arrays and plain
+// objects. It does not mutate the value.
 export const scrubIdentifiers = <T>(value: T) =>
   scrubValue(value, new WeakMap()) as T

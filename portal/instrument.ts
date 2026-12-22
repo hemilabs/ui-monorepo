@@ -1,11 +1,4 @@
 import * as Sentry from '@sentry/react'
-import { useEffect } from 'react'
-import {
-  createRoutesFromChildren,
-  matchRoutes,
-  useLocation,
-  useNavigationType,
-} from 'react-router'
 import { scrubIdentifiers } from 'sentry-privacy'
 import { isWalletNoise } from 'utils/sentry'
 
@@ -79,12 +72,6 @@ function enableSentry() {
     ...walletConnectErrors,
   ]
 
-  // Matches the format "portal@yyyymmdd_sequence". The project name is
-  // hardcoded as we are not going to change it anytime soon. Reading it from an
-  // environment variable would be possible but it would add unnecessary
-  // complexity IMO.
-  const releaseNameRegex = /^portal@\d{8}_\d+$/
-
   // Inlined at build time via the VITE_ prefix, so it cannot be tampered
   // with by browser extensions overwriting globalThis.SENTRY_RELEASE.
   // See https://github.com/getsentry/sentry-javascript-bundler-plugins/issues/791
@@ -97,14 +84,13 @@ function enableSentry() {
 
   Sentry.init({
     // User addresses must not leave the browser. They show up in API URLs,
-    // breadcrumbs, spans and error messages, and denyUrls does not help here,
+    // breadcrumbs and error messages, and denyUrls does not help here,
     // as it only filters by the URL of the stack frames.
     beforeBreadcrumb: breadcrumb => scrubIdentifiers(breadcrumb),
     // Wallet and extension noise that is not ours to fix is dropped before
     // it uses quota.
     beforeSend: (event, hint) =>
       isWalletNoise(event, hint) ? null : scrubIdentifiers(event),
-    beforeSendSpan: span => scrubIdentifiers(span),
     dataCollection: {
       cookies: false,
       databaseQueryData: false,
@@ -127,21 +113,13 @@ function enableSentry() {
     ].filter(Boolean) as (string | RegExp)[],
     dsn: import.meta.env.VITE_SENTRY_DSN,
     ignoreErrors,
-    // Integrations listed here are added alongside the default ones.
-    integrations: [
-      // Required for `tracesSampleRate` below to do anything. The router-aware
-      // one names transactions after the route pattern rather than the raw URL,
-      // so every share address does not become its own transaction.
-      Sentry.reactRouterBrowserTracingIntegration({
-        createRoutesFromChildren,
-        matchRoutes,
-        useEffect,
-        useLocation,
-        useNavigationType,
-      }),
+    integrations: defaultIntegrations => [
+      ...defaultIntegrations.filter(
+        integration => integration.name !== 'BrowserSession',
+      ),
       // See https://docs.sentry.io/platforms/javascript/guides/react/configuration/integrations/captureconsole/
       Sentry.captureConsoleIntegration({
-        levels: ['error', 'warn'],
+        levels: ['error'],
       }),
       // See https://docs.sentry.io/platforms/javascript/guides/react/configuration/integrations/extraerrordata/
       Sentry.extraErrorDataIntegration(),
@@ -171,32 +149,7 @@ function enableSentry() {
     ],
     normalizeDepth: 6,
     release,
-    tracesSampleRate:
-      import.meta.env.VITE_TRACES_SAMPLE_RATE &&
-      !Number.isNaN(Number(import.meta.env.VITE_TRACES_SAMPLE_RATE))
-        ? Number(import.meta.env.VITE_TRACES_SAMPLE_RATE)
-        : undefined,
-    // Custom transport wrapper to prevent phantom releases created by browser
-    // extensions that pollute globalThis.SENTRY_RELEASE. Rewrites any foreign
-    // release in the envelope header to our own release. This covers sessions,
-    // client reports and other envelope types.
-    // See https://github.com/getsentry/sentry-javascript-bundler-plugins/issues/791
-    transport(options: Parameters<typeof Sentry.makeFetchTransport>[0]) {
-      const inner = Sentry.makeFetchTransport(options)
-      return {
-        ...inner,
-        send(envelope: Parameters<typeof inner.send>[0]) {
-          const [header] = envelope
-          if (
-            header.release &&
-            !releaseNameRegex.test(header.release as string)
-          ) {
-            header.release = release
-          }
-          return inner.send(envelope)
-        },
-      }
-    },
+    sendClientReports: false,
   })
 }
 

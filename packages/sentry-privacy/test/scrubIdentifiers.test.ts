@@ -69,15 +69,22 @@ describe('scrubIdentifiers', function () {
     })
 
     it('should keep hex ids and incomplete or oversized hashes', function () {
-      ;[16, 32, 63, 65].forEach(function (length) {
+      ;[16, 32, 63].forEach(function (length) {
         const value = 'a'.repeat(length)
         expect(scrubIdentifiers(value)).toBe(value)
         expect(scrubIdentifiers(`0x${value}`)).toBe(`0x${value}`)
       })
+      expect(scrubIdentifiers('a'.repeat(65))).toBe('a'.repeat(65))
       expect(scrubIdentifiers(`a${txHash.slice(2)}`)).toBe(
         `a${txHash.slice(2)}`,
       )
-      expect(scrubIdentifiers(`${txHash}a`)).toBe(`${txHash}a`)
+    })
+
+    it('should redact 0x-prefixed values longer than a transaction hash', function () {
+      expect(scrubIdentifiers(`value 0x${'a'.repeat(65)} next`)).toBe(
+        'value <hash> next',
+      )
+      expect(scrubIdentifiers(`${txHash}a`)).toBe('<hash>')
     })
 
     it('should replace several addresses in one string', function () {
@@ -90,6 +97,36 @@ describe('scrubIdentifiers', function () {
     it('should replace an address that follows a URL-encoded slash', function () {
       expect(scrubIdentifiers(`https://x/?path=%2F${lowercaseAddress}`)).toBe(
         'https://x/?path=%2F<address>',
+      )
+    })
+
+    it('should redact .eth names', function () {
+      expect(scrubIdentifiers('Resolved alice.hemi.eth successfully')).toBe(
+        'Resolved <ens> successfully',
+      )
+    })
+
+    it('should redact accented .eth names', function () {
+      expect(scrubIdentifiers('Resolved josé.eth successfully')).toBe(
+        'Resolved <ens> successfully',
+      )
+    })
+
+    it('should redact .eth names with emoji subdomains', function () {
+      expect(scrubIdentifiers('Resolved 🦊.alice.eth successfully')).toBe(
+        'Resolved <ens> successfully',
+      )
+    })
+
+    it('should redact .eth names containing underscores', function () {
+      expect(scrubIdentifiers('Resolved my_name.eth successfully')).toBe(
+        'Resolved <ens> successfully',
+      )
+    })
+
+    it('should redact the whole euc.li path', function () {
+      expect(scrubIdentifiers('https://euc.li/alice/nested-name?chain=1')).toBe(
+        'https://euc.li/<ens>?chain=1',
       )
     })
   })

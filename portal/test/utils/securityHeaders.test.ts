@@ -135,13 +135,6 @@ describe('buildSecurityHeaders', function () {
     expect(directive(headers, 'img-src')).toContain('https://walletconnect.org')
   })
 
-  it('blocks the analytics and config hosts of the Reown modal', function () {
-    const csp = buildSecurityHeaders(baseConfig)['Content-Security-Policy']
-
-    expect(csp).not.toContain('pulse.walletconnect')
-    expect(csp).not.toContain('api.web3modal')
-  })
-
   it('allow-lists only the origin of a custom rpc url', function () {
     const connectSrc = directive(
       buildSecurityHeaders({

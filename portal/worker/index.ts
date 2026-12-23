@@ -1,4 +1,8 @@
 import {
+  analyticsAllowedMetaName,
+  isAnalyticsAllowed,
+} from 'utils/analyticsRegion'
+import {
   isRestrictedCountry,
   restrictedLocationMetaName,
 } from 'utils/restrictions'
@@ -56,8 +60,11 @@ export default {
     )
 
     const withSecurityHeaders = new Response(response.body, response)
+    const analyticsAllowed = isAnalyticsAllowed(request.cf)
     const securityHeaders = buildSecurityHeaders({
       ...securityHeadersConfig,
+      analyticsEnabled:
+        securityHeadersConfig.analyticsEnabled && analyticsAllowed,
       scriptNonce: generateNonce(),
     })
 
@@ -89,6 +96,10 @@ export default {
         element(head) {
           head.append(
             `<meta name="${restrictedLocationMetaName}" content="${restricted}" />`,
+            { html: true },
+          )
+          head.append(
+            `<meta name="${analyticsAllowedMetaName}" content="${analyticsAllowed}" />`,
             { html: true },
           )
         },

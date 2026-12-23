@@ -206,6 +206,10 @@
             "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > Literal[value=/\\S/]:not([value=/^(Hemi|Merkl|Vetro)$/])"
           },
           {
+            "message": "Translate user-visible attributes with use-intl.",
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]"
+          },
+          {
             "message": "Use the locale-bound formatters in utils/format.ts.",
             "selector": "MemberExpression[object.name='Intl'][property.name=/Format$/]"
           },

@@ -47,6 +47,7 @@
     "powered-by": "Powered by <company></company>",
     "success": "Success",
     "switch-to-mainnet": "Switch to Mainnet",
+    "token-logo": "{symbol} logo",
     "token-price": "{symbol} price",
     "total": "Total",
     "total-amount": "Total Amount",

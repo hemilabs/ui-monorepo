@@ -47,6 +47,7 @@
     "powered-by": "Con tecnología de <company></company>",
     "success": "Exitoso",
     "switch-to-mainnet": "Cambiar a Mainnet",
+    "token-logo": "Logo de {symbol}",
     "token-price": "Precio de {symbol}",
     "total": "Total",
     "total-amount": "Monto Total",

@@ -1,7 +1,7 @@
+import { useVeHemiToken } from 'app/[locale]/hemi-stake/_hooks/useVeHemiToken'
 import { DisplayAmount } from 'components/displayAmount'
 import { useFormat } from 'hooks/useFormat'
 import { useHemiToken } from 'hooks/useHemiToken'
-import { useVeHemiToken } from 'hooks/useVeHemiToken'
 import Skeleton from 'react-loading-skeleton'
 import { formatUnits } from 'viem'
 

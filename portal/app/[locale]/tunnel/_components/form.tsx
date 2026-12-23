@@ -1,9 +1,9 @@
+import { useTunnelTokens } from 'app/[locale]/tunnel/_hooks/useTunnelTokens'
 import { Card } from 'components/card'
 import { TokenInput } from 'components/tokenInput'
 import { TokenInputBalance } from 'components/tokenInput/balance'
 import { TokenSelector } from 'components/tokenSelector'
 import { TokenSelectorReadOnly } from 'components/tokenSelector/readonly'
-import { useTunnelTokens } from 'hooks/useTunnelTokens'
 import { FormEvent, ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 

@@ -15,7 +15,7 @@ const { receipt, track, updateWithdrawal } = vi.hoisted(() => ({
 vi.mock('@hemilabs/react-hooks/useNativeBalance', () => ({
   useNativeBalance: () => ({ queryKey: ['native-balance'] }),
 }))
-vi.mock('hooks/useBtcTunnel', () => ({
+vi.mock('app/[locale]/tunnel/_hooks/useBtcTunnel', () => ({
   useChallengeBitcoinWithdrawal: () => ({
     challengeReceiptError: receipt.error,
     challengeWithdrawal: vi.fn(),

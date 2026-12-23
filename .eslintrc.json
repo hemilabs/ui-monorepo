@@ -287,6 +287,16 @@
       }
     },
     {
+      "excludedFiles": ["packages/*/test/**", "portal/.storybook/**"],
+      "files": ["packages/**/*.{ts,tsx}", "portal/**/*.{ts,tsx}"],
+      "parserOptions": {
+        "projectService": true
+      },
+      "rules": {
+        "@typescript-eslint/no-deprecated": "error"
+      }
+    },
+    {
       "files": ["portal/e2e/**/*.ts"],
       "rules": {
         "@vitest/require-hook": "off",

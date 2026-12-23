@@ -1,4 +1,4 @@
-import { FormEvent, MouseEvent, useRef } from 'react'
+import { ChangeEvent, MouseEvent, useRef } from 'react'
 import { orange600 } from 'styles'
 
 type Props = {
@@ -38,8 +38,8 @@ export function RangeSlider({
     ? `linear-gradient(to right, #a3a3a3 0%, #a3a3a3 ${lockedPercentage}%, ${orange600} ${lockedPercentage}%, ${orange600} ${valuePercentage}%, #e5e5e5 ${valuePercentage}%, #e5e5e5 100%)`
     : `linear-gradient(to right, ${orange600} 0%, ${orange600} ${valuePercentage}%, #e5e5e5 ${valuePercentage}%, #e5e5e5 100%)`
 
-  function handleInput(e: FormEvent<HTMLInputElement>) {
-    const input = e.target as HTMLInputElement
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.target
     const n = Number(input.value)
 
     if (n < effectiveMin) {
@@ -77,7 +77,7 @@ export function RangeSlider({
       className="h-2 w-full touch-none appearance-none rounded-full focus:outline-none"
       max={max}
       min={min}
-      onInput={handleInput}
+      onChange={handleChange}
       onMouseDown={handleMouseDown}
       ref={inputRef}
       step={step}

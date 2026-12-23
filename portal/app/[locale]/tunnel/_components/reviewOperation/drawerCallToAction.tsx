@@ -1,8 +1,8 @@
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
-import { FormEvent, ReactNode } from 'react'
+import { SubmitEvent, ReactNode } from 'react'
 
 type Props = {
-  onSubmit: (e: FormEvent) => void
+  onSubmit: (e: SubmitEvent) => void
   submitButton: ReactNode
 }
 

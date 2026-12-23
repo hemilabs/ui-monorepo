@@ -2,7 +2,7 @@ import { Button } from 'components/button'
 import { SubmitWhenConnectedToChain } from 'components/submitWhenConnectedToChain'
 import { useHemi } from 'hooks/useHemi'
 import { useHemiToken } from 'hooks/useHemiToken'
-import { type FormEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import { type StakingOperationRunning } from 'types/stakingDashboard'
 import { useTranslations } from 'use-intl'
 
@@ -55,7 +55,7 @@ export const RetryStake = function () {
 
   const isStaking = operationRunning === 'staking'
 
-  const handleRetry = function (e: FormEvent) {
+  const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
     setOperationRunning('staking')
     runStake({ onError: () => setOperationRunning('idle') })

@@ -1,7 +1,7 @@
 import { Button } from 'components/button'
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
 import { Tooltip } from 'components/tooltip'
-import { type FormEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { formatUnits } from 'viem'
 
@@ -132,7 +132,7 @@ export const RetryFailedDeposit = function ({
       ? t('common.depositing')
       : (nativeFeeError ?? t('common.try-again'))
 
-  const handleRetry = async function (e: FormEvent) {
+  const handleRetry = async function (e: SubmitEvent) {
     e.preventDefault()
     if (isDepositing || !canRetry) return
     if (termsStep !== 'accepted') {

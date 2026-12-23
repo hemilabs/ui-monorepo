@@ -1,6 +1,6 @@
 import { Button } from 'components/button'
 import { useToken } from 'hooks/useToken'
-import { type FormEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import Skeleton from 'react-loading-skeleton'
 import { EvmToken } from 'types/token'
 import { EvmDepositOperation } from 'types/tunnel'
@@ -58,7 +58,7 @@ const Retry = function ({
 
   const isDepositing = operationStatus === 'depositing'
 
-  const handleRetry = function (e: FormEvent) {
+  const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
     setOperationStatus('depositing')
     runDeposit(undefined, { onError: () => setOperationStatus('failed') })

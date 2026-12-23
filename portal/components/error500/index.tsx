@@ -19,7 +19,7 @@ type Props = {
 const Error500 = ({ description, reset, title, tryAgainLabel }: Props) => (
   <div className="flex h-full">
     <Image
-      alt="hemi 500 error background"
+      alt=""
       className="absolute inset-0 -top-15 -z-10 m-auto w-4/5"
       {...errorArtwork}
     />

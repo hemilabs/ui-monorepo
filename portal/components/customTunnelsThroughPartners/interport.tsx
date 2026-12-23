@@ -12,7 +12,7 @@ type Props = {
 
 export const Interport = ({ fromChainId, toChainId }: Props) => (
   <PartnerLink
-    icon={<PartnerImage alt="Interport logo" src={interportLogo} />}
+    icon={<PartnerImage alt="" src={interportLogo} />}
     partner="interport"
     text="Interport"
     url={getInterportUrl({ fromChainId, toChainId })}

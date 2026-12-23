@@ -23,6 +23,7 @@
     "copy": "Copiar",
     "deposit": "Depositar",
     "depositing": "Depositando...",
+    "earn-rewards": "Gane recompensas en Merkl",
     "enter-an-amount": "Ingrese un monto",
     "extra-approval": {
       "description": "Al activar la aprobación 10x, automáticamente agregamos 10 veces el monto de esta transacción como monto autorizado para otras futuras, lo que le permite ahorrar dinero en tarifas de gas y tiempo.",
@@ -35,6 +36,7 @@
     "failed": "Falló",
     "hours": "{hours} horas",
     "insufficient-balance": "{symbol} insuficiente",
+    "loading": "Cargando",
     "min-amount-deposit": "El depósito mínimo {amount} {symbol}",
     "min-amount-stake": "El stake mínimo es {amount} {symbol}",
     "min-amount-unstake": "El desbloqueo mínimo es {amount} {symbol}",

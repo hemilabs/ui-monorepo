@@ -21,7 +21,7 @@ export const Stargate = function ({ fromToken, label, toToken }: Props) {
 
   return (
     <PartnerLink
-      icon={<PartnerImage alt="Stargate logo" src={stargateLogo} />}
+      icon={<PartnerImage alt="" src={stargateLogo} />}
       partner="stargate"
       text={label ?? t('tunnel-with-our-partner', { partner: 'Stargate' })}
       url={getStargateUrl({

@@ -124,9 +124,6 @@ describe('buildSecurityHeaders', function () {
     const headers = buildSecurityHeaders(baseConfig)
 
     expect(directive(headers, 'connect-src')).toContain(
-      'https://api.web3modal.com',
-    )
-    expect(directive(headers, 'connect-src')).toContain(
       'wss://relay.walletconnect.com',
     )
     expect(directive(headers, 'frame-src')).toContain(

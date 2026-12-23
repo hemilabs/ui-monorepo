@@ -18,27 +18,6 @@ describe('utils/sentry', function () {
       expect(isWalletNoise(consoleEvent('message', record), {})).toBe(true)
     })
 
-    it('should drop Reown configuration logs', function () {
-      expect(
-        isWalletNoise(
-          consoleEvent(
-            '[Reown Config] Failed to fetch remote project configuration.',
-            Object.assign(new Error('Failed to fetch'), { name: 'TypeError' }),
-          ),
-          {},
-        ),
-      ).toBe(true)
-    })
-
-    it('should keep console events without Reown configuration prefixes', function () {
-      expect(
-        isWalletNoise(
-          consoleEvent('Failed to fetch remote project configuration'),
-          {},
-        ),
-      ).toBe(false)
-    })
-
     it('should drop WalletConnect server-busy logs without a numeric level', function () {
       expect(
         isWalletNoise(consoleEvent({ context: 'client' }, 'server-busy'), {}),

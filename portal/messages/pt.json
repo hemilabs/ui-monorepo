@@ -23,6 +23,7 @@
     "copy": "Copiar",
     "deposit": "Depositar",
     "depositing": "A depositar...",
+    "earn-rewards": "Ganhe recompensas no Merkl",
     "enter-an-amount": "Introduzir uma quantia",
     "extra-approval": {
       "description": "Ao ativar a aprovação de 10x, adicionamos automaticamente 10 vezes a quantia desta transação como margem para transações futuras, poupando custos com taxas de gás e tempo.",
@@ -35,6 +36,7 @@
     "failed": "Falhou",
     "hours": "{hours} horas",
     "insufficient-balance": "Saldo insuficiente de {symbol}",
+    "loading": "Carregando",
     "min-amount-deposit": "Depósito mínimo é {amount} {symbol}",
     "min-amount-stake": "Stake mínimo é {amount} {symbol}",
     "min-amount-unstake": "Desbloqueio mínimo é {amount} {symbol}",
@@ -45,6 +47,7 @@
     "powered-by": "Com tecnologia da <company></company>",
     "success": "Sucesso",
     "switch-to-mainnet": "Mudar para Mainnet",
+    "token-logo": "Logo do {symbol}",
     "token-price": "Preço de {symbol}",
     "total": "Total",
     "total-amount": "Quantia Total",

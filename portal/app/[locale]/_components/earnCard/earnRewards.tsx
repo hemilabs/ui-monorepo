@@ -38,7 +38,7 @@ const PoweredBy = () => (
   <p className="flex items-center gap-1 text-[8px] text-neutral-400">
     {useTranslations('common').rich('powered-by', {
       company: () => (
-        <Image alt="Merkle Logo" height={8} src={merklLogo} width={29} />
+        <Image alt="Merkl" height={8} src={merklLogo} width={29} />
       ),
     })}
   </p>
@@ -56,6 +56,7 @@ export const EarnRewards = function ({
   onClose: MouseEventHandler<HTMLButtonElement> | VoidFunction
 }) {
   const locale = useLocale()
+  const t = useTranslations('common')
 
   const image = imageMap[locale]
 
@@ -64,7 +65,7 @@ export const EarnRewards = function ({
       <div className="p-1.5">
         <div className="relative overflow-hidden rounded-lg">
           <Image
-            alt="Earn Rewards card"
+            alt={t('earn-rewards')}
             className="object-contain"
             height={152}
             src={image}

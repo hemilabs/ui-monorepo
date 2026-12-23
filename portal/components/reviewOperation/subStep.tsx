@@ -1,6 +1,7 @@
 import { OrangeCheckIcon } from 'components/icons/orangeCheckIcon'
 import { Image } from 'components/image'
 import { ReactNode } from 'react'
+import { useTranslations } from 'use-intl'
 
 import { ClockIcon } from './_icons/clockIcon'
 import { gradientLoading } from './_images/gradientLoading'
@@ -14,6 +15,7 @@ type Props = {
 export function SubStep({ description, status }: Props) {
   const isProgress = status === ProgressStatus.PROGRESS
   const isCompleted = status === ProgressStatus.COMPLETED
+  const t = useTranslations('common')
 
   return (
     <div className="flex items-start gap-x-3">
@@ -31,7 +33,7 @@ export function SubStep({ description, status }: Props) {
         >
           {isProgress && (
             <Image
-              alt="Loading indicator"
+              alt={t('loading')}
               className="absolute inset-0 size-full animate-spin object-contain"
               loading="eager"
               src={gradientLoading.src}

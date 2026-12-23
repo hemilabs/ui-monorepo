@@ -199,11 +199,11 @@
           "error",
           {
             "message": "Translate user-visible attributes with use-intl.",
-            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > Literal[value=/\\S/]:not([value=/^(Hemi|Merkl|Vetro)$/])"
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > Literal[value=/\\S/]:not([value=/^(Hemi|hemi|hemiStake|Merkl|Stake|Testnet|veHEMI|Vetro)$/])"
           },
           {
             "message": "Translate user-visible attributes with use-intl.",
-            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > Literal[value=/\\S/]:not([value=/^(Hemi|Merkl|Vetro)$/])"
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > Literal[value=/\\S/]:not([value=/^(Hemi|hemi|hemiStake|Merkl|Stake|Testnet|veHEMI|Vetro)$/])"
           },
           {
             "message": "Translate user-visible attributes with use-intl.",

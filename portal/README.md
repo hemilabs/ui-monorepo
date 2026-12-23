@@ -42,7 +42,7 @@ VITE_CUSTOM_RPC_URL_SEPOLIA=<urls>
 # enable logging on web workers
 VITE_WORKERS_DEBUG_ENABLE=<true|false>
 # These env variables are required for Enabling Analytics
-VITE_ENABLE_ANALYTICS=<true|false> # Enable Analytics with Umami
+VITE_ENABLE_ANALYTICS=<true|false> # Enable Umami, except in the places listed below.
 VITE_ANALYTICS_URL=<url> # Umami analytics URL
 VITE_ANALYTICS_WEBSITE_ID=<string> # Umami website ID
 # These env variables are required for enabling the following features
@@ -82,6 +82,12 @@ VITE_SENTRY_RELEASE=<string> # Release name, in the "portal@yyyymmdd_sequence" f
 ```
 
 See [Environment Variables](./Environment%20Variables.md) to ensure changes to the list above are done properly.
+
+Umami does not load in the EU and its territories with separate country codes,
+the EEA, Switzerland, the UK, Guernsey, Gibraltar, the Isle of Man or Jersey,
+or when Cloudflare reports a Tor or unknown location. It also stays off when the
+Worker's analytics eligibility tag is missing, including when serving the app
+without the Worker.
 
 ## Running locally
 

@@ -1,6 +1,6 @@
 import { LazyConnectEvmWallet } from 'components/lazyConnectEvmWallet'
 import { useHemiToken } from 'hooks/useHemiToken'
-import { type FormEvent } from 'react'
+import { type SubmitEvent } from 'react'
 import { useTranslations } from 'use-intl'
 import { walletIsConnected } from 'utils/wallet'
 import { useAccount } from 'wagmi'
@@ -45,7 +45,7 @@ export const StakeFromEstimator = function ({ submission }: Props) {
     )
   }
 
-  const handleSubmit = function (e: FormEvent) {
+  const handleSubmit = function (e: SubmitEvent) {
     e.preventDefault()
     updateAutoRelock(autoRelock)
     updateInput(amount)

@@ -1,5 +1,5 @@
 import { Card } from 'components/card'
-import { type FormEvent, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 
 type VaultFormLayoutProps = {
   aboveSubmit?: ReactNode
@@ -20,7 +20,7 @@ export const VaultFormLayout = ({
     <Card>
       <form
         className="flex flex-col p-4"
-        onSubmit={function (e: FormEvent) {
+        onSubmit={function (e) {
           e.preventDefault()
           onSubmit?.()
         }}

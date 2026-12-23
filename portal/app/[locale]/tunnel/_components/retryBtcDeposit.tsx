@@ -1,7 +1,7 @@
 import { useDepositBitcoin } from 'app/[locale]/tunnel/_hooks/useBtcTunnel'
 import { Button } from 'components/button'
 import { useUmami } from 'hooks/useUmami'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type SubmitEvent, useEffect, useState } from 'react'
 import { BtcDepositOperation, BtcDepositStatus } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
 import { useAccount } from 'wagmi'
@@ -45,7 +45,7 @@ export const RetryBtcDeposit = function ({ deposit }: Props) {
     [depositReceiptError, isDepositing, track],
   )
 
-  const handleRetry = function (e: FormEvent) {
+  const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
 
     depositBitcoin({

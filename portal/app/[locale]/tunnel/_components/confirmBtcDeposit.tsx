@@ -4,7 +4,7 @@ import { Button } from 'components/button'
 import { useBitcoinBalance } from 'hooks/useBitcoinBalance'
 import { useTunnelHistory } from 'hooks/useTunnelHistory'
 import { useUmami } from 'hooks/useUmami'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type SubmitEvent, useEffect, useState } from 'react'
 import { type BtcDepositOperation, BtcDepositStatus } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
 
@@ -79,7 +79,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
     BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED,
   ].includes(deposit.status)
 
-  const handleConfirm = function (e: FormEvent) {
+  const handleConfirm = function (e: SubmitEvent) {
     e.preventDefault()
     if (!isReadyToConfirm) {
       return

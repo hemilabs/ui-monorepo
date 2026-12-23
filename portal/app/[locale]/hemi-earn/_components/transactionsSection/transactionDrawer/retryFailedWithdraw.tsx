@@ -1,6 +1,6 @@
 import { Button } from 'components/button'
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
-import { type FormEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import {
@@ -114,7 +114,7 @@ export const RetryFailedWithdraw = function ({
   const canRetry =
     !!quote && shares > BigInt(0) && assetOut > BigInt(0) && !nativeFeeError
 
-  const handleRetry = function (e: FormEvent) {
+  const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
     if (!canRetry) return
     setOperationRunning('withdrawing')

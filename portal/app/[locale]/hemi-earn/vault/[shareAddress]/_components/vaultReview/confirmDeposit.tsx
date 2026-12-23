@@ -1,7 +1,7 @@
 import { Button } from 'components/button'
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
 import { Tooltip } from 'components/tooltip'
-import { type FormEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { getExtraApprovalAmount } from 'utils/approval'
 import { parseTokenUnits } from 'utils/token'
@@ -134,7 +134,7 @@ export const ConfirmDeposit = function () {
     return nativeFeeError
   }
 
-  const handleSubmit = async function (e: FormEvent) {
+  const handleSubmit = async function (e: SubmitEvent) {
     e.preventDefault()
     if (isApproving || isDepositing || !canSubmit) return
 

@@ -4,7 +4,7 @@ import { TokenInput } from 'components/tokenInput'
 import { TokenInputBalance } from 'components/tokenInput/balance'
 import { TokenSelector } from 'components/tokenSelector'
 import { TokenSelectorReadOnly } from 'components/tokenSelector/readonly'
-import { FormEvent, ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { useTunnelState } from '../_hooks/useTunnelState'
@@ -123,7 +123,7 @@ export const TunnelForm = ({
     <Card>
       <form
         className="flex flex-col gap-y-3 p-4 md:p-6"
-        onSubmit={function (e: FormEvent) {
+        onSubmit={function (e) {
           // if there isn't an onSubmit function, the page reloads
           // if the user manages to submit the form (e.g., by pressing Enter)
           // that's why we prevent default behavior here

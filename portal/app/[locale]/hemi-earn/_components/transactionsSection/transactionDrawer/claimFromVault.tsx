@@ -1,7 +1,7 @@
 import { Button } from 'components/button'
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
 import { WarningBox } from 'components/warningBox'
-import { type FormEvent, type ReactNode } from 'react'
+import { type SubmitEvent, type ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { useClaimUnstake } from '../../../_hooks/useClaimUnstake'
@@ -56,7 +56,7 @@ export const ClaimFromVaultCta = function ({
     return <>{fallback}</>
   }
 
-  const onSubmit = function (e: FormEvent) {
+  const onSubmit = function (e: SubmitEvent) {
     e.preventDefault()
     if (pending) return
     mutate()

@@ -1,6 +1,6 @@
 import { useWithdrawBitcoin } from 'app/[locale]/tunnel/_hooks/useBtcTunnel'
 import { Button } from 'components/button'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type SubmitEvent, useEffect, useState } from 'react'
 import { ToBtcWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
 
@@ -32,7 +32,7 @@ export const RetryBtcWithdraw = function ({ withdrawal }: Props) {
     [isWithdrawing, setOperationStatus, withdrawError],
   )
 
-  const handleRetry = function (e: FormEvent) {
+  const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
     // once the user confirms the withdraw, the withdrawal will change its state
     // and this component gets unmounted

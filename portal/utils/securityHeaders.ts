@@ -28,14 +28,12 @@ const imageSrcUrls = [
   website,
   'https://hemilabs.github.io',
   'https://framerusercontent.com', // TODO: remove, content should not be loaded from here.
-  // WalletConnect / Reown Appkit
+  // WalletConnect
   // https://docs.reown.com/advanced/security/content-security-policy
   'https://walletconnect.com',
   'https://walletconnect.org',
   'https://secure.walletconnect.com',
   'https://secure.walletconnect.org',
-  'https://api.web3modal.com',
-  'https://api.web3modal.org',
 ]
 
 const frameSrcUrls = [
@@ -137,16 +135,14 @@ const buildFetchDomains = function (
     'https://api.studio.thegraph.com/',
     // WalletConnect / Reown AppKit + Coinbase Wallet endpoints.
     // https://docs.reown.com/advanced/security/content-security-policy
-    'https://api.web3modal.com',
-    'https://api.web3modal.org',
+    // Left out on purpose: pulse.walletconnect.* (analytics) and
+    // api.web3modal.* (config of Reown's modal, which we don't use).
     'https://echo.walletconnect.com',
     'https://echo.walletconnect.org',
     'https://keys.walletconnect.com',
     'https://keys.walletconnect.org',
     'https://notify.walletconnect.com',
     'https://notify.walletconnect.org',
-    'https://pulse.walletconnect.com',
-    'https://pulse.walletconnect.org',
     'https://push.walletconnect.com',
     'https://push.walletconnect.org',
     'https://relay.walletconnect.com',

@@ -124,9 +124,6 @@ describe('buildSecurityHeaders', function () {
     const headers = buildSecurityHeaders(baseConfig)
 
     expect(directive(headers, 'connect-src')).toContain(
-      'https://api.web3modal.com',
-    )
-    expect(directive(headers, 'connect-src')).toContain(
       'wss://relay.walletconnect.com',
     )
     expect(directive(headers, 'frame-src')).toContain(
@@ -136,6 +133,13 @@ describe('buildSecurityHeaders', function () {
       'https://verify.walletconnect.com',
     )
     expect(directive(headers, 'img-src')).toContain('https://walletconnect.org')
+  })
+
+  it('blocks the analytics and config hosts of the Reown modal', function () {
+    const csp = buildSecurityHeaders(baseConfig)['Content-Security-Policy']
+
+    expect(csp).not.toContain('pulse.walletconnect')
+    expect(csp).not.toContain('api.web3modal')
   })
 
   it('allow-lists only the origin of a custom rpc url', function () {

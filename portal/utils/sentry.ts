@@ -11,9 +11,6 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const isWalletConnectLogRecord = (value: unknown) =>
   isObject(value) && typeof value.context === 'string'
 
-const isReownConfigLog = (value: unknown) =>
-  typeof value === 'string' && value.startsWith('[Reown Config]')
-
 const hasWalletProviderErrorCode = (exception: unknown) =>
   isObject(exception) &&
   typeof exception.code === 'number' &&
@@ -28,8 +25,7 @@ const isPendingWalletRequestError = (exception: unknown) =>
 export const isWalletNoise = function (event: ErrorEvent, hint: EventHint) {
   const args = event.extra?.arguments
   return (
-    (Array.isArray(args) &&
-      (isReownConfigLog(args[0]) || args.some(isWalletConnectLogRecord))) ||
+    (Array.isArray(args) && args.some(isWalletConnectLogRecord)) ||
     hasWalletProviderErrorCode(hint.originalException) ||
     isPendingWalletRequestError(hint.originalException)
   )

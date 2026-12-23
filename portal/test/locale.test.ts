@@ -224,7 +224,7 @@ describe('locale messages', function () {
 
   describe('Spanish and Portuguese messages should use the formal register', function () {
     it.each(Object.entries(informalWords))(
-      'should not use informal forms in %s',
+      'should not use informal pronouns or possessives in %s',
       async function (locale, words) {
         const filePath = path.resolve(__dirname, `../messages/${locale}.json`)
         const messages = JSON.parse(await readFile(filePath, 'utf-8'))

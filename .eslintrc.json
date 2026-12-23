@@ -207,7 +207,15 @@
           },
           {
             "message": "Translate user-visible attributes with use-intl.",
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/\\S/]:not([value=/^(Hemi|hemi|hemiStake|Merkl|Stake|Testnet|veHEMI|Vetro)$/])"
+          },
+          {
+            "message": "Translate user-visible attributes with use-intl.",
             "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]"
+          },
+          {
+            "message": "Translate user-visible attributes with use-intl.",
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]"
           },
           {
             "message": "Translate user-visible text with use-intl.",
@@ -215,7 +223,15 @@
           },
           {
             "message": "Translate user-visible text with use-intl.",
+            "selector": ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/[A-Za-z]/]:not([value=/^(Hemi|hemi|hemiStake|Merkl|Stake|Testnet|veHEMI|Vetro)$/])"
+          },
+          {
+            "message": "Translate user-visible text with use-intl.",
             "selector": ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]"
+          },
+          {
+            "message": "Translate user-visible text with use-intl.",
+            "selector": ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]"
           },
           {
             "message": "Use the locale-bound formatters in utils/format.ts.",

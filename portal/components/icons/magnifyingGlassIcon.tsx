@@ -2,8 +2,6 @@ type Props = {
   size?: 'xs' | 's' | 'xl'
 }
 
-const defaultSize = 'size-4'
-
 const defaultPath =
   'M9.96544 11.0261C9.13578 11.6382 8.11014 12 7 12C4.23858 12 2 9.76142 2 7C2 4.23858 4.23858 2 7 2C9.76142 2 12 4.23858 12 7C12 8.11014 11.6382 9.13578 11.0261 9.96544L13.7803 12.7197C14.0732 13.0126 14.0732 13.4874 13.7803 13.7803C13.4874 14.0732 13.0126 14.0732 12.7197 13.7803L9.96544 11.0261ZM10.5 7C10.5 8.933 8.933 10.5 7 10.5C5.067 10.5 3.5 8.933 3.5 7C3.5 5.067 5.067 3.5 7 3.5C8.933 3.5 10.5 5.067 10.5 7Z'
 
@@ -13,26 +11,31 @@ const xlPath =
 const iconConfigs = {
   /* eslint-disable sort-keys */
   xs: {
-    className: defaultSize,
     path: defaultPath,
     viewBox: '0 0 16 16',
   },
   s: {
-    className: defaultSize,
     path: defaultPath,
     viewBox: '0 0 16 16',
   },
   xl: {
-    className: 'size-6',
     path: xlPath,
     viewBox: '0 0 24 24',
   },
   /* eslint-enable sort-keys */
 } as const
 
+const sizeClassName = {
+  /* eslint-disable sort-keys */
+  xs: 'size-4',
+  s: 'size-4',
+  xl: 'size-6',
+  /* eslint-enable sort-keys */
+} as const
+
 export const MagnifyingGlassIcon = ({ size = 's' }: Props) => (
   <svg
-    className={iconConfigs[size].className}
+    className={sizeClassName[size]}
     clipRule="evenodd"
     fill="none"
     viewBox={iconConfigs[size].viewBox}

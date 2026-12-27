@@ -6,9 +6,7 @@ const Container = ({ children }: { children: React.ReactNode }) => (
 )
 
 const Dot = ({ className }: { className: string }) => (
-  <div
-    className={`h-1.5 w-1.5 rounded-full border border-solid ${className}`}
-  />
+  <div className={`size-1.5 rounded-full border border-solid ${className}`} />
 )
 
 const Failed = function () {

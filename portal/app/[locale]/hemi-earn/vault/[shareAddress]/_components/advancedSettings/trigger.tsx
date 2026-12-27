@@ -4,7 +4,10 @@ import { type Ref } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { GearIcon } from '../../../../_icons/gearIcon'
-import { type SlippageLevel, slippageStyles } from '../../../../_utils/slippage'
+import {
+  type SlippageLevel,
+  slippageClassName,
+} from '../../../../_utils/slippage'
 
 type Props = {
   disabled?: boolean
@@ -36,7 +39,7 @@ export const SettingsTrigger = function ({
     <div className="flex shrink-0 items-center gap-x-2">
       {slippage !== undefined && (
         <span
-          className={`whitespace-nowrap text-xs font-medium ${slippageStyles[level].label}`}
+          className={`whitespace-nowrap text-xs font-medium ${slippageClassName[level].label}`}
         >
           {t(labelKeys[level], { value: slippage })}
         </span>
@@ -55,7 +58,7 @@ export const SettingsTrigger = function ({
         <GearIcon className="text-neutral-500" />
         {level !== 'normal' && (
           <span
-            className={`absolute bottom-0.5 right-0.5 flex size-2 items-center justify-center rounded-full ${slippageStyles[level].badge}`}
+            className={`absolute bottom-0.5 right-0.5 flex size-2 items-center justify-center rounded-full ${slippageClassName[level].badge}`}
           >
             <WarningIcon className="size-1.5" />
           </span>

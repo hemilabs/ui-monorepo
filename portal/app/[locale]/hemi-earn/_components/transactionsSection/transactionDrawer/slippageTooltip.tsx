@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl'
 import {
   getSlippageLevel,
   resolveRetrySlippage,
-  slippageStyles,
+  slippageClassName,
 } from '../../../_utils/slippage'
 import { canRetryRow } from '../../../_utils/transactionPredicates'
 import { type EarnTransaction } from '../../../types'
@@ -39,7 +39,7 @@ export const RetrySlippageTooltip = function ({
         className="flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
         type="button"
       >
-        <InfoIcon aria-hidden className={slippageStyles[level].icon} />
+        <InfoIcon aria-hidden className={slippageClassName[level].icon} />
       </button>
     </Tooltip>
   )

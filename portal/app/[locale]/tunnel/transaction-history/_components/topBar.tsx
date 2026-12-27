@@ -20,7 +20,7 @@ export const TopBar = function ({ filterOption, onFilterOptionChange }: Props) {
   const t = useTranslations('tunnel-page.transaction-history.top-bar')
   const { track } = useUmami()
   return (
-    <div className="flex w-full flex-wrap items-center gap-x-2 gap-y-2 md:flex-nowrap">
+    <div className="flex w-full flex-wrap items-center gap-2 md:flex-nowrap">
       <ReloadHistory />
       <div className="ml-auto">
         <Tabs>

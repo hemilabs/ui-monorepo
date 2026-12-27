@@ -219,7 +219,7 @@ const ReviewContent = function ({
       ].includes(deposit.status)
     ) {
       return (
-        <div className="px-4 py-4 md:px-6">
+        <div className="p-4 md:px-6">
           <WarningBox
             heading={t('we-could-not-process-this-deposit')}
             subheading={t('click-to-confirm')}
@@ -292,7 +292,7 @@ export const ReviewBtcDeposit = function ({ deposit, onClose }: Props) {
           toToken={toToken as EvmToken}
         />
       ) : (
-        <div className="box-border flex h-full min-h-[80dvh] w-full items-center justify-center md:min-h-0">
+        <div className="box-border flex size-full min-h-[80dvh] items-center justify-center md:min-h-0">
           <Spinner size="medium" variant="orange" />
         </div>
       )}

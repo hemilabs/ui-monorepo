@@ -235,7 +235,7 @@ const ReviewContent = function ({
       ].includes(withdrawal.status)
     ) {
       return (
-        <div className="px-4 py-4 md:px-6">
+        <div className="p-4 md:px-6">
           <WarningBox
             heading={t('we-could-not-process-this-withdraw')}
             subheading={t('challenge-to-get-bitcoins-back')}

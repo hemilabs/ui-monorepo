@@ -1,6 +1,6 @@
 import { ComponentProps } from 'react'
 
-const shadowVariants = {
+const shadowClassName = {
   /* eslint-disable sort-keys */
   none: 'shadow-none',
   bs: 'shadow-bs',
@@ -11,11 +11,11 @@ const shadowVariants = {
   /* eslint-enable sort-keys */
 } as const
 
-type Props = ComponentProps<'div'> & { shadow?: keyof typeof shadowVariants }
+type Props = ComponentProps<'div'> & { shadow?: keyof typeof shadowClassName }
 
 export const Card = ({ shadow = 'md', ...props }: Props) => (
   <div
-    className={`card-container rounded-xl bg-white ${shadowVariants[shadow]}`}
+    className={`card-container rounded-xl bg-white ${shadowClassName[shadow]}`}
     {...props}
   />
 )

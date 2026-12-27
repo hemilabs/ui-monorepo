@@ -14,7 +14,7 @@ export const StakeDashboardPage = function () {
 
   return (
     <PageLayout variant="wide">
-      <div className="h-fit-rest-screen w-full pb-4 md:pb-0">
+      <div className="w-full pb-4 md:pb-0">
         <PageTitle
           subtitle={t('dashboard.subtitle')}
           title={t('dashboard.heading')}

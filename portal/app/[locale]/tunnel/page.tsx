@@ -15,7 +15,7 @@ const Tunnel = function () {
   }
 
   return (
-    <div className="h-fit-rest-screen">
+    <div>
       {operation === 'withdraw' ? (
         <Withdraw {...props} />
       ) : (

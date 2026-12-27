@@ -1,6 +1,6 @@
 import Skeleton from 'react-loading-skeleton'
 
-const skeletonWidths = {
+const skeletonWidthClassName = {
   large: 'w-48',
   medium: 'w-36',
   small: 'w-32',
@@ -10,5 +10,5 @@ const skeletonWidths = {
 export const StatBadgeSkeleton = ({
   size = 'medium',
 }: {
-  size?: keyof typeof skeletonWidths
-}) => <Skeleton className={`h-4.5 ${skeletonWidths[size]}`} />
+  size?: keyof typeof skeletonWidthClassName
+}) => <Skeleton className={`h-4.5 ${skeletonWidthClassName[size]}`} />

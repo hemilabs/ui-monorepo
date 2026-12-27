@@ -9,7 +9,7 @@ export type SlippageLevel = 'high' | 'low' | 'normal' | 'veryHigh'
 
 // Classes must stay literal so Tailwind picks them up. InfoIcon hardcodes its
 // fill, so icon targets the path.
-export const slippageStyles = {
+export const slippageClassName = {
   high: {
     badge: 'bg-amber-50 text-amber-500',
     icon: '[&>g>path]:fill-amber-500',

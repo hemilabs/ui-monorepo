@@ -4,7 +4,7 @@ import { Token } from 'types/token'
 
 // Prefer ordering these by value rather than by key
 /* eslint-disable sort-keys */
-const sizes = {
+const sizeClassName = {
   xSmall: 'size-2',
   small: 'size-2.5',
   medium: 'size-3',
@@ -13,13 +13,13 @@ const sizes = {
 /* eslint-enable sort-keys */
 
 type Props = {
-  size: keyof typeof sizes
+  size: keyof typeof sizeClassName
   token: Token
 }
 
 const HemiLogo = ({ size }: Pick<Props, 'size'>) => (
   <svg
-    className={sizes[size]}
+    className={sizeClassName[size]}
     fill="none"
     height="10"
     viewBox="10 10 10 10"

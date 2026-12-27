@@ -23,7 +23,7 @@ type Props = {
 }
 
 export const Header = ({ isMenuOpen, openNavbar, toggleMenu }: Props) => (
-  <header className="flex h-14 items-center border-b border-solid border-neutral-300/55 bg-white px-3 py-3 md:h-13 md:bg-transparent md:px-0 md:py-4.5">
+  <header className="flex h-14 items-center border-b border-solid border-neutral-300/55 bg-white p-3 md:h-13 md:bg-transparent md:px-0 md:py-4.5">
     <div className="flex items-center gap-x-2 md:hidden">
       <HomeLink variant="symbol" />
       <Badge />

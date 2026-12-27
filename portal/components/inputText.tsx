@@ -25,7 +25,7 @@ const CloseIcon = (props: ComponentProps<'svg'>) => (
 type Size = 'xs' | 's' | 'xl'
 
 /* eslint-disable sort-keys */
-const wrapperHeights: Record<Size, string> = {
+const wrapperHeightClassName: Record<Size, string> = {
   xs: 'h-7',
   s: 'h-8',
   xl: 'h-11',
@@ -56,7 +56,7 @@ const InputWrapper = ({
     )}
     <div
       className={`box-border flex w-full gap-x-2 rounded-lg outline outline-0 outline-neutral-200 transition-all duration-200 focus-within:outline-4 disabled:cursor-not-allowed ${
-        size ? wrapperHeights[size] : ''
+        size ? wrapperHeightClassName[size] : ''
       }`}
     >
       {children}

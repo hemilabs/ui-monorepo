@@ -1,6 +1,6 @@
 import { Button } from 'components/button'
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
-import { type FormEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { getExtraApprovalAmount } from 'utils/approval'
 
@@ -126,7 +126,7 @@ export const ConfirmWithdraw = function ({ shares }: { shares: bigint }) {
     return nativeFeeError
   }
 
-  const handleSubmit = function (e: FormEvent) {
+  const handleSubmit = function (e: SubmitEvent) {
     e.preventDefault()
     if (isApproving || isWithdrawing || !canSubmit) return
     setOperationRunning('withdrawing')

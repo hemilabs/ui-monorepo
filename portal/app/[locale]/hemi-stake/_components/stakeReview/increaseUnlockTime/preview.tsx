@@ -5,7 +5,7 @@ import { CallToActionContainer } from 'components/reviewOperation/callToActionCo
 import { Step, StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { SlidingSwitcher } from 'components/slidingSwitcher'
 import { useHemiToken } from 'hooks/useHemiToken'
-import { FormEvent, ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { type StakingOperationRunning } from 'types/stakingDashboard'
 import { Token } from 'types/token'
 
@@ -58,7 +58,7 @@ export function Preview({
       first={
         <form
           className="flex min-h-0 flex-1 flex-col"
-          onSubmit={function (e: FormEvent) {
+          onSubmit={function (e) {
             e.preventDefault()
             onSubmit()
           }}

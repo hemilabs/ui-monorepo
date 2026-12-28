@@ -62,7 +62,7 @@ export const EarnedPoints = function () {
         </div>
       </div>
       <Image
-        alt="Star icon"
+        alt=""
         className="absolute right-0 top-0"
         height={67}
         src={starIcon}
@@ -94,7 +94,7 @@ export const TotalStaked = function () {
         <Points points={getPoints()} />
       </div>
       <Image
-        alt="Community icon"
+        alt=""
         className="absolute right-0 top-0"
         height={63}
         src={communityIcon}
@@ -133,7 +133,7 @@ export const YourStake = function () {
         <Points points={getPoints()} />
       </div>
       <Image
-        alt="Stake icon"
+        alt=""
         className="absolute right-0 top-0"
         height={67}
         src={stakeIcon}

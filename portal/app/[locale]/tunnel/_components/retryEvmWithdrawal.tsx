@@ -1,6 +1,6 @@
 import { Button } from 'components/button'
 import { useToken } from 'hooks/useToken'
-import { type FormEvent, useContext } from 'react'
+import { type SubmitEvent, useContext } from 'react'
 import Skeleton from 'react-loading-skeleton'
 import { EvmToken } from 'types/token'
 import { ToEvmWithdrawOperation } from 'types/tunnel'
@@ -56,7 +56,7 @@ const Retry = function ({
 
   const isWithdrawing = operationStatus === 'withdrawing'
 
-  const handleRetry = function (e: FormEvent) {
+  const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
     setOperationStatus('withdrawing')
     withdraw(undefined, { onError: () => setOperationStatus('failed') })

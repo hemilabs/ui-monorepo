@@ -1,10 +1,9 @@
+import { useHemi } from 'hooks/useHemi'
 import { useHemiToken } from 'hooks/useHemiToken'
 import { useToken } from 'hooks/useToken'
 import { useMemo } from 'react'
 import { type Token } from 'types/token'
 import { getVeHemiContractAddress } from 've-hemi-actions'
-
-import { useHemi } from './useHemi'
 
 export const useVeHemiToken = function () {
   const chainId = useHemi().id

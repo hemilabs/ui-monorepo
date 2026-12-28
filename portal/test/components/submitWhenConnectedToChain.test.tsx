@@ -1,7 +1,7 @@
 import { LazyConnectEvmWallet } from 'components/lazyConnectEvmWallet'
 import { SubmitWhenConnectedToChain } from 'components/submitWhenConnectedToChain'
 import en from 'messages/en.json'
-import { type FormEvent } from 'react'
+import { type SubmitEvent } from 'react'
 import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { render, type RenderResult } from 'vitest-browser-react'
@@ -49,7 +49,7 @@ const renderSubmit = async function ({
   useIsConnectedToExpectedNetwork.mockImplementation(
     (id: number) => id === chainId && connectedToChain,
   )
-  const onSubmit = vi.fn((e: FormEvent) => e.preventDefault())
+  const onSubmit = vi.fn((e: SubmitEvent) => e.preventDefault())
   return {
     onSubmit,
     screen: await render(

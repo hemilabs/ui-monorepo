@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
+import { useHemi } from 'hooks/useHemi'
+import { useHemiClient } from 'hooks/useHemiClient'
 import { getBitcoinWithdrawalGracePeriod } from 'utils/hemi'
 import { getBitcoinWithdrawalVaultIndex } from 'utils/hemiClientExtraActions'
-
-import { useHemi } from './useHemi'
-import { useHemiClient } from './useHemiClient'
 
 export const useSimpleVaultGracePeriod = function () {
   const hemi = useHemi()

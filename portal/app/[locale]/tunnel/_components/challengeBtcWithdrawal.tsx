@@ -1,11 +1,11 @@
 import { useNativeBalance } from '@hemilabs/react-hooks/useNativeBalance'
 import { useQueryClient } from '@tanstack/react-query'
+import { useChallengeBitcoinWithdrawal } from 'app/[locale]/tunnel/_hooks/useBtcTunnel'
 import { Button } from 'components/button'
 import { getTokenBalanceQueryKey } from 'hooks/useBalance'
-import { useChallengeBitcoinWithdrawal } from 'hooks/useBtcTunnel'
 import { useTunnelHistory } from 'hooks/useTunnelHistory'
 import { useUmami } from 'hooks/useUmami'
-import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { type SubmitEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { BtcWithdrawStatus, ToBtcWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
 import { type Hash } from 'viem'
@@ -107,7 +107,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
     [challengeReceiptError, track, withdrawal.challengeTxHash],
   )
 
-  const handleChallenge = function (e: FormEvent) {
+  const handleChallenge = function (e: SubmitEvent) {
     e.preventDefault()
     updateWithdrawal(withdrawal, {
       status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS,

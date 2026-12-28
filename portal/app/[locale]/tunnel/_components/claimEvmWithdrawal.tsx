@@ -1,5 +1,5 @@
 import { Button } from 'components/button'
-import { type FormEvent, useContext } from 'react'
+import { type SubmitEvent, useContext } from 'react'
 import { MessageStatus, ToEvmWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
 
@@ -41,7 +41,7 @@ export const ClaimEvmWithdrawal = function ({ withdrawal }: Props) {
 
   const isClaiming = operationStatus === 'claiming'
 
-  const handleClaim = function (e: FormEvent) {
+  const handleClaim = function (e: SubmitEvent) {
     e.preventDefault()
     setOperationStatus('claiming')
     claimWithdrawal(undefined, {

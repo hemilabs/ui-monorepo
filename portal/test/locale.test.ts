@@ -22,6 +22,46 @@ const getFullKeys = function (
   return collect(obj)
 }
 
+const getEntries = (
+  node: AbstractIntlMessages,
+  prefix?: string,
+): [string, string][] =>
+  Object.entries(node).flatMap(function ([key, value]) {
+    const fullKey = prefix ? `${prefix}.${key}` : key
+    return typeof value === 'object' && value !== null
+      ? getEntries(value, fullKey)
+      : [[fullKey, String(value)]]
+  })
+
+const informalWords = {
+  es: [
+    'contigo',
+    'te',
+    'ti',
+    'tu',
+    'tú',
+    'tus',
+    'tuya',
+    'tuyas',
+    'tuyo',
+    'tuyos',
+  ],
+  pt: ['contigo', 'te', 'teu', 'teus', 'ti', 'tu', 'tua', 'tuas'],
+}
+
+const findInformalWords = function ({
+  messages,
+  words,
+}: {
+  messages: AbstractIntlMessages
+  words: string[]
+}) {
+  const pattern = new RegExp(`(?<!\\p{L})(${words.join('|')})(?!\\p{L})`, 'giu')
+  return getEntries(messages).flatMap(([key, value]) =>
+    Array.from(value.matchAll(pattern), match => `${key}: ${match[1]}`),
+  )
+}
+
 const dynamicallyReferencedKeys = [
   'connect-wallets.status.connected',
   'connect-wallets.status.connecting',
@@ -180,5 +220,17 @@ describe('locale messages', function () {
 
       expect(staleKeys).toEqual([])
     })
+  })
+
+  describe('Spanish and Portuguese messages should use the formal register', function () {
+    it.each(Object.entries(informalWords))(
+      'should not use informal pronouns or possessives in %s',
+      async function (locale, words) {
+        const filePath = path.resolve(__dirname, `../messages/${locale}.json`)
+        const messages = JSON.parse(await readFile(filePath, 'utf-8'))
+
+        expect(findInformalWords({ messages, words })).toEqual([])
+      },
+    )
   })
 })

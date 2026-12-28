@@ -1,5 +1,5 @@
+import { SubLogoTooltip } from 'app/[locale]/hemi-stake/_components/subLogoTooltip'
 import { DisplayAmount } from 'components/displayAmount'
-import { SubLogoTooltip } from 'components/subLogoTooltip'
 import { TokenLogo } from 'components/tokenLogo'
 import { TxLink } from 'components/txLink'
 import { useHemiToken } from 'hooks/useHemiToken'

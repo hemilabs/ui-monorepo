@@ -1,11 +1,10 @@
+import { useHemi } from 'hooks/useHemi'
+import { useNetworkType } from 'hooks/useNetworkType'
 import { useMemo } from 'react'
 import { tokenList } from 'tokenList'
 import { StakeToken } from 'types/stake'
 import { isStakeEnabledOnTestnet } from 'utils/stake'
 import { isStakeToken } from 'utils/token'
-
-import { useHemi } from './useHemi'
-import { useNetworkType } from './useNetworkType'
 
 // Some tokens use a custom token symbol only for the stake. Replace that here.
 const replaceSymbol = (token: StakeToken) =>

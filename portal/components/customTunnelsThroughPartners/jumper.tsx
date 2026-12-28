@@ -17,7 +17,7 @@ export const Jumper = function ({ fromToken, label, toToken }: Props) {
 
   return (
     <PartnerLink
-      icon={<PartnerImage alt="Jumper logo" src={jumperLogo} />}
+      icon={<PartnerImage alt="" src={jumperLogo} />}
       partner="jumper"
       text={label ?? t('tunnel-with-our-partner', { partner: 'Jumper' })}
       url={getJumperUrl({ fromToken, toToken })}

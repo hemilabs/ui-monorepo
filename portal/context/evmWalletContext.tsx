@@ -58,9 +58,10 @@ const configuredWallets = [
 // - rabbyWallet: works better with native EIP-6963 injected connector
 // - phantomWallet: works better with native EIP-6963 injected connector
 // - This does not apply to mobile, as wallets there usually need to be explicitly selected
+// WalletConnect is registered through wagmi below. RainbowKit's version also
+// adds a connector with Reown's modal, which sends analytics on page load.
 const walletsForConnectors = [
   binanceWallet,
-  walletConnectWallet,
   okxWallet,
   coinbaseWallet,
   tokenPocketWallet,
@@ -70,12 +71,15 @@ const connectors = connectorsForWallets(
   [
     {
       groupName: 'Wallets',
-      wallets: isMobile ? configuredWallets : walletsForConnectors,
+      wallets: isMobile
+        ? configuredWallets.filter(wallet => wallet !== walletConnectWallet)
+        : walletsForConnectors,
     },
   ],
   {
     appName,
     projectId,
+    walletConnectParameters: { telemetryEnabled: false },
   },
 )
 
@@ -86,6 +90,7 @@ const allEvmNetworksWalletConfig = createConfig({
     walletConnect({
       projectId,
       showQrModal: false,
+      telemetryEnabled: false,
     }),
     ...connectors,
   ],

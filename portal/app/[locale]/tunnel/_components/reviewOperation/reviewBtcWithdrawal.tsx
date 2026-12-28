@@ -1,3 +1,4 @@
+import { useSimpleVaultGracePeriod } from 'app/[locale]/tunnel/_hooks/useSimpleVaultGracePeriod'
 import { ChainLabel } from 'components/reviewOperation/chainLabel'
 import { Operation } from 'components/reviewOperation/operation'
 import {
@@ -7,7 +8,6 @@ import {
 import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { WarningBox } from 'components/warningBox'
 import { useChain } from 'hooks/useChain'
-import { useSimpleVaultGracePeriod } from 'hooks/useSimpleVaultGracePeriod'
 import { useToken } from 'hooks/useToken'
 import Skeleton from 'react-loading-skeleton'
 import { EvmToken } from 'types/token'

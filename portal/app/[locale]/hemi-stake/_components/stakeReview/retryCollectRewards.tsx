@@ -2,7 +2,7 @@ import { Button } from 'components/button'
 import { SubmitWhenConnectedToChain } from 'components/submitWhenConnectedToChain'
 import { useCollectRewardsOperation } from 'context/collectRewardsOperationContext'
 import { useHemi } from 'hooks/useHemi'
-import { type FormEvent } from 'react'
+import { type SubmitEvent } from 'react'
 import { CollectAllRewardsDashboardStatus } from 'types/stakingDashboard'
 import { useTranslations } from 'use-intl'
 
@@ -40,7 +40,7 @@ export const RetryCollectRewards = function () {
     updateCollectRewardsDashboardOperation,
   })
 
-  const handleRetry = function (e: FormEvent) {
+  const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
     runCollectRewards()
   }

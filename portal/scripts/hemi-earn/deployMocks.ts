@@ -150,8 +150,8 @@ export async function deployMocks({
       artifact: params.artifact,
       label: `${params.label} (temp)`,
     })
-    const runtime = await publicClient.getBytecode({ address: tempAddr })
-    // getBytecode returns undefined for no-code addresses and '0x' for an
+    const runtime = await publicClient.getCode({ address: tempAddr })
+    // getCode returns undefined for no-code addresses and '0x' for an
     // empty runtime — treat both as "no code to alias".
     if (!runtime || runtime === '0x') {
       throw new Error(`No runtime code at ${tempAddr} for ${params.label}`)

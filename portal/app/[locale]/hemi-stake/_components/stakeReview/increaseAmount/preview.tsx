@@ -6,7 +6,6 @@ import { TokenInput } from 'components/tokenInput'
 import { TokenInputBalance } from 'components/tokenInput/balance'
 import { TokenSelectorReadOnly } from 'components/tokenSelector/readonly'
 import { useHemiToken } from 'hooks/useHemiToken'
-import { FormEvent } from 'react'
 import { StakingOperationRunning } from 'types/stakingDashboard'
 import { Token } from 'types/token'
 import { useTranslations } from 'use-intl'
@@ -57,7 +56,7 @@ export function Preview({
   return (
     <form
       className="flex min-h-0 flex-1 flex-col"
-      onSubmit={function (e: FormEvent) {
+      onSubmit={function (e) {
         e.preventDefault()
         onSubmit()
       }}

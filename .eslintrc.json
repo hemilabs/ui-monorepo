@@ -272,6 +272,10 @@
           {
             "message": "Use map/filter/reduce/find instead of loops.",
             "selector": "DoWhileStatement"
+          },
+          {
+            "message": "Let TypeScript infer the return type, or use satisfies when it is needed.",
+            "selector": ":function[returnType][returnType.typeAnnotation.type!='TSTypePredicate']"
           }
         ]
       }
@@ -304,6 +308,10 @@
           {
             "message": "Use map/filter/reduce/find instead of loops.",
             "selector": "DoWhileStatement"
+          },
+          {
+            "message": "Let TypeScript infer the return type, or use satisfies when it is needed.",
+            "selector": ":function[returnType][returnType.typeAnnotation.type!='TSTypePredicate']"
           }
         ]
       }
@@ -352,6 +360,10 @@
           {
             "message": "Use map/filter/reduce/find instead of loops.",
             "selector": "DoWhileStatement"
+          },
+          {
+            "message": "Let TypeScript infer the return type, or use satisfies when it is needed.",
+            "selector": ":function[returnType][returnType.typeAnnotation.type!='TSTypePredicate']"
           }
         ]
       }
@@ -462,6 +474,10 @@
       {
         "message": "Use map/filter/reduce/find instead of loops.",
         "selector": "DoWhileStatement"
+      },
+      {
+        "message": "Let TypeScript infer the return type, or use satisfies when it is needed.",
+        "selector": ":function[returnType][returnType.typeAnnotation.type!='TSTypePredicate']"
       }
     ]
   },

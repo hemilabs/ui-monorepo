@@ -52,7 +52,7 @@ export const SettingsPanel = function ({
   }
 
   const isAuto = draft === ''
-  const valueStyle = isAuto
+  const valueClassName = isAuto
     ? 'text-neutral-500'
     : slippageClassName[level].value
 
@@ -82,7 +82,7 @@ export const SettingsPanel = function ({
           </button>
           <div className="flex min-w-0 items-center">
             <input
-              className={`w-8 bg-transparent text-right outline-none placeholder:text-neutral-500 ${valueStyle}`}
+              className={`w-8 bg-transparent text-right outline-none placeholder:text-neutral-500 ${valueClassName}`}
               id={slippageInputId}
               inputMode="decimal"
               onChange={e => onDraftChange(e.target.value)}
@@ -92,7 +92,7 @@ export const SettingsPanel = function ({
               placeholder={String(defaultSlippage)}
               value={draft}
             />
-            <span className={valueStyle}>%</span>
+            <span className={valueClassName}>%</span>
           </div>
         </div>
       </div>

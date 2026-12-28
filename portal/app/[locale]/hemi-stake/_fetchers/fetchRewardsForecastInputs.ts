@@ -4,7 +4,7 @@ import { type Address, type Chain, type Client } from 'viem'
 import { getClassDenominatorsQueryOptions } from '../_hooks/classDenominators'
 import { getEpochStreamsQueryOptions } from '../_hooks/epochStreams'
 import { getBaselineByClass } from '../_utils/epochBaseline'
-import { type RewardClass, rewardClasses } from '../_utils/rewardClass'
+import { type RewardClass, rewardClassList } from '../_utils/rewardClass'
 
 // Past this, roughly seven weeks, the last baseline
 // says too little about the current epoch to stand in for it.
@@ -36,7 +36,7 @@ export const fetchRewardsForecastInputs = async function (
     // eslint-disable-next-line no-restricted-syntax -- sequential epoch queries stop after the funded window
     for (
       let epoch = currentEpoch;
-      epoch >= oldestEpoch && funded.size < rewardClasses.length;
+      epoch >= oldestEpoch && funded.size < rewardClassList.length;
       epoch--
     ) {
       const streams = await queryClient.fetchQuery(
@@ -44,7 +44,7 @@ export const fetchRewardsForecastInputs = async function (
       )
       const baselines = getBaselineByClass(streams)
 
-      rewardClasses
+      rewardClassList
         .filter(
           rewardClass =>
             !funded.has(rewardClass) && baselines[rewardClass] > BigInt(0),

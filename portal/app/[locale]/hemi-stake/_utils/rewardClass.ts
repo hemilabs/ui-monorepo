@@ -1,6 +1,10 @@
-export const rewardClasses = ['forfeitable', 'locked', 'transferable'] as const
+export const rewardClassList = [
+  'forfeitable',
+  'locked',
+  'transferable',
+] as const
 
-export type RewardClass = (typeof rewardClasses)[number]
+export type RewardClass = (typeof rewardClassList)[number]
 
 type RewardClassInputs = {
   baseline?: bigint

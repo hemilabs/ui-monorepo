@@ -396,7 +396,7 @@
               {
                 "kind": "variable",
                 "match": [{ "type": "strings" }, { "type": "objectValues" }],
-                "name": "^(?!rewardClasses$)[a-zA-Z]*(?:Class|Classes|ClassName)$"
+                "name": "^[a-zA-Z]*(?:Class|Classes|ClassName)$"
               },
               { "kind": "attribute", "name": "^[a-zA-Z]*ClassName$" }
             ]

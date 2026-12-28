@@ -12,7 +12,7 @@ import {
   alwaysTransferable,
   type InputsByClass,
   type PositionClass,
-  rewardClasses,
+  rewardClassList,
   type RewardClass,
 } from './rewardClass'
 
@@ -62,7 +62,7 @@ const getPayout = ({
   inputsByClass: InputsByClass
   weights: ClassWeights
 }) =>
-  rewardClasses.reduce(function (total, rewardClass) {
+  rewardClassList.reduce(function (total, rewardClass) {
     const weight = weightOf(weights, rewardClass)
     const denominator = denominators[rewardClass]
     if (weight === BigInt(0) || denominator === BigInt(0)) {
@@ -73,7 +73,7 @@ const getPayout = ({
   }, BigInt(0))
 
 const sumWeights = (weights: ClassWeights) =>
-  rewardClasses.reduce(
+  rewardClassList.reduce(
     (total, rewardClass) => total + weightOf(weights, rewardClass),
     BigInt(0),
   )
@@ -158,7 +158,7 @@ export const getBlendedForecast = function ({
     // changes from that instant, by decay, expiry or a class crossing, plus
     // the position that is not on chain yet.
     const denominators = Object.fromEntries(
-      rewardClasses.map(function (rewardClass) {
+      rewardClassList.map(function (rewardClass) {
         const moved = stakedWeights.reduce(
           (total, weights, position) =>
             total +

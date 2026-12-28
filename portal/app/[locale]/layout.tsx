@@ -31,7 +31,7 @@ const Shell = function ({ locale }: { locale: Locale }) {
     <IntlProvider locale={locale} messages={messages}>
       <DocumentTitleProvider defaultTitle={messages.metadata.title}>
         <SkeletonTheme baseColor="#E5E5E5" highlightColor="#FAFAFA">
-          <WalletsContext locale={locale}>
+          <WalletsContext>
             <ConnectWalletDrawerProvider>
               <Analytics>
                 <TunnelHistoryProvider>

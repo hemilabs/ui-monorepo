@@ -1,10 +1,5 @@
 import binanceWallet from '@binance/w3w-rainbow-connector-v2'
-import {
-  connectorsForWallets,
-  RainbowKitProvider,
-  lightTheme,
-  type Locale,
-} from '@rainbow-me/rainbowkit'
+import { connectorsForWallets } from '@rainbow-me/rainbowkit'
 import {
   coinbaseWallet,
   metaMaskWallet,
@@ -24,7 +19,6 @@ import { safe, walletConnect } from 'wagmi/connectors'
 
 type Props = {
   children: React.ReactNode
-  locale: Locale
 }
 
 const queryClient = new QueryClient()
@@ -101,17 +95,8 @@ export const allWalletConnectors = configuredWallets.map(wallet =>
   wallet({ appName, projectId }),
 )
 
-export const EvmWalletContext = ({ children, locale }: Props) => (
+export const EvmWalletContext = ({ children }: Props) => (
   <WagmiProvider config={allEvmNetworksWalletConfig}>
-    <QueryClientProvider client={queryClient}>
-      <RainbowKitProvider
-        locale={locale as Locale}
-        theme={lightTheme({
-          accentColor: 'black',
-        })}
-      >
-        {children}
-      </RainbowKitProvider>
-    </QueryClientProvider>
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   </WagmiProvider>
 )

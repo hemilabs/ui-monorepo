@@ -53,23 +53,20 @@ describe('worker analytics eligibility', function () {
     'applies the %s verdict to HTML and CSP',
     async function (country, allowed) {
       const response = await fetchResponse(country)
-      const csp = response.headers.get('Content-Security-Policy')
-      const directives = csp?.split(';') ?? []
+      const csp = response.headers.get('Content-Security-Policy') ?? ''
+      const allowsUmami = (directive: string) =>
+        csp
+          .split('; ')
+          .find(value => value.startsWith(`${directive} `))
+          ?.split(' ')
+          .some(source => source === 'https://umami.example.com')
 
       expect(append).toHaveBeenCalledWith(
         `<meta name="analytics-allowed" content="${allowed}" />`,
         { html: true },
       )
-      expect(
-        directives
-          .find(directive => directive.trim().startsWith('script-src '))
-          ?.includes('https://umami.example.com'),
-      ).toBe(allowed)
-      expect(
-        directives
-          .find(directive => directive.trim().startsWith('connect-src '))
-          ?.includes('https://umami.example.com'),
-      ).toBe(allowed)
+      expect(allowsUmami('script-src')).toBe(allowed)
+      expect(allowsUmami('connect-src')).toBe(allowed)
     },
   )
 })

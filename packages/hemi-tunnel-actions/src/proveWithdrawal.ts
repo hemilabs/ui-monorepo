@@ -38,7 +38,7 @@ const canProveWithdrawal = async function ({
   l1WalletClient: WalletClient
   l2PublicClient: PublicClient
   withdrawalTransactionHash: Hash
-}): Promise<{ canProve: boolean; reason?: string }> {
+}) {
   if (!isHash(withdrawalTransactionHash)) {
     return { canProve: false, reason: 'invalid withdrawal transaction hash' }
   }

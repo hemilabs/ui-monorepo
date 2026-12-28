@@ -24,7 +24,7 @@ export const handleApproval = async function <T extends ApprovalEvents>({
   hemiTokenAddress: Address
   veHemiAddress: Address
   walletClient: WalletClient
-}): Promise<boolean> {
+}) {
   const tokenAllowance = await allowance(walletClient, {
     address: hemiTokenAddress,
     owner: account,

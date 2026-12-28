@@ -26,9 +26,7 @@ export const calculateRewards = async function (
   })
 }
 
-export const getRewardTokens = async function (
-  client: Client,
-): Promise<Address[]> {
+export const getRewardTokens = async function (client: Client) {
   if (!client.chain) {
     throw new Error('Client chain is not defined')
   }

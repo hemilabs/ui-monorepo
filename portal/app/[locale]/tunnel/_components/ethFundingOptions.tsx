@@ -1,22 +1,27 @@
+import { type FetchStatus } from '@tanstack/react-query'
 import { ExternalLink } from 'components/externalLink'
 import { type InputError } from 'components/tokenInput/utils'
 import { mainnet } from 'networks/mainnet'
 import { useTranslations } from 'use-intl'
 
 type Props = {
+  balanceFetchStatus: FetchStatus
   balanceLoaded: boolean
   chainId: number
   errorKey: InputError | undefined
   isMainnet: boolean
   isNative: boolean
+  isPlaceholderData: boolean
 }
 
 export const EthFundingOptions = function ({
+  balanceFetchStatus,
   balanceLoaded,
   chainId,
   errorKey,
   isMainnet,
   isNative,
+  isPlaceholderData,
 }: Props) {
   const t = useTranslations('tunnel-page.form.eth-funding')
   if (
@@ -25,6 +30,8 @@ export const EthFundingOptions = function ({
     !isNative ||
     chainId !== mainnet.id ||
     !balanceLoaded ||
+    balanceFetchStatus !== 'idle' ||
+    isPlaceholderData ||
     errorKey !== 'insufficient-balance'
   ) {
     return null

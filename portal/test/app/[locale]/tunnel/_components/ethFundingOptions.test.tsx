@@ -1,3 +1,4 @@
+import { type FetchStatus } from '@tanstack/react-query'
 import { EthFundingOptions } from 'app/[locale]/tunnel/_components/ethFundingOptions'
 import en from 'messages/en.json'
 import { IntlProvider } from 'use-intl'
@@ -5,20 +6,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
 const renderOptions = ({
+  balanceFetchStatus = 'idle' as FetchStatus,
   balanceLoaded = true,
   chainId = 1,
   insufficient = true,
   isMainnet = true,
   isNative = true,
+  isPlaceholderData = false,
 } = {}) =>
   render(
     <IntlProvider locale="en" messages={en}>
       <EthFundingOptions
+        balanceFetchStatus={balanceFetchStatus}
         balanceLoaded={balanceLoaded}
         chainId={chainId}
         errorKey={insufficient ? 'insufficient-balance' : undefined}
         isMainnet={isMainnet}
         isNative={isNative}
+        isPlaceholderData={isPlaceholderData}
       />
     </IntlProvider>,
   )
@@ -35,6 +40,16 @@ describe('ETH funding options', function () {
   it('waits for the native balance', async function () {
     vi.stubEnv('VITE_BITPONT_FUNDING', 'true')
     const screen = await renderOptions({ balanceLoaded: false })
+    expect(screen.container.querySelector('details')).toBeNull()
+  })
+
+  it.each([
+    { balanceFetchStatus: 'fetching' as const },
+    { balanceFetchStatus: 'paused' as const },
+    { isPlaceholderData: true },
+  ])('ignores a cached shortfall during %j', async function (overrides) {
+    vi.stubEnv('VITE_BITPONT_FUNDING', 'true')
+    const screen = await renderOptions(overrides)
     expect(screen.container.querySelector('details')).toBeNull()
   })
 

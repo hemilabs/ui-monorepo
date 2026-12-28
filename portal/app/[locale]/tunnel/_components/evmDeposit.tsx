@@ -74,6 +74,8 @@ export const EvmDeposit = function ({ state }: EvmDepositProps) {
 
   const {
     data: walletNativeTokenBalance,
+    fetchStatus: nativeBalanceFetchStatus,
+    isPlaceholderData: isNativeBalancePlaceholder,
     isSuccess: nativeTokenBalanceLoaded,
   } = useNativeBalance(fromToken.chainId)
 
@@ -218,14 +220,16 @@ export const EvmDeposit = function ({ state }: EvmDepositProps) {
           !addressError &&
           !isRunningOperation && (
             <EthFundingOptions
+              balanceFetchStatus={nativeBalanceFetchStatus}
               balanceLoaded={
                 nativeTokenBalanceLoaded &&
-                walletNativeTokenBalance !== undefined
+                walletNativeTokenBalance?.value !== undefined
               }
               chainId={fromToken.chainId}
               errorKey={errorKey}
               isMainnet={isMainnet}
               isNative={operatesNativeToken}
+              isPlaceholderData={isNativeBalancePlaceholder}
             />
           )}
       </div>

@@ -41,6 +41,7 @@ VITE_CUSTOM_RPC_URL_MAINNET=<urls>
 VITE_CUSTOM_RPC_URL_SEPOLIA=<urls>
 # enable logging on web workers
 VITE_WORKERS_DEBUG_ENABLE=<true|false>
+VITE_BITPONT_FUNDING=<true|false> # Optional external ETH funding links for Ethereum deposits with insufficient ETH. Off by default.
 # These env variables are required for Enabling Analytics
 VITE_ENABLE_ANALYTICS=<true|false> # Enable Analytics with Umami
 VITE_ANALYTICS_URL=<url> # Umami analytics URL

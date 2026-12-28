@@ -833,6 +833,12 @@
       "bitcoin-receiving-address-description": "El {symbol} retirado se envía a la dirección de su billetera Bitcoin conectada, o a la dirección personalizada que ingrese.",
       "custom-address": "Dirección personalizada",
       "custom-address-placeholder": "Dirección de Bitcoin...",
+      "eth-funding": {
+        "arbitrum": "Convertir USDC de Arbitrum en ETH",
+        "notice": "Bitpont se abre en una pestaña nueva y puede cobrar una comisión. Verifique el destinatario, el gas y el mínimo de ETH en Ethereum. Vuelva aquí para hacer un depósito por separado en Hemi.",
+        "polygon": "Convertir USDC de Polygon en ETH",
+        "title": "¿Necesita ETH en Ethereum?"
+      },
       "evm-custom-address-placeholder": "Dirección EVM...",
       "evm-receiving-address": "Dirección de recepción en {network}",
       "evm-receiving-address-description": "El {symbol} retirado se envía a la dirección de su billetera EVM conectada, o a la dirección personalizada que ingrese.",

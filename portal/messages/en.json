@@ -833,6 +833,12 @@
       "bitcoin-receiving-address-description": "Withdrawn {symbol} is sent to the address of your connected Bitcoin wallet, or to the custom address you enter.",
       "custom-address": "Custom address",
       "custom-address-placeholder": "Bitcoin address...",
+      "eth-funding": {
+        "arbitrum": "Bridge Arbitrum USDC to ETH",
+        "notice": "Bitpont opens in a new tab and may earn a fee. Check the recipient, gas and minimum ETH on Ethereum. Return here for a separate deposit to Hemi.",
+        "polygon": "Bridge Polygon USDC to ETH",
+        "title": "Need ETH on Ethereum?"
+      },
       "evm-custom-address-placeholder": "EVM address...",
       "evm-receiving-address": "Receiving {network} address",
       "evm-receiving-address-description": "Withdrawn {symbol} is sent to the address of your connected EVM wallet, or to the custom address you enter.",

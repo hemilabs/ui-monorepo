@@ -26,6 +26,7 @@ import { useEstimateDepositFees } from '../_hooks/useEstimateDepositFees'
 import { useReceivingEvmAddress } from '../_hooks/useReceivingEvmAddress'
 import { EvmTunneling, TypedTunnelState } from '../_hooks/useTunnelState'
 
+import { EthFundingOptions } from './ethFundingOptions'
 import { FormContent, TunnelForm } from './form'
 import { ReceivingAddress } from './receivingAddress'
 import { SubmitEvmDeposit } from './submitEvmDeposit'
@@ -211,6 +212,22 @@ export const EvmDeposit = function ({ state }: EvmDepositProps) {
           )}
         />
         {renderFees()}
+        {walletIsConnected(status) &&
+          address &&
+          receivingAddress === address &&
+          !addressError &&
+          !isRunningOperation && (
+            <EthFundingOptions
+              balanceLoaded={
+                nativeTokenBalanceLoaded &&
+                walletNativeTokenBalance !== undefined
+              }
+              chainId={fromToken.chainId}
+              errorKey={errorKey}
+              isMainnet={isMainnet}
+              isNative={operatesNativeToken}
+            />
+          )}
       </div>
     )
   }

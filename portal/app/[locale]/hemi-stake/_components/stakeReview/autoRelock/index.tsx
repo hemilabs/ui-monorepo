@@ -74,7 +74,7 @@ export const ReviewAutoRelock = function ({ onClose }: Props) {
     ? tDrawer('disable-auto-relock.subheading')
     : tDrawer('enable-auto-relock.subheading')
 
-  const addToggleStep = function (): StepPropsWithoutPosition {
+  const addToggleStep = function () {
     const statusMap: Partial<
       Record<StakingDashboardStatusType, ProgressStatusType>
     > = {
@@ -96,7 +96,7 @@ export const ReviewAutoRelock = function ({ onClose }: Props) {
       explorerChainId: token.chainId,
       status: statusMap[stakingDashboardStatus] ?? ProgressStatus.NOT_READY,
       txHash: transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getCallToAction = function (callStatus: StakingDashboardStatusType) {

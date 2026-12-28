@@ -60,52 +60,51 @@ type ColumnsContext = {
   t: ReturnType<typeof useTranslations<'hemi-earn.transactions'>>
 }
 
-export const buildColumns = ({
-  t,
-}: ColumnsContext): ColumnDef<EarnTransaction>[] => [
-  {
-    cell: ({ row }) => (
-      <span className="font-normal text-neutral-500">
-        <InRelativeTime timestamp={Number(row.original.requestedAt)} />
-      </span>
-    ),
-    header: () => <Header text={t('column.date')} />,
-    id: 'date',
-    meta: { className: 'justify-start flex-grow-0', width: 140 },
-  },
-  {
-    cell: ({ row }) => (
-      <span className="text-neutral-900">
-        {row.original.kind === 'DEPOSIT' ? t('deposit') : t('withdrawal')}
-      </span>
-    ),
-    header: () => <Header text={t('column.type')} />,
-    id: 'type',
-    meta: { className: 'justify-start flex-grow-0', width: 112 },
-  },
-  {
-    cell: ({ row }) => <AmountCell transaction={row.original} />,
-    header: () => <Header text={t('column.amount')} />,
-    id: 'amount',
-    meta: { className: 'justify-start flex-grow-0', width: 200 },
-  },
-  {
-    cell: ({ row }) =>
-      row.original.kind === 'REDEEM' ? (
-        <WithdrawStatusCell transaction={row.original} />
-      ) : (
-        <StatusBadge transaction={row.original} />
+export const buildColumns = ({ t }: ColumnsContext) =>
+  [
+    {
+      cell: ({ row }) => (
+        <span className="font-normal text-neutral-500">
+          <InRelativeTime timestamp={Number(row.original.requestedAt)} />
+        </span>
       ),
-    header: () => <Header text={t('column.status')} />,
-    id: 'status',
-    // Wide enough for the longest status on one line across locales.
-    meta: { className: 'justify-start flex-grow-0', width: 340 },
-  },
-  {
-    cell: ({ row }) => <RowActions transaction={row.original} />,
-    header: () => <Header text={t('column.action')} />,
-    id: 'actions',
-    // Reordered to the front on mobile (hugs the left edge); md+ right-aligns. Wide enough for the CTA labels.
-    meta: { className: 'justify-start md:justify-end', width: 180 },
-  },
-]
+      header: () => <Header text={t('column.date')} />,
+      id: 'date',
+      meta: { className: 'justify-start flex-grow-0', width: 140 },
+    },
+    {
+      cell: ({ row }) => (
+        <span className="text-neutral-900">
+          {row.original.kind === 'DEPOSIT' ? t('deposit') : t('withdrawal')}
+        </span>
+      ),
+      header: () => <Header text={t('column.type')} />,
+      id: 'type',
+      meta: { className: 'justify-start flex-grow-0', width: 112 },
+    },
+    {
+      cell: ({ row }) => <AmountCell transaction={row.original} />,
+      header: () => <Header text={t('column.amount')} />,
+      id: 'amount',
+      meta: { className: 'justify-start flex-grow-0', width: 200 },
+    },
+    {
+      cell: ({ row }) =>
+        row.original.kind === 'REDEEM' ? (
+          <WithdrawStatusCell transaction={row.original} />
+        ) : (
+          <StatusBadge transaction={row.original} />
+        ),
+      header: () => <Header text={t('column.status')} />,
+      id: 'status',
+      // Wide enough for the longest status on one line across locales.
+      meta: { className: 'justify-start flex-grow-0', width: 340 },
+    },
+    {
+      cell: ({ row }) => <RowActions transaction={row.original} />,
+      header: () => <Header text={t('column.action')} />,
+      id: 'actions',
+      // Reordered to the front on mobile (hugs the left edge); md+ right-aligns. Wide enough for the CTA labels.
+      meta: { className: 'justify-start md:justify-end', width: 180 },
+    },
+  ] satisfies ColumnDef<EarnTransaction>[]

@@ -35,7 +35,7 @@ export async function fetchQuoteRedeem({
   queryClient,
   shareAddress,
   shares,
-}: QuoteRedeemParams): Promise<QuoteRedeem> {
+}: QuoteRedeemParams) {
   const ethereumClient = getEvmL1PublicClient(mainnet.id)
   const hemiClient = getPublicClient(hemi.id)
   const { remoteShare } = await queryClient.ensureQueryData(
@@ -88,16 +88,17 @@ export const quoteRedeemOptions = ({
   asset,
   shareAddress,
   shares,
-}: QuoteRedeemHookParams): UseQueryOptions<QuoteRedeem> => ({
-  enabled: shares > BigInt(0) && !!account,
-  // The `enabled` flag above guarantees `account` is defined when this runs.
-  queryFn: ({ client: queryClient }) =>
-    fetchQuoteRedeem({
-      account: account!,
-      asset,
-      queryClient,
-      shareAddress,
-      shares,
-    }),
-  queryKey: getQuoteRedeemQueryKey({ account, asset, shareAddress, shares }),
-})
+}: QuoteRedeemHookParams) =>
+  ({
+    enabled: shares > BigInt(0) && !!account,
+    // The `enabled` flag above guarantees `account` is defined when this runs.
+    queryFn: ({ client: queryClient }) =>
+      fetchQuoteRedeem({
+        account: account!,
+        asset,
+        queryClient,
+        shareAddress,
+        shares,
+      }),
+    queryKey: getQuoteRedeemQueryKey({ account, asset, shareAddress, shares }),
+  }) satisfies UseQueryOptions<QuoteRedeem>

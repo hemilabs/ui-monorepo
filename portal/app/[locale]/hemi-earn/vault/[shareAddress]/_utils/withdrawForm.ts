@@ -3,7 +3,7 @@ import { type EvmToken } from 'types/token'
 import { parseTokenUnits } from 'utils/token'
 import { formatUnits } from 'viem'
 
-import { computeIsLoading, type PreviewIssue } from './formState'
+import { computeIsLoading } from './formState'
 
 export const getTypedAssetAmount = ({
   input,
@@ -86,11 +86,7 @@ export const applyWithdrawSharesGuard = function ({
   shareBalance: bigint
   shares: bigint
   shareValueLoaded: boolean
-}): {
-  errorKey: InputError | undefined
-  validationError: string | undefined
-  validInput: boolean
-} {
+}) {
   const sharesExceedBalance =
     isTokensMode && baseValid && shareValueLoaded && shares > shareBalance
 
@@ -98,6 +94,10 @@ export const applyWithdrawSharesGuard = function ({
     errorKey: sharesExceedBalance ? 'insufficient-balance' : baseErrorKey,
     validationError: sharesExceedBalance ? insufficientBalanceError : baseError,
     validInput: baseValid && !sharesExceedBalance,
+  } satisfies {
+    errorKey: InputError | undefined
+    validationError: string | undefined
+    validInput: boolean
   }
 }
 
@@ -156,7 +156,7 @@ export const resolveRoundToZeroIssue = ({
   isTokensMode: boolean
   shares: bigint
   validInput: boolean
-}): PreviewIssue | undefined =>
+}) =>
   isTokensMode && validInput && !isAssetsToSharesLoading && shares === BigInt(0)
     ? 'amount-too-small'
     : undefined

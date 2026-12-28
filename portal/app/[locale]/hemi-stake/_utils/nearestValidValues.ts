@@ -13,7 +13,7 @@ type GetNearestValidValuesProps = {
 export const getNearestValidValues = function ({
   minLocked,
   value,
-}: GetNearestValidValuesProps): NearestValidValues {
+}: GetNearestValidValuesProps) {
   if (Number.isNaN(value)) {
     return null
   }

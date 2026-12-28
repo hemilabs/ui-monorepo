@@ -14,9 +14,9 @@ import {
 const getSeconds = (seconds: number) => seconds * 1000
 const getMinutes = (minutes: number) => getSeconds(minutes * 60)
 
-const createWithdrawal = (
-  overrides: Partial<ToEvmWithdrawOperation> = {},
-): ToEvmWithdrawOperation =>
+const createWithdrawal: (
+  overrides?: Partial<ToEvmWithdrawOperation>,
+) => ToEvmWithdrawOperation = (overrides = {}) =>
   // @ts-expect-error Only adding the minimum required properties for testing
   ({
     claimTxHash: zeroHash,

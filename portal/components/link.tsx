@@ -3,7 +3,7 @@ import { Link as BaseLink } from 'i18n/navigation'
 import { ComponentProps, Suspense } from 'react'
 import { type UrlObject } from 'url'
 
-const getQuery = function (q: UrlObject['query']): Record<string, string> {
+const getQuery = function (q: UrlObject['query']) {
   const query: Record<string, string> = {}
 
   if (typeof q === 'string') {

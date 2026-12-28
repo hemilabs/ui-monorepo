@@ -80,7 +80,7 @@ This template is for Node.js workspaces; browser workspaces should extend their 
 - Avoid using `any` whenever possible. If a type is not known, prefer using `unknown`
 - When adding or updating tests, don't worry about types not compiling. Tests are excluded from `tsconfig.json`, so feel free to leave errors in the IDE. As long as tests run, it is ok - no need to add `as any` in several places to make types compile in test files. Following that line, prefer using partial objects or the minimum object needed so tests pass, even though it may throw compilation errors. Types in tests should be mostly as a guide.
 - When defining Interfaces, Types, or inline types, the names of the keys should be sorted in alphabetic order.
-- Do not add the return type of a function, unless strictly needed. Let the TypeScript compiler infer automatically the type returned.
+- Do not add the return type of a function. Let the TypeScript compiler infer automatically the type returned. When the type is strictly needed, put it on the returned value with `satisfies`, which is the default for returned objects because it also catches misspelled keys. Put the type on the variable that holds the function (`const f: (x: X) => Y = function (x) {...}`) only for what `satisfies` can't cover, such as recursive functions.
 - Prefer inline exports over exporting at the end. For example, this is correct
 
 ```ts

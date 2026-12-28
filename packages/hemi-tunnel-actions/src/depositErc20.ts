@@ -34,10 +34,7 @@ const canDepositErc20 = async function ({
   l2Chain: Chain
   to: Address
   tokenAddress: Address
-}): Promise<{
-  canDeposit: boolean
-  reason?: string
-}> {
+}) {
   const reason = validateInputs({
     account,
     amount,

@@ -22,7 +22,7 @@ type WalletItem = {
 }
 
 // Visual state for a wallet item
-export type WalletItemState = {
+type WalletItemState = {
   showCheck: boolean
   showInstall: boolean
   showQrCode?: boolean

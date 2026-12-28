@@ -195,7 +195,7 @@ function delegationToVotingPower(
   },
   ownerAddress: Address,
   now: bigint,
-): bigint {
+) {
   if (!isAddressEqual(delegation.delegatee, ownerAddress)) return BigInt(0)
   const end = BigInt(delegation.end)
   if (end <= now) return BigInt(0)
@@ -243,12 +243,6 @@ const fetchDelegations = async function ({
   })
 }
 
-type PositionVotingPowerDetails = {
-  delegatee: Address
-  isDelegatedAway: boolean
-  votingPower: bigint
-}
-
 export const getPositionVotingPowerDetails = async function ({
   client,
   ownerAddress,
@@ -257,7 +251,7 @@ export const getPositionVotingPowerDetails = async function ({
   client: Client
   ownerAddress: Address
   tokenId: bigint
-}): Promise<PositionVotingPowerDetails> {
+}) {
   if (!client.chain) {
     throw new Error('Client chain is not defined')
   }

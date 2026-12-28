@@ -104,10 +104,7 @@ const actionHandlers: ActionHandlers = {
   }),
 }
 
-function reducer(
-  state: StakingDashboardState,
-  action: Actions,
-): StakingDashboardState {
+function reducer(state: StakingDashboardState, action: Actions) {
   const handler = actionHandlers[action.type]
 
   // Typescript can't infer that handler automatically
@@ -143,10 +140,10 @@ export type BoundStakingDashboardOperation = {
   update: (payload?: StakingDashboardOperation) => void
 }
 
-export const useStakingDashboardState = function (): StakingDashboardState &
+export const useStakingDashboardState: () => StakingDashboardState &
   StakingDashboardFunctionEvents & {
     bindStakingDashboardOperation: () => BoundStakingDashboardOperation
-  } {
+  } = function () {
   const [state, dispatch] = useReducer(reducer, {
     autoRelock: false,
     input: '0',

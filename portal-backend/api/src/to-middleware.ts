@@ -29,10 +29,7 @@ function getSafeCachedFn(fn: AnyAsyncFn, options: CacheOptions) {
   return safeAsyncFn(cachedFn)
 }
 
-export function toJsonMiddleware(
-  fn: AnyAsyncFn,
-  options: CacheOptions,
-): RequestHandler {
+export function toJsonMiddleware(fn: AnyAsyncFn, options: CacheOptions) {
   const wrapped = getSafeCachedFn(fn, options)
   return async function (req, res) {
     const [err, data] = await wrapped(...Object.values(req.params))
@@ -40,13 +37,10 @@ export function toJsonMiddleware(
       throw err
     }
     res.status(200).json(data)
-  }
+  } satisfies RequestHandler
 }
 
-export function toTextMiddleware(
-  fn: AnyAsyncFn,
-  options: CacheOptions,
-): RequestHandler {
+export function toTextMiddleware(fn: AnyAsyncFn, options: CacheOptions) {
   const wrapped = getSafeCachedFn(fn, options)
   return async function (req, res) {
     const [err, data] = await wrapped(...Object.values(req.params))
@@ -56,5 +50,5 @@ export function toTextMiddleware(
       throw err
     }
     res.status(200).type('text').send(data.toString())
-  }
+  } satisfies RequestHandler
 }

@@ -23,10 +23,10 @@ export const getEvmBlock = pMemoize(
   { resolver: (blockNumber, chainId) => `${blockNumber}-${chainId}` },
 )
 
-export const getEvmTransactionReceipt = (
+export const getEvmTransactionReceipt: (
   hash: Hash,
   chainId: Chain['id'],
-): Promise<TransactionReceipt | null> =>
+) => Promise<TransactionReceipt | null> = (hash, chainId) =>
   getTransactionReceipt(getClient(chainId), { hash }).catch(function (err) {
     // Do nothing if the TX was not found, as that throws
     if (err.name === 'TransactionReceiptNotFoundError') {

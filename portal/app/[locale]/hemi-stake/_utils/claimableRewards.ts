@@ -18,9 +18,7 @@ import { findRewardToken } from './rewardToken'
  * Two sources paying the same token are one line to the holder, so the amounts are
  * summed and the source of the first row is kept for the claim plan to key on.
  */
-export const mergeClaimableRewards = function (
-  lists: ClaimableReward[][],
-): ClaimableReward[] {
+export const mergeClaimableRewards = function (lists: ClaimableReward[][]) {
   const byToken = lists.flat().reduce(function (totals, reward) {
     const running = totals.get(reward.token)
     totals.set(reward.token, {
@@ -82,7 +80,7 @@ export const getClaimTransactions = (
     toEpoch: number
   }[],
   source: RewardSourceType = RewardSource.EPOCH,
-): (ClaimTransaction & { rewards: ClaimableReward[] })[] =>
+) =>
   windows
     .filter(({ rewards }) => rewards.some(({ amount }) => amount > BigInt(0)))
     .map(({ fromEpoch, rewards, toEpoch }) => ({

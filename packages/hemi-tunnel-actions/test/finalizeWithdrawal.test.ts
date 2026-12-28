@@ -15,7 +15,7 @@ vi.mock('viem/op-stack', async function (importOriginal) {
 
 const createL2PublicClient = ({
   getTransactionReceipt = vi.fn().mockResolvedValue({ status: 'success' }),
-} = {}): PublicClient =>
+} = {}) =>
   ({
     getTransactionReceipt,
   }) as PublicClient
@@ -23,7 +23,7 @@ const createL2PublicClient = ({
 const createL1WalletClient = function ({
   finalizeWithdrawal: finalize = vi.fn().mockResolvedValue(zeroHash),
   waitForTransactionReceipt = vi.fn().mockResolvedValue({ status: 'success' }),
-} = {}): WalletClient {
+} = {}) {
   const mockClient = {
     extend: vi
       .fn()

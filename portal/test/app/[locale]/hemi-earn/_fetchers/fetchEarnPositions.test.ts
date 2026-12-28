@@ -69,7 +69,7 @@ const skeleton = (
   shareAddress: Address,
   shareToken: EvmToken,
   peggedToken: EvmToken,
-): ShareSkeleton => ({
+) => ({
   assets: [{ address: peggedToken.address as Address, token: peggedToken }],
   peggedToken,
   shareAddress,

@@ -127,16 +127,16 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
-      ? {
+      ? ({
           amount: formatUnits(fee, hemi.nativeCurrency.decimals),
           isError,
           token: getNativeToken(hemi.id),
-        }
+        } satisfies StepPropsWithoutPosition['fees'])
       : undefined
 
-  const addApprovalStep = function (): StepPropsWithoutPosition {
+  const addApprovalStep = function () {
     const getStatus = function () {
       if (stakingDashboardStatus === undefined) {
         return ProgressStatus.COMPLETED
@@ -172,10 +172,10 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: approvalTxHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const addIncreaseAmountStep = function (): StepPropsWithoutPosition {
+  const addIncreaseAmountStep = function () {
     const getStatus = function () {
       if (stakingDashboardStatus === undefined) {
         return ProgressStatus.NOT_READY
@@ -219,7 +219,7 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getSteps = function () {

@@ -107,7 +107,7 @@ const stepStatesByStatus: Record<EarnTransactionStatusType, StepStates> = {
 
 // FAILED splits by source: local = Hemi tx reverted (withdraw FAILED); subgraph =
 // Agent failed after a good Hemi tx (failure in the cross-chain step).
-const resolveStepStates = (tx: EarnTransaction): StepStates =>
+const resolveStepStates = (tx: EarnTransaction) =>
   tx.status === 'FAILED' && !isLocalEarnTransactionRow(tx)
     ? {
         receive: ProgressStatus.FAILED,
@@ -230,7 +230,7 @@ function deriveReceiveStatus({
   isCooldownEligible: boolean | undefined
   receiveFromStatus: ProgressStatusType
   withdrawMined: boolean
-}): ProgressStatusType {
+}) {
   if (receiveFromStatus !== ProgressStatus.NOT_READY) return receiveFromStatus
   if (!withdrawMined) return receiveFromStatus
   if (isCooldownEligible === false) return ProgressStatus.PROGRESS
@@ -259,7 +259,7 @@ function buildSteps({
   t: Translator
   transaction: EarnTransaction
   vault: EarnVault
-}): StepPropsWithoutPosition[] {
+}) {
   const steps: StepPropsWithoutPosition[] = []
   if (
     transaction.status === 'FAILED' &&

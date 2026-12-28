@@ -53,15 +53,7 @@ export const resolveStepExplorerChainId = ({
 
 // Banner above the settle CTA; undefined unless awaiting an untouched claim/recover.
 // shares/funds follow the same delivered-token inversion as SettleCta.
-export const pickSettleBannerKey = function (
-  tx: EarnTransaction | undefined,
-):
-  | 'cancelled'
-  | 'claim-funds'
-  | 'claim-shares'
-  | 'recover-funds'
-  | 'recover-shares'
-  | undefined {
+export const pickSettleBannerKey = function (tx: EarnTransaction | undefined) {
   if (!tx) return undefined
   // A deliberate cancel reads neutrally, not as a recover failure (isUserCancel drops at RECOVERED).
   if (isUserCancel(tx)) return 'cancelled'
@@ -94,7 +86,7 @@ export const resolveSettleStepStatus = function ({
   isComplete: boolean
   settlementFailed: boolean
   settlementTxHash: Hash | undefined
-}): ProgressStatusType {
+}) {
   if (isComplete) return ProgressStatus.COMPLETED
   if (settlementFailed) return ProgressStatus.FAILED
   if (settlementTxHash) return ProgressStatus.PROGRESS

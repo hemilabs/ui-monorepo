@@ -8,7 +8,7 @@ import { sharesToPeggedOptions } from '../../../_fetchers/fetchSharesToPegged'
 import { gatewayForShareQueryOptions } from '../../../_hooks/gatewayForShare'
 import { assetDataQueryOptions } from '../../../_hooks/useAssetData'
 
-export type SharesToAssets = {
+type SharesToAssets = {
   assetOut: bigint
   peggedAmount: bigint
 }
@@ -29,7 +29,7 @@ export async function fetchSharesToAssets({
   queryClient,
   shareAddress,
   shares,
-}: SharesToAssetsParams): Promise<SharesToAssets> {
+}: SharesToAssetsParams) {
   const { queryFn: sharesToPeggedQueryFn, queryKey: sharesToPeggedQueryKey } =
     sharesToPeggedOptions({ shareAddress, shares })
   const [{ peggedAmount }, gateway, assetData] = await Promise.all([
@@ -65,10 +65,9 @@ const getSharesToAssetsQueryKey = ({
     shares.toString(),
   ] as const
 
-export const sharesToAssetsOptions = (
-  params: SharesToAssetsParams,
-): UseQueryOptions<SharesToAssets> => ({
-  enabled: params.shares > BigInt(0),
-  queryFn: () => fetchSharesToAssets(params),
-  queryKey: getSharesToAssetsQueryKey(params),
-})
+export const sharesToAssetsOptions = (params: SharesToAssetsParams) =>
+  ({
+    enabled: params.shares > BigInt(0),
+    queryFn: () => fetchSharesToAssets(params),
+    queryKey: getSharesToAssetsQueryKey(params),
+  }) satisfies UseQueryOptions<SharesToAssets>

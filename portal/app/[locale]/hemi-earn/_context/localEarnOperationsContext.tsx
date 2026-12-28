@@ -58,7 +58,7 @@ const garbageCollect = function (entries: LocalEarnOperation[]) {
 const matchesExisting = function (
   entry: LocalEarnOperation,
   payload: UpsertPayload,
-): boolean {
+) {
   if (payload.initiateTxHash && entry.initiateTxHash) {
     return hashesMatch(entry.initiateTxHash, payload.initiateTxHash)
   }

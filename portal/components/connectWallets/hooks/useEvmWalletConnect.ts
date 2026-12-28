@@ -1,4 +1,3 @@
-import { type WalletItemState } from 'components/connectWallets/connectWalletAccordion'
 import { type EvmWalletData } from 'hooks/useAllWallets'
 import { useCallback } from 'react'
 import { isMobile } from 'react-device-detect'
@@ -40,16 +39,10 @@ const getMobileWalletState = () => ({
   showQrCode: false,
 })
 
-export const getEvmWalletState = (wallet: EvmWalletData): WalletItemState =>
+export const getEvmWalletState = (wallet: EvmWalletData) =>
   isMobile ? getMobileWalletState() : getDesktopWalletState(wallet)
 
-// Internal type with additional properties needed for connection logic
-type EvmWalletWithState = EvmWalletData & {
-  canConnectDirectly: boolean
-  needsQRCode: boolean
-}
-
-function getEvmWalletWithState(wallet: EvmWalletData): EvmWalletWithState {
+function getEvmWalletWithState(wallet: EvmWalletData) {
   const hasConnector = !!wallet.connector
   const needsQRCode = wallet.connector?.type
     ? qrCodeConnectorTypes.includes(wallet.connector.type)
@@ -66,12 +59,7 @@ function getEvmWalletWithState(wallet: EvmWalletData): EvmWalletWithState {
   }
 }
 
-type UseEvmWalletConnectReturn = {
-  // Returns true if detail view (QR code) should be shown
-  handleConnect: (wallet: EvmWalletData) => Promise<boolean>
-}
-
-export function useEvmWalletConnect(): UseEvmWalletConnectReturn {
+export function useEvmWalletConnect() {
   const connections = useConnections()
   const { connectAsync, connectors } = useConnect()
   const { disconnectAsync } = useDisconnect()
@@ -121,6 +109,7 @@ export function useEvmWalletConnect(): UseEvmWalletConnectReturn {
     [connectAsync, connectors, disconnectAll],
   )
 
+  // Returns true if detail view (QR code) should be shown
   const handleConnect = useCallback(
     async function (wallet: EvmWalletData) {
       const walletWithState = getEvmWalletWithState(wallet)

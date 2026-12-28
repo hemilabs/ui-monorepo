@@ -26,7 +26,7 @@ export async function fetchAssetsToShares({
   shareAddress,
 }: AssetsToSharesParams & {
   queryClient: QueryClient
-}): Promise<AssetsToShares> {
+}) {
   const [gateway, assetData] = await Promise.all([
     queryClient.ensureQueryData(gatewayForShareQueryOptions(shareAddress)),
     queryClient.ensureQueryData(assetDataQueryOptions(assetAddress)),
@@ -60,11 +60,10 @@ const getAssetsToSharesQueryKey = ({
     amount.toString(),
   ] as const
 
-export const assetsToSharesOptions = (
-  params: AssetsToSharesParams,
-): UseQueryOptions<AssetsToShares> => ({
-  enabled: params.amount > BigInt(0),
-  queryFn: ({ client: queryClient }) =>
-    fetchAssetsToShares({ ...params, queryClient }),
-  queryKey: getAssetsToSharesQueryKey(params),
-})
+export const assetsToSharesOptions = (params: AssetsToSharesParams) =>
+  ({
+    enabled: params.amount > BigInt(0),
+    queryFn: ({ client: queryClient }) =>
+      fetchAssetsToShares({ ...params, queryClient }),
+    queryKey: getAssetsToSharesQueryKey(params),
+  }) satisfies UseQueryOptions<AssetsToShares>

@@ -119,7 +119,7 @@ export const fetchComposition = async function ({
   apiUrl: string
   queryClient: QueryClient
   stakingVault: Address
-}): Promise<CompositionData> {
+}) {
   const { items } = (await fetch(
     `${apiUrl}/variable-stake/composition/${stakingVault}`,
   )) as CompositionResponse

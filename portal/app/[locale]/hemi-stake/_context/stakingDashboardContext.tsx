@@ -28,7 +28,7 @@ export function StakingDashboardProvider({
   )
 }
 
-export function useStakingDashboard(): StakingDashboardContextValue {
+export function useStakingDashboard() {
   const ctx = useContext(StakingDashboardContext)
   if (!ctx) {
     throw new Error(

@@ -39,9 +39,8 @@ const localStatusByDepositStatus: Record<
   [DepositStatus.DEPOSIT_TX_CONFIRMED]: 'PENDING',
 }
 
-const localDepositStatus = (
-  operation: DepositOperation,
-): EarnTransactionStatusType => localStatusByDepositStatus[operation.status]
+const localDepositStatus = (operation: DepositOperation) =>
+  localStatusByDepositStatus[operation.status]
 
 const localStatusByWithdrawStatus: Record<
   WithdrawStatusType,
@@ -55,52 +54,49 @@ const localStatusByWithdrawStatus: Record<
   [WithdrawStatus.WITHDRAW_TX_CONFIRMED]: 'PENDING',
 }
 
-const localWithdrawStatus = (
-  operation: WithdrawOperation,
-): EarnTransactionStatusType => localStatusByWithdrawStatus[operation.status]
+const localWithdrawStatus = (operation: WithdrawOperation) =>
+  localStatusByWithdrawStatus[operation.status]
 
 // Local entry → table row. Callers must filter out approve-only entries (no initiateTxHash) first — the cast trusts that.
-const localToEarnDepositTransaction = (
-  local: LocalEarnDepositOperation,
-): EarnTransaction => ({
-  amountIn: local.amountIn,
-  amountOut: null,
-  approvalTxHash: local.approvalTxHash,
-  asset: local.asset,
-  automatic: true,
-  cancellationRequested: false,
-  claimTxHash: null,
-  failed: false,
-  kind: local.kind,
-  receiver: local.account,
-  recoverTxHash: null,
-  requestedAt: String(local.startedAt),
-  requestId: `local-${local.startedAt}`,
-  requestTxHash: local.initiateTxHash as Hash,
-  slippage: local.slippage,
-  status: localDepositStatus(local.operation),
-})
+const localToEarnDepositTransaction = (local: LocalEarnDepositOperation) =>
+  ({
+    amountIn: local.amountIn,
+    amountOut: null,
+    approvalTxHash: local.approvalTxHash,
+    asset: local.asset,
+    automatic: true,
+    cancellationRequested: false,
+    claimTxHash: null,
+    failed: false,
+    kind: local.kind,
+    receiver: local.account,
+    recoverTxHash: null,
+    requestedAt: String(local.startedAt),
+    requestId: `local-${local.startedAt}`,
+    requestTxHash: local.initiateTxHash as Hash,
+    slippage: local.slippage,
+    status: localDepositStatus(local.operation),
+  }) satisfies EarnTransaction
 
-const localToEarnWithdrawTransaction = (
-  local: LocalEarnWithdrawOperation,
-): EarnTransaction => ({
-  amountIn: local.amountIn,
-  amountOut: null,
-  approvalTxHash: local.approvalTxHash,
-  asset: local.asset,
-  automatic: true,
-  cancellationRequested: false,
-  claimTxHash: null,
-  failed: false,
-  kind: local.kind,
-  receiver: local.account,
-  recoverTxHash: null,
-  requestedAt: String(local.startedAt),
-  requestId: `local-${local.startedAt}`,
-  requestTxHash: local.initiateTxHash as Hash,
-  slippage: local.slippage,
-  status: localWithdrawStatus(local.operation),
-})
+const localToEarnWithdrawTransaction = (local: LocalEarnWithdrawOperation) =>
+  ({
+    amountIn: local.amountIn,
+    amountOut: null,
+    approvalTxHash: local.approvalTxHash,
+    asset: local.asset,
+    automatic: true,
+    cancellationRequested: false,
+    claimTxHash: null,
+    failed: false,
+    kind: local.kind,
+    receiver: local.account,
+    recoverTxHash: null,
+    requestedAt: String(local.startedAt),
+    requestId: `local-${local.startedAt}`,
+    requestTxHash: local.initiateTxHash as Hash,
+    slippage: local.slippage,
+    status: localWithdrawStatus(local.operation),
+  }) satisfies EarnTransaction
 
 // Merges subgraph rows with not-yet-indexed local entries (sorted desc). Side effects
 // live in useEarnDeliveryWatcher so they fire once per poll, not once per consumer.

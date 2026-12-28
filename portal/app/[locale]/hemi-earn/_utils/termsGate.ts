@@ -36,15 +36,15 @@ export const classifyAcceptanceFailure = function ({
   return 'unexpected'
 }
 
-export const resolveTermsStep = function ({
-  acceptedVersion,
-  hasContractCode,
-  termsVersion,
-}: {
+export const resolveTermsStep: (params: {
   acceptedVersion: string | null
   hasContractCode: boolean
   termsVersion: string
-}): TermsStep {
+}) => TermsStep = function ({
+  acceptedVersion,
+  hasContractCode,
+  termsVersion,
+}) {
   if (acceptedVersion === termsVersion) {
     return 'accepted'
   }

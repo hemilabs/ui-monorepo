@@ -78,7 +78,7 @@ function deriveCooldownText({
   remainingSec: number | undefined
   status: EarnTransaction['status']
   t: ReturnType<typeof useTranslations<'hemi-earn.transactions'>>
-}): string | undefined {
+}) {
   if (isCooldownEligible !== true) return undefined
   if (!isCooldownPhase(status)) return undefined
   const postCooldown = postCooldownText({

@@ -1,7 +1,7 @@
 const toCamelKey = (key: string) =>
   key.replace(/_([a-z0-9])/g, (_, char: string) => char.toUpperCase())
 
-export const toCamelCase = function (value: unknown): unknown {
+export const toCamelCase: (value: unknown) => unknown = function (value) {
   if (Array.isArray(value)) {
     return value.map(toCamelCase)
   }

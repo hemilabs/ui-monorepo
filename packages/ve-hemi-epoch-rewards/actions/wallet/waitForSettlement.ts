@@ -6,10 +6,10 @@ type Settlement =
   | { outcome: 'replaced' }
   | { outcome: 'settled'; receipt: TransactionReceipt }
 
-export const waitForSettlement = async function (
+export const waitForSettlement: (
   walletClient: WalletClient,
   hash: Hash,
-): Promise<Settlement> {
+) => Promise<Settlement> = async function (walletClient, hash) {
   let replacement: 'cancelled' | 'replaced' | undefined
 
   const receipt = await waitForTransactionReceipt(walletClient, {

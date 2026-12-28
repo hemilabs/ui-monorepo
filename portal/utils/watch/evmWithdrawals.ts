@@ -23,10 +23,12 @@ const getTransactionBlockNumber = function (
   )
 }
 
-const getBlockTimestamp = (withdrawal: ToEvmWithdrawOperation) =>
-  async function (
-    blockNumber: number | undefined,
-  ): Promise<[number?, number?]> {
+const getBlockTimestamp: (
+  withdrawal: ToEvmWithdrawOperation,
+) => (
+  blockNumber: number | undefined,
+) => Promise<[number?, number?]> = withdrawal =>
+  async function (blockNumber) {
     // Can't return a block if we don't know the number
     if (blockNumber === undefined) {
       return []

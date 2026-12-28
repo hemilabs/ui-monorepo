@@ -40,10 +40,7 @@ const canInitiateWithdraw = async function ({
   l1Chain: Chain
   l2Chain: Chain
   to: Address
-}): Promise<{
-  canWithdraw: boolean
-  reason?: string
-}> {
+}) {
   const reason = validateInputs({
     account,
     amount,

@@ -15,12 +15,12 @@ export const useVeHemiToken = function () {
   })
 
   const data = useMemo(
-    (): Token | undefined =>
+    () =>
       query.data
-        ? {
+        ? ({
             ...query.data,
             logoURI: query.data.logoURI ?? hemiToken.logoURI,
-          }
+          } satisfies Token)
         : undefined,
     [hemiToken.logoURI, query.data],
   )

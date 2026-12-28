@@ -131,10 +131,7 @@ const elements: Record<RouteId, ReactElement> = {
   vaultPage: <VaultPage />,
 }
 
-const getEnabledFlags = (): Record<
-  NonNullable<RouteDefinition['featureFlag']>,
-  boolean
-> => ({
+const getEnabledFlags = () => ({
   hemiEarn: featureFlags.enableHemiEarnPage,
   hemiStakeCalculator: featureFlags.enableHemiStakeCalculator,
 })

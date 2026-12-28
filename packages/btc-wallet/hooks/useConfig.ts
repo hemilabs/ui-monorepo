@@ -1,11 +1,8 @@
 import { useContext } from 'react'
 
-import {
-  type BtcContextConfig,
-  BtcWalletContext,
-} from '../context/btcWalletContext'
+import { BtcWalletContext } from '../context/btcWalletContext'
 
-export const useConfig = function (): BtcContextConfig {
+export const useConfig = function () {
   const config = useContext(BtcWalletContext)
   if (!config) {
     throw new Error('provider not found')

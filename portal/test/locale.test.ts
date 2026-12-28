@@ -10,7 +10,10 @@ const getFullKeys = function (
   obj: AbstractIntlMessages,
   { sort = false }: { sort?: boolean } = {},
 ) {
-  const collect = (node: AbstractIntlMessages, prefix?: string): string[] =>
+  const collect: (node: AbstractIntlMessages, prefix?: string) => string[] = (
+    node,
+    prefix,
+  ) =>
     (sort ? Object.keys(node).sort() : Object.keys(node)).flatMap(
       function (key) {
         const fullKey = prefix ? `${prefix}.${key}` : key
@@ -22,10 +25,10 @@ const getFullKeys = function (
   return collect(obj)
 }
 
-const getEntries = (
+const getEntries: (
   node: AbstractIntlMessages,
   prefix?: string,
-): [string, string][] =>
+) => [string, string][] = (node, prefix) =>
   Object.entries(node).flatMap(function ([key, value]) {
     const fullKey = prefix ? `${prefix}.${key}` : key
     return typeof value === 'object' && value !== null
@@ -109,7 +112,7 @@ const toTemplatePattern = (template: string) =>
       .join('.+')}$`,
   )
 
-const parseSourceFile = function (content: string): SourceFile {
+const parseSourceFile: (content: string) => SourceFile = function (content) {
   const literals = Array.from(
     content.matchAll(/(['"`])([^'"`\s]+)\1/g),
     match => match[2],

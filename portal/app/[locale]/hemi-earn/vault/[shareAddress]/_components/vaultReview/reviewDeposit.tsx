@@ -99,7 +99,7 @@ function resolveGetSharesStatus({
   isFailed: boolean
   isRecover: boolean
   settlementFailed: boolean
-}): ProgressStatusType {
+}) {
   if (isComplete) return ProgressStatus.COMPLETED
   if (isFailed || settlementFailed) return ProgressStatus.FAILED
   if (hasSettlementTx) return ProgressStatus.PROGRESS
@@ -281,13 +281,13 @@ export const ReviewDeposit = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
-      ? {
+      ? ({
           amount: formatUnits(fee, nativeDecimals),
           isError,
           token: getNativeToken(chainId),
-        }
+        } satisfies StepPropsWithoutPosition['fees'])
       : undefined
 
   const addApprovalStep = function () {

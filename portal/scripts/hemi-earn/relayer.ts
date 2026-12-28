@@ -72,7 +72,7 @@ async function getForkBlockNumber(forkUrl: string) {
   return BigInt(forkBlockNumber)
 }
 
-function parseFromBlock(raw: string | undefined): bigint | undefined {
+function parseFromBlock(raw: string | undefined) {
   if (raw === undefined) return undefined
   try {
     const parsed = BigInt(raw)

@@ -86,16 +86,16 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
-      ? {
+      ? ({
           amount: formatUnits(fee, hemi.nativeCurrency.decimals),
           isError,
           token: getNativeToken(hemi.id),
-        }
+        } satisfies StepPropsWithoutPosition['fees'])
       : undefined
 
-  const addIncreaseUnlockTimeStep = function (): StepPropsWithoutPosition {
+  const addIncreaseUnlockTimeStep = function () {
     const getStatus = function () {
       if (stakingDashboardStatus === undefined) {
         return ProgressStatus.NOT_READY
@@ -136,7 +136,7 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getSteps = () => [addIncreaseUnlockTimeStep()]

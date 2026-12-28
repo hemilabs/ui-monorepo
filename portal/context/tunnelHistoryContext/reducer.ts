@@ -14,7 +14,7 @@ import {
 
 // the _:never is used to fail compilation if a case is missing
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const compilationError = function (_: never): never {
+const compilationError: (_: never) => never = function (_) {
   throw new Error('Missing implementation of action in reducer')
 }
 
@@ -27,11 +27,11 @@ export const initialState: HistoryReducerState = {
 export const historyReducer = function (
   state: HistoryReducerState,
   action: HistoryActions,
-): HistoryReducerState {
+) {
   // Disabling "complexity" rule as this comes from being many actions for the reducer.
   // I don't think using an object mapping (which would pass the rule) would make this more readable.
   // eslint-disable-next-line complexity
-  const getNewState = function (): Omit<HistoryReducerState, 'status'> {
+  const getNewState = function () {
     const { type } = action
     switch (type) {
       case 'add-deposit': {
@@ -41,7 +41,7 @@ export const historyReducer = function (
         return {
           ...state,
           deposits,
-        }
+        } satisfies Omit<HistoryReducerState, 'status'>
       }
       case 'add-withdraw': {
         const { payload: newWithdrawal } = action
@@ -49,10 +49,10 @@ export const historyReducer = function (
         return {
           ...state,
           withdrawals,
-        }
+        } satisfies Omit<HistoryReducerState, 'status'>
       }
       case 'reset':
-        return { ...initialState }
+        return { ...initialState } satisfies Omit<HistoryReducerState, 'status'>
       case 'restore': {
         const { payload } = action
         return {
@@ -82,7 +82,7 @@ export const historyReducer = function (
             ),
             status: 'ready',
           })),
-        }
+        } satisfies Omit<HistoryReducerState, 'status'>
       }
       case 'sync': {
         const { chainId } = action.payload
@@ -99,7 +99,7 @@ export const historyReducer = function (
         return {
           ...state,
           deposits,
-        }
+        } satisfies Omit<HistoryReducerState, 'status'>
       }
       case 'sync-finished': {
         const { chainId } = action.payload
@@ -119,7 +119,7 @@ export const historyReducer = function (
         return {
           ...state,
           withdrawals,
-        }
+        } satisfies Omit<HistoryReducerState, 'status'>
       }
       case 'update-deposit': {
         const { deposit, updates } = action.payload
@@ -131,7 +131,7 @@ export const historyReducer = function (
         return {
           ...state,
           deposits,
-        }
+        } satisfies Omit<HistoryReducerState, 'status'>
       }
       case 'update-withdraw': {
         const { updates, withdraw } = action.payload
@@ -143,7 +143,7 @@ export const historyReducer = function (
         return {
           ...state,
           withdrawals,
-        }
+        } satisfies Omit<HistoryReducerState, 'status'>
       }
       default:
         // if a switch statement is missing on all possible actions
@@ -156,5 +156,5 @@ export const historyReducer = function (
   return {
     ...newState,
     status: getSyncStatus(newState),
-  }
+  } satisfies HistoryReducerState
 }

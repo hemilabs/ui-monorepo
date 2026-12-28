@@ -67,7 +67,7 @@ const detectCrossChainDeliveries = (
   previous: Map<string, EarnTransactionStatusType>,
   rows: EarnTransaction[],
 ) =>
-  rows.flatMap(function (row): DeliveredEvent[] {
+  rows.flatMap(function (row) {
     if (row.status !== 'FINALIZED' && row.status !== 'RECOVERED') return []
     const prev = previous.get(row.requestTxHash.toLowerCase())
     if (prev === undefined || !isPreDeliveryStatus(prev)) return []

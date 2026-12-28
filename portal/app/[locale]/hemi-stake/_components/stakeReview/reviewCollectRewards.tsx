@@ -119,9 +119,7 @@ export const ReviewCollectRewards = function ({ onClose }: Props) {
       : t('drawer.claim-rewards', values)
   }
 
-  const addCollectRewardsStep = function (
-    step: CollectAllRewardsStep,
-  ): StepPropsWithoutPosition {
+  const addCollectRewardsStep = function (step: CollectAllRewardsStep) {
     const stepStatus = step.status
     const isNext = step === nextStep
     const showFees =
@@ -151,7 +149,7 @@ export const ReviewCollectRewards = function ({ onClose }: Props) {
           ? ProgressStatus.NOT_READY
           : statusMap[stepStatus],
       txHash: step.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   return (

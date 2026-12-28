@@ -2,11 +2,11 @@ import { ComponentProps, ReactNode } from 'react'
 
 import { MagnifyingGlassIcon } from './icons/magnifyingGlassIcon'
 
-const baseInputCss = `w-full cursor-pointer rounded-lg bg-white disabled:cursor-auto placeholder:font-medium placeholder:transition-colors placeholder:duration-200 focus:outline-none transition-colors duration-200`
+const baseInputClassName = `w-full cursor-pointer rounded-lg bg-white disabled:cursor-auto placeholder:font-medium placeholder:transition-colors placeholder:duration-200 focus:outline-none transition-colors duration-200`
 
-const inputTextStyles = `${baseInputCss} text-neutral-500 hover:text-neutral-600 hover:placeholder:text-neutral-600 focus:text-neutral-950 focus:placeholder:text-neutral-600`
+const inputTextClassName = `${baseInputClassName} text-neutral-500 hover:text-neutral-600 hover:placeholder:text-neutral-600 focus:text-neutral-950 focus:placeholder:text-neutral-600`
 
-const sharedInputStyles = `focus:shadow-input-focused active:shadow-input-focused active:text-neutral-600 shadow-sm hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-55`
+const sharedInputClassName = `focus:shadow-input-focused active:shadow-input-focused active:text-neutral-600 shadow-sm hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-55`
 const CloseIcon = (props: ComponentProps<'svg'>) => (
   <svg
     fill="none"
@@ -122,7 +122,7 @@ export const SearchInput = function ({
       </div>
       <input
         {...props}
-        className={`${inputTextStyles} ${sizeClass.typography} ${sizeClass.padding} ${sizeClass.placeholder} ${sharedInputStyles} ${sizeClass.iconLeftPadding} ${showCloseIcon ? 'pr-8' : ''}`}
+        className={`${inputTextClassName} ${sizeClass.typography} ${sizeClass.padding} ${sizeClass.placeholder} ${sharedInputClassName} ${sizeClass.iconLeftPadding} ${showCloseIcon ? 'pr-8' : ''}`}
         disabled={props.disabled}
         type="text"
       />
@@ -139,11 +139,11 @@ export function LockupInput({
     <InputWrapper showCloseIcon={false} size={selectedSize}>
       <input
         {...props}
-        className={`${inputTextStyles} ${
+        className={`${inputTextClassName} ${
           sizeClasses[selectedSize].typography
         } ${sizeClasses[selectedSize].padding} ${
           sizeClasses[selectedSize].placeholder
-        } ${sharedInputStyles} ${
+        } ${sharedInputClassName} ${
           isError ? 'shadow-lockup-input-error' : 'shadow-lockup-input-default'
         }`}
         type="text"

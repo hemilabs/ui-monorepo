@@ -22,14 +22,14 @@ export type BaseTooltipProps =
   | RichVariant
 
 function getOverlay(props: BaseTooltipProps) {
-  const commonCss = 'bg-neutral-950 border border-solid border-black/85'
+  const commonClassName = 'bg-neutral-950 border border-solid border-black/85'
 
   const text = props.text!
   const variant = props.variant!
 
   if (variant === 'simple') {
     return (
-      <div className={`${commonCss} rounded-md px-1.5 py-1`}>
+      <div className={`${commonClassName} rounded-md px-1.5 py-1`}>
         <div className="font-medium text-white">{text}</div>
       </div>
     )
@@ -37,14 +37,14 @@ function getOverlay(props: BaseTooltipProps) {
 
   if (variant === 'info') {
     return (
-      <div className={`${commonCss} rounded-xl p-3`}>
+      <div className={`${commonClassName} rounded-xl p-3`}>
         <div className="font-medium text-white">{text}</div>
       </div>
     )
   }
 
   return (
-    <div className={`${commonCss} flex flex-col gap-y-1 rounded-xl p-4`}>
+    <div className={`${commonClassName} flex flex-col gap-y-1 rounded-xl p-4`}>
       {props.title && (
         <p className="text-smd font-semibold text-white">{props.title}</p>
       )}

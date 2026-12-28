@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-const commonCss =
+const commonClassName =
   'min-h-13 w-full rounded-lg border border-solid border-neutral-300/55 p-4 flex items-center'
 
 type BoxProps = {
@@ -9,7 +9,7 @@ type BoxProps = {
 }
 
 export const OneRowBox = ({ bgColor, children }: BoxProps) => (
-  <div className={`${commonCss} ${bgColor}`}>{children}</div>
+  <div className={`${commonClassName} ${bgColor}`}>{children}</div>
 )
 
 export const TwoRowBox = ({
@@ -20,7 +20,9 @@ export const TwoRowBox = ({
   top: ReactNode
 }) => (
   <div className={`relative z-0 flex w-full flex-col ${bottom ? '-mb-3' : ''}`}>
-    <div className={`${commonCss} z-10 justify-between bg-white`}>{top}</div>
+    <div className={`${commonClassName} z-10 justify-between bg-white`}>
+      {top}
+    </div>
     {bottom && (
       <div className="relative flex h-[50px] w-full -translate-y-2 items-center gap-x-1 rounded-b-lg border border-solid border-neutral-300/55 bg-neutral-100 px-4 pb-2.5 pt-4.5">
         {bottom}

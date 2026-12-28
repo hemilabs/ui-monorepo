@@ -172,7 +172,7 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: approvalTxHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const addIncreaseAmountStep = function () {
@@ -219,7 +219,7 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getSteps = function () {

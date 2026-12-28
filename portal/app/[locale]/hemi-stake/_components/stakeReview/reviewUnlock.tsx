@@ -3,6 +3,7 @@ import {
   ProgressStatus,
   ProgressStatusType,
 } from 'components/reviewOperation/progressStatus'
+import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { useHemi } from 'hooks/useHemi'
 import { useHemiToken } from 'hooks/useHemiToken'
 import { ReactNode } from 'react'
@@ -69,21 +70,22 @@ export const ReviewUnlock = function ({ onClose }: Props) {
         }
       : undefined
 
-  const addCaptureStep = () => ({
-    description: (
-      <ChainLabel
-        active={captureStatus === CaptureDashboardStatus.CAPTURE_TX_PENDING}
-        chainId={hemi.id}
-        label={t('secure-rewards')}
-      />
-    ),
-    explorerChainId: token.chainId,
-    status:
-      captureStatus === undefined
-        ? ProgressStatus.NOT_READY
-        : captureStatusMap[captureStatus],
-    txHash: unlockingDashboardOperation?.captureTransactionHash,
-  })
+  const addCaptureStep = () =>
+    ({
+      description: (
+        <ChainLabel
+          active={captureStatus === CaptureDashboardStatus.CAPTURE_TX_PENDING}
+          chainId={hemi.id}
+          label={t('secure-rewards')}
+        />
+      ),
+      explorerChainId: token.chainId,
+      status:
+        captureStatus === undefined
+          ? ProgressStatus.NOT_READY
+          : captureStatusMap[captureStatus],
+      txHash: unlockingDashboardOperation?.captureTransactionHash,
+    }) satisfies StepPropsWithoutPosition
 
   const addUnlockingStep = function () {
     const statusMap: Record<UnlockingDashboardStatusType, ProgressStatusType> =
@@ -116,7 +118,7 @@ export const ReviewUnlock = function ({ onClose }: Props) {
           ? ProgressStatus.NOT_READY
           : statusMap[unlockStatus],
       txHash: unlockingDashboardOperation?.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getSteps = () =>

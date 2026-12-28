@@ -124,7 +124,7 @@ export const ReviewStake = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: stakingDashboardOperation?.approvalTxHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const addStakingStep = function () {
@@ -158,7 +158,7 @@ export const ReviewStake = function ({ onClose }: Props) {
       }),
       status: statusMap[stakingStatus] ?? ProgressStatus.NOT_READY,
       txHash: stakingDashboardOperation?.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getSteps = function () {

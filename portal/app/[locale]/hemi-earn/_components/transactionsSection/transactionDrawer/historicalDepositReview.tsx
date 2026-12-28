@@ -182,7 +182,7 @@ function buildTerminalStep({
       explorerChainId,
       status,
       txHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
   return {
     description: (
@@ -194,7 +194,7 @@ function buildTerminalStep({
     explorerChainId,
     status,
     txHash,
-  }
+  } satisfies StepPropsWithoutPosition
 }
 
 const buildApprovalStep = (

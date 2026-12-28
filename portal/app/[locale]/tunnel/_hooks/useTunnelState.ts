@@ -74,10 +74,7 @@ const compilationError: (_: never) => never = function (_) {
   throw new Error('Missing implementation of action in reducer')
 }
 
-const reducer: (state: TunnelState, action: Actions) => TunnelState = function (
-  state,
-  action,
-) {
+const reducer = function (state: TunnelState, action: Actions) {
   const { type } = action
   switch (type) {
     case 'resetStateAfterOperation': {
@@ -93,13 +90,13 @@ const reducer: (state: TunnelState, action: Actions) => TunnelState = function (
       return {
         ...state,
         ...action.payload,
-      }
+      } satisfies TunnelState
     case 'updateFromNetwork': {
       const { payload: fromNetworkId } = action
       return {
         ...state,
         fromNetworkId,
-      }
+      } satisfies TunnelState
     }
     case 'updateFromToken': {
       const { fromToken, toToken } = action.payload
@@ -108,14 +105,14 @@ const reducer: (state: TunnelState, action: Actions) => TunnelState = function (
         ...state,
         fromToken,
         toToken,
-      }
+      } satisfies TunnelState
     }
     case 'updateFromInput': {
       const { payload: fromInput } = action
       return {
         ...state,
         fromInput,
-      }
+      } satisfies TunnelState
     }
     case 'updateToNetwork': {
       const { payload: toNetworkId } = action
@@ -123,7 +120,7 @@ const reducer: (state: TunnelState, action: Actions) => TunnelState = function (
         ...state,
         toNetworkId,
         toToken: getNativeToken(toNetworkId),
-      }
+      } satisfies TunnelState
     }
     case 'toggleInput': {
       const { toToken: newFromToken } = state
@@ -144,13 +141,13 @@ const reducer: (state: TunnelState, action: Actions) => TunnelState = function (
         fromToken: getNativeToken(action.payload.fromNetworkId),
         providerType: 'native', // reset provider to native on network switch
         toToken: getNativeToken(action.payload.toNetworkId),
-      }
+      } satisfies TunnelState
     }
     case 'toggleTunnelProviderType': {
       return {
         ...state,
         providerType: action.payload,
-      }
+      } satisfies TunnelState
     }
     default:
       // if a switch statement is missing on all possible actions

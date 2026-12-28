@@ -154,7 +154,7 @@ const ReviewContent = function ({
       },
       status: statusMap[withdrawal.status] ?? ProgressStatus.COMPLETED,
       txHash: withdrawal.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const addChallengeStep = function () {
@@ -194,7 +194,7 @@ const ReviewContent = function ({
       separator: true,
       status: getChallengeStatus(),
       txHash: withdrawal.challengeTxHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const addWithdrawalCompleted = function () {
@@ -217,7 +217,7 @@ const ReviewContent = function ({
         />
       ),
       status: status[withdrawal.status],
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   steps.push(addWithdrawStep())

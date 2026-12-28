@@ -4,6 +4,7 @@ import {
   ProgressStatus,
   type ProgressStatusType,
 } from 'components/reviewOperation/progressStatus'
+import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { useHemi } from 'hooks/useHemi'
 import { useHemiToken } from 'hooks/useHemiToken'
 import { ReactNode, useState } from 'react'
@@ -135,7 +136,7 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getSteps = () => [addIncreaseUnlockTimeStep()]

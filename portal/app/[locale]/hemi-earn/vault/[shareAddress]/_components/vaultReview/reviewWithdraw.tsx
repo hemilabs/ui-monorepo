@@ -202,7 +202,7 @@ function buildReceiveStep({
       withdrawMined,
     }),
     txHash: deliveryHash,
-  }
+  } satisfies StepPropsWithoutPosition
 }
 
 const failedStatuses: WithdrawStatusType[] = [
@@ -453,7 +453,7 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
           ? ProgressStatus.READY
           : ProgressStatus.COMPLETED),
       txHash: withdrawOperation?.approvalTxHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const addWithdrawStep = function () {
@@ -505,7 +505,7 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
         ? (statusMap[withdrawStatus] ?? ProgressStatus.NOT_READY)
         : unsignedStepStatus(mayNeedApproval),
       txHash: withdrawOperation?.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const addRecoverStep = function () {
@@ -531,7 +531,7 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
         settlementTxHash,
       }),
       txHash: deliveryHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const isAboutToSign = showsReview({

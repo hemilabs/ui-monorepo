@@ -92,31 +92,32 @@ const ReviewContent = function ({
 
   const steps: StepPropsWithoutPosition[] = []
 
-  const getApprovalStep = () => ({
-    description: (
-      <ChainLabel
-        active={depositStatus === EvmDepositStatus.APPROVAL_TX_PENDING}
-        chainId={fromChain.id}
-        label={t('approve-on', { networkName: fromChain.name })}
-      />
-    ),
-    explorerChainId: deposit.l1ChainId,
-    fees: [
-      EvmDepositStatus.APPROVAL_TX_FAILED,
-      EvmDepositStatus.APPROVAL_TX_PENDING,
-    ].includes(depositStatus)
-      ? {
-          amount: formatUnits(
-            approvalTokenGasFees,
-            fromChain.nativeCurrency.decimals,
-          ),
-          isError: isApprovalTokenGasFeesError,
-          token: getNativeToken(fromChain.id),
-        }
-      : undefined,
-    status: getApprovalStepStatus(depositStatus),
-    txHash: deposit.approvalTxHash,
-  })
+  const getApprovalStep = () =>
+    ({
+      description: (
+        <ChainLabel
+          active={depositStatus === EvmDepositStatus.APPROVAL_TX_PENDING}
+          chainId={fromChain.id}
+          label={t('approve-on', { networkName: fromChain.name })}
+        />
+      ),
+      explorerChainId: deposit.l1ChainId,
+      fees: [
+        EvmDepositStatus.APPROVAL_TX_FAILED,
+        EvmDepositStatus.APPROVAL_TX_PENDING,
+      ].includes(depositStatus)
+        ? {
+            amount: formatUnits(
+              approvalTokenGasFees,
+              fromChain.nativeCurrency.decimals,
+            ),
+            isError: isApprovalTokenGasFeesError,
+            token: getNativeToken(fromChain.id),
+          }
+        : undefined,
+      status: getApprovalStepStatus(depositStatus),
+      txHash: deposit.approvalTxHash,
+    }) satisfies StepPropsWithoutPosition
 
   const getDepositStep = function () {
     const statusMap: Partial<Record<EvmDepositStatusType, ProgressStatusType>> =
@@ -167,25 +168,26 @@ const ReviewContent = function ({
       },
       status: statusMap[depositStatus]!,
       txHash: deposit.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const getFundsHemiStep = () => ({
-    description: (
-      <div className="flex items-center gap-x-2">
-        <ChainIcon chainId={toChain.id} />
-        <span className="text-sm font-normal text-neutral-500">
-          {t('get-your-funds-on', { networkName: toChain.name })}
-        </span>
-      </div>
-    ),
-    explorerChainId: deposit.l2ChainId,
-    status:
-      depositStatus === EvmDepositStatus.DEPOSIT_RELAYED
-        ? ProgressStatus.COMPLETED
-        : ProgressStatus.NOT_READY,
-    txHash: deposit.l2TransactionHash,
-  })
+  const getFundsHemiStep = () =>
+    ({
+      description: (
+        <div className="flex items-center gap-x-2">
+          <ChainIcon chainId={toChain.id} />
+          <span className="text-sm font-normal text-neutral-500">
+            {t('get-your-funds-on', { networkName: toChain.name })}
+          </span>
+        </div>
+      ),
+      explorerChainId: deposit.l2ChainId,
+      status:
+        depositStatus === EvmDepositStatus.DEPOSIT_RELAYED
+          ? ProgressStatus.COMPLETED
+          : ProgressStatus.NOT_READY,
+      txHash: deposit.l2TransactionHash,
+    }) satisfies StepPropsWithoutPosition
 
   // Show the approval only if it's a not native token and there is a approval.
   // Note that for past re-sync transactions, the approvalHash won't be available,

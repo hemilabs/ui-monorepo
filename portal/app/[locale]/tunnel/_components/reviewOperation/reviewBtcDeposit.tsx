@@ -137,7 +137,7 @@ const ReviewContent = function ({
       },
       status: statusMap[depositStatus] ?? ProgressStatus.COMPLETED,
       txHash: deposit.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getDepositFinalizedStep = function () {
@@ -163,7 +163,7 @@ const ReviewContent = function ({
       explorerChainId: deposit.l2ChainId,
       status: statusMap[depositStatus] ?? ProgressStatus.NOT_READY,
       txHash: deposit.confirmationTransactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getManualConfirmationStep = function () {
@@ -200,7 +200,7 @@ const ReviewContent = function ({
       separator: true,
       status: getConfirmDepositStatus(),
       txHash: deposit.confirmationTransactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   steps.push(getDepositStep())

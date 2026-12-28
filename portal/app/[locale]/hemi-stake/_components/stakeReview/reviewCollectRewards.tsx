@@ -4,6 +4,7 @@ import {
   ProgressStatus,
   ProgressStatusType,
 } from 'components/reviewOperation/progressStatus'
+import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { TokenLogo } from 'components/tokenLogo'
 import { useCollectRewardsOperation } from 'context/collectRewardsOperationContext'
 import { useHemi } from 'hooks/useHemi'
@@ -148,7 +149,7 @@ export const ReviewCollectRewards = function ({ onClose }: Props) {
           ? ProgressStatus.NOT_READY
           : statusMap[stepStatus],
       txHash: step.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   return (

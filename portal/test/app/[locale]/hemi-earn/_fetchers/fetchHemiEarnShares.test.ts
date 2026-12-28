@@ -46,7 +46,7 @@ const makeToken = (
   address: Address,
   symbol: string,
   chainId: EvmToken['chainId'],
-): EvmToken => ({ address, chainId, decimals: 18, name: symbol, symbol })
+) => ({ address, chainId, decimals: 18, name: symbol, symbol })
 
 // Share + deposit assets live on Hemi; the pegged token lives on Ethereum
 // mainnet (the vault's `asset()`), so each is looked up on its own chain.
@@ -58,7 +58,7 @@ const asset2Token = makeToken(asset2Address, 'enzoBTC', hemi.id)
 const makeConfig = (
   config: Pick<HemiEarnAssetConfig, 'asset' | 'share'> &
     Partial<HemiEarnAssetConfig>,
-): HemiEarnAssetConfig => ({
+) => ({
   enabled: true,
   remoteAsset: remoteAssetAddress,
   remoteShare: remoteShareAddress,

@@ -7,13 +7,13 @@ vi.mock('utils/chainClients', () => ({
   getPublicClient: vi.fn(),
 }))
 
-const createMockToken = function (params: {
+const createMockToken: (params: {
   address?: string
   balance?: bigint
   chainId?: number
   decimals?: number
   symbol: string
-}): StakeToken {
+}) => StakeToken = function (params) {
   const {
     address = zeroAddress,
     balance,

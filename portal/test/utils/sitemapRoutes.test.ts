@@ -4,7 +4,9 @@ import { type RouteDefinition, routes } from 'utils/routes'
 import { sitemapRoutes } from 'utils/sitemapRoutes'
 import { describe, expect, it } from 'vitest'
 
-const flatten = (definitions: readonly RouteDefinition[]): RouteDefinition[] =>
+const flatten: (
+  definitions: readonly RouteDefinition[],
+) => RouteDefinition[] = definitions =>
   definitions.flatMap(definition => [
     definition,
     ...flatten(definition.children ?? []),
@@ -18,7 +20,10 @@ const excluded: Record<string, string> = {
 
 const localeDir = path.join(import.meta.dirname, '../../app/[locale]')
 
-const pageRoutes = function (dir: string, route = ''): string[] {
+const pageRoutes: (dir: string, route?: string) => string[] = function (
+  dir,
+  route = '',
+) {
   const entries = fs.readdirSync(dir, { withFileTypes: true })
   const own = entries.some(entry => entry.isFile() && entry.name === 'page.tsx')
   return [

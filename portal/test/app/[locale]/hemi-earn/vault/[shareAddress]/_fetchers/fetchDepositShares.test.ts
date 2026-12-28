@@ -20,9 +20,7 @@ const stakingVault = '0x3333333333333333333333333333333333333333' as Address
 // `fetchDepositShares` resolves the staking vault via
 // `ensureQueryData(shareConfigQueryOptions(...))`, so the fake client returns
 // a config carrying `remoteShare`.
-const buildQueryClient = (
-  fetchQuery: (...args: unknown[]) => unknown,
-): QueryClient =>
+const buildQueryClient = (fetchQuery: (...args: unknown[]) => unknown) =>
   ({
     ensureQueryData: vi.fn().mockResolvedValue({
       asset,

@@ -14,7 +14,7 @@ const l2ChainId = 743111
 
 describe('context/tunnelHistoryContext/utils', function () {
   describe('getSyncStatus', function () {
-    const chain = (status: StorageChain['status']): StorageChain =>
+    const chain = (status: StorageChain['status']) =>
       ({
         chainId: l1ChainId,
         chunkIndex: 0,

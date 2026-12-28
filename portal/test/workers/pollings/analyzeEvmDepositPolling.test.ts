@@ -8,9 +8,9 @@ import {
 
 const getSeconds = (seconds: number) => seconds * 1000
 
-const createDeposit = (
-  overrides: Partial<EvmDepositOperation> = {},
-): EvmDepositOperation =>
+const createDeposit: (
+  overrides?: Partial<EvmDepositOperation>,
+) => EvmDepositOperation = (overrides = {}) =>
   // @ts-expect-error Only required fields for testing
   ({
     status: 1,

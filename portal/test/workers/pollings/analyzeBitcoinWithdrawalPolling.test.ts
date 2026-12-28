@@ -8,9 +8,9 @@ import {
 
 const getSeconds = (seconds: number) => seconds * 1000
 
-const createWithdrawal = (
-  overrides: Partial<ToBtcWithdrawOperation> = {},
-): ToBtcWithdrawOperation =>
+const createWithdrawal: (
+  overrides?: Partial<ToBtcWithdrawOperation>,
+) => ToBtcWithdrawOperation = (overrides = {}) =>
   // @ts-expect-error Only required fields for testing
   ({
     timestamp: 123456,

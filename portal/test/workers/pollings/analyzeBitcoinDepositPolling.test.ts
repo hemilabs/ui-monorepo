@@ -8,9 +8,9 @@ import {
 
 const getSeconds = (seconds: number) => seconds * 1000
 
-const createDeposit = (
-  overrides: Partial<BtcDepositOperation> = {},
-): BtcDepositOperation =>
+const createDeposit: (
+  overrides?: Partial<BtcDepositOperation>,
+) => BtcDepositOperation = (overrides = {}) =>
   // @ts-expect-error Only required fields for testing
   ({
     status: 1,

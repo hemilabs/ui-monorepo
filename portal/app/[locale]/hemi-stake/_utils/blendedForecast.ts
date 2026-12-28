@@ -33,7 +33,7 @@ export const getClassWeights: (params: {
   const total = getWeightAt({ amount, at, lockEnd })
 
   if (at >= positionClass.transferableAfter) {
-    return { transferable: total }
+    return { transferable: total } satisfies ClassWeights
   }
 
   const own = getWeightAt({
@@ -45,7 +45,7 @@ export const getClassWeights: (params: {
   return {
     [positionClass.forfeitable ? 'forfeitable' : 'locked']: own,
     transferable: total - own,
-  }
+  } satisfies ClassWeights
 }
 
 const getPayout = ({

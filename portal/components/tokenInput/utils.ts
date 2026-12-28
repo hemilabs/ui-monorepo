@@ -76,13 +76,13 @@ export const validateInput: (params: CanSubmit) => ValidationResult =
           }),
           errorKey: 'less-than-min-value',
           isValid: false,
-        }
+        } satisfies ValidationResult
       }
       return {
         error: t('common.enter-an-amount'),
         errorKey: 'enter-an-amount',
         isValid: false,
-      }
+      } satisfies ValidationResult
     }
     if (amount < parseTokenUnits(minAmountParsed, token)) {
       return {
@@ -92,7 +92,7 @@ export const validateInput: (params: CanSubmit) => ValidationResult =
         }),
         errorKey: 'less-than-min-value',
         isValid: false,
-      }
+      } satisfies ValidationResult
     }
     // For native tokens, the amount can't be equal to the balance, as fees must be considered.
     // For ERC20, the amount can be equal to the balance.
@@ -101,7 +101,11 @@ export const validateInput: (params: CanSubmit) => ValidationResult =
         error: t('common.insufficient-balance', { symbol: token.symbol }),
         errorKey: 'insufficient-balance',
         isValid: false,
-      }
+      } satisfies ValidationResult
     }
-    return { error: undefined, errorKey: undefined, isValid: true }
+    return {
+      error: undefined,
+      errorKey: undefined,
+      isValid: true,
+    } satisfies ValidationResult
   }

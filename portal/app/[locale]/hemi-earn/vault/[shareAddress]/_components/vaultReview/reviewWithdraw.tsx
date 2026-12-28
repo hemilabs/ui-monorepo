@@ -417,11 +417,11 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
     show: boolean
   }) =>
     show
-      ? {
+      ? ({
           amount: formatUnits(fee, nativeDecimals),
           isError,
           token: getNativeToken(chainId),
-        }
+        } satisfies StepPropsWithoutPosition['fees'])
       : undefined
 
   const addApprovalStep = function () {

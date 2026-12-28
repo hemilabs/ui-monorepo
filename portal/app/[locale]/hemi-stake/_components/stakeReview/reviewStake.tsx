@@ -81,11 +81,11 @@ export const ReviewStake = function ({ onClose }: Props) {
     show: boolean
   }) =>
     show
-      ? {
+      ? ({
           amount: formatUnits(fee, hemi.nativeCurrency.decimals),
           isError,
           token: getNativeToken(hemi.id),
-        }
+        } satisfies StepPropsWithoutPosition['fees'])
       : undefined
 
   const addApprovalStep = function () {

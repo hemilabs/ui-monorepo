@@ -67,7 +67,7 @@ export const getPositionWeights = ({
   fromChain: PositionWeights | undefined
   lockEnd: number
   now: number
-}): PositionWeights =>
+}) =>
   fromChain ?? {
     current: autoRelock
       ? getRelockedWeight({ amount, lockEnd, now })

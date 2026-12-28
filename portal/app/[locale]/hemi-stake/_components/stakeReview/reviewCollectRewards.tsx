@@ -4,7 +4,6 @@ import {
   ProgressStatus,
   ProgressStatusType,
 } from 'components/reviewOperation/progressStatus'
-import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { TokenLogo } from 'components/tokenLogo'
 import { useCollectRewardsOperation } from 'context/collectRewardsOperationContext'
 import { useHemi } from 'hooks/useHemi'
@@ -119,9 +118,7 @@ export const ReviewCollectRewards = function ({ onClose }: Props) {
       : t('drawer.claim-rewards', values)
   }
 
-  const addCollectRewardsStep = function (
-    step: CollectAllRewardsStep,
-  ): StepPropsWithoutPosition {
+  const addCollectRewardsStep = function (step: CollectAllRewardsStep) {
     const stepStatus = step.status
     const isNext = step === nextStep
     const showFees =

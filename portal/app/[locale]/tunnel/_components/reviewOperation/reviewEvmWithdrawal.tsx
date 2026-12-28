@@ -99,7 +99,7 @@ const ReviewContent = function ({
 
   const steps: StepPropsWithoutPosition[] = []
 
-  const getInitiateWithdrawStep = (): StepPropsWithoutPosition => ({
+  const getInitiateWithdrawStep = () => ({
     description: (
       <ChainLabel
         active={
@@ -169,7 +169,7 @@ const ReviewContent = function ({
     return map[operationStatus] ?? ProgressStatus.READY
   }
 
-  const getProveStep = (): StepPropsWithoutPosition => ({
+  const getProveStep = () => ({
     description: (
       <ChainLabel
         active={withdrawal.status === MessageStatus.READY_TO_PROVE}
@@ -202,7 +202,7 @@ const ReviewContent = function ({
     txHash: withdrawal.proveTxHash,
   })
 
-  const getClaimStep = (): StepPropsWithoutPosition => ({
+  const getClaimStep = () => ({
     description: (
       <ChainLabel
         active={withdrawal.status === MessageStatus.READY_FOR_RELAY}

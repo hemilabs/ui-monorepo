@@ -6,7 +6,7 @@ import { balanceOf } from 'viem-erc20/actions'
 
 import { sharesToPeggedOptions } from '../../../_fetchers/fetchSharesToPegged'
 
-export type UserShareValue = {
+type UserShareValue = {
   peggedAmount: bigint
   shares: bigint
 }
@@ -22,7 +22,7 @@ export async function fetchUserShareValue({
   account,
   queryClient,
   shareAddress,
-}: UserShareValueParams): Promise<UserShareValue> {
+}: UserShareValueParams) {
   if (!account) {
     return { peggedAmount: BigInt(0), shares: BigInt(0) }
   }
@@ -45,10 +45,9 @@ export const getUserShareValueQueryKey = ({
 }: Omit<UserShareValueParams, 'queryClient'>) =>
   ['hemi-earn', 'user-share-value', hemi.id, account, shareAddress] as const
 
-export const userShareValueOptions = (
-  params: UserShareValueParams,
-): UseQueryOptions<UserShareValue> => ({
-  enabled: !!params.account,
-  queryFn: () => fetchUserShareValue(params),
-  queryKey: getUserShareValueQueryKey(params),
-})
+export const userShareValueOptions = (params: UserShareValueParams) =>
+  ({
+    enabled: !!params.account,
+    queryFn: () => fetchUserShareValue(params),
+    queryKey: getUserShareValueQueryKey(params),
+  }) satisfies UseQueryOptions<UserShareValue>

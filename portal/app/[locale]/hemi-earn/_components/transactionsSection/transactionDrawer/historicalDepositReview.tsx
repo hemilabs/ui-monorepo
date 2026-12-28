@@ -101,7 +101,7 @@ const stepStatesByStatus: Record<EarnTransactionStatusType, StepStates> = {
 
 // FAILED splits by source: local = Hemi tx reverted (deposit FAILED); subgraph =
 // Agent failed after a good Hemi tx (failure in the cross-chain step).
-const resolveStepStates = (tx: EarnTransaction): StepStates =>
+const resolveStepStates = (tx: EarnTransaction) =>
   tx.status === 'FAILED' && !isLocalEarnTransactionRow(tx)
     ? {
         deposit: ProgressStatus.COMPLETED,
@@ -128,7 +128,7 @@ function resolveTerminalStatus(
   tx: EarnTransaction,
   baseStatus: ProgressStatusType,
   settlementTxHash: Hash | undefined,
-): ProgressStatusType {
+) {
   const natural = isRecoverPath(tx)
     ? tx.status === 'RECOVERED'
       ? ProgressStatus.COMPLETED
@@ -156,7 +156,7 @@ function buildTerminalStep({
   t: Translator
   token: EvmToken
   tx: EarnTransaction
-}): StepPropsWithoutPosition {
+}) {
   const status = isRemoteFailed(tx)
     ? remoteFailedStepStatus(remoteFailedReady, tx.settlement)
     : resolveTerminalStatus(tx, baseStatus, settlementTxHash)

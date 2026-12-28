@@ -1,8 +1,4 @@
 // Shared form-state helpers so the deposit and withdraw forms don't drift.
-export type PreviewIssue =
-  | 'amount-too-small'
-  | 'asset-unavailable'
-  | 'network-error'
 
 // The three "no shares" causes, ordered most-actionable first: network error, unavailable asset, then amount-too-small.
 export function resolvePreviewIssue({
@@ -18,7 +14,7 @@ export function resolvePreviewIssue({
   // undefined = preview not ready; 0n = the Gateway returned nothing (asset paused/blocked, not amount too small).
   peggedAmount: bigint | undefined
   validInput: boolean
-}): PreviewIssue | undefined {
+}) {
   if (!validInput || isPreviewLoading) return undefined
   if (isPreviewError) return 'network-error'
   if (peggedAmount === undefined) return undefined

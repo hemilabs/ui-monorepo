@@ -8,15 +8,19 @@ type LockupErrorMessage = {
   values: Record<string, number>
 }
 
+const noValues: LockupErrorMessage['values'] = {}
+
 type LockupProps = {
   minLocked?: number
   value: number
 }
 
-export const getLockupErrorMessage = function ({
+export const getLockupErrorMessage: (
+  props: LockupProps,
+) => LockupErrorMessage | undefined = function ({
   minLocked = minDays,
   value,
-}: LockupProps): LockupErrorMessage | undefined {
+}) {
   if (Number.isNaN(value) || value < minLocked) {
     return { key: 'hemi-stake.form.min-days', values: { days: minLocked } }
   }
@@ -26,7 +30,7 @@ export const getLockupErrorMessage = function ({
   }
 
   if (value % step !== 0 && value !== maxDays) {
-    return { key: 'hemi-stake.form.lockup-increment-warning', values: {} }
+    return { key: 'hemi-stake.form.lockup-increment-warning', values: noValues }
   }
 
   return undefined

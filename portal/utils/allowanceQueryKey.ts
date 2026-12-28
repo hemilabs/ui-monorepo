@@ -1,9 +1,8 @@
 import { allowanceQueryKey } from '@hemilabs/react-hooks/useAllowance'
 import { type Address, type Chain, isAddress, zeroAddress } from 'viem'
 
-export const normalizeTokenAddressForAllowance = (
-  tokenAddress: string,
-): Address => (isAddress(tokenAddress) ? tokenAddress : zeroAddress)
+export const normalizeTokenAddressForAllowance = (tokenAddress: string) =>
+  isAddress(tokenAddress) ? tokenAddress : zeroAddress
 
 export const buildAllowanceQueryKey = ({
   chainId,

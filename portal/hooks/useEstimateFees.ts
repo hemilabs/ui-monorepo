@@ -5,12 +5,6 @@ type LibParams = Parameters<typeof useEstimateFeesFromLib>[0]
 
 type UseEstimateFeesParams = Omit<LibParams, 'fallbackPriorityFee'>
 
-type UseEstimateFeesResult = {
-  /** Always defined; `undefined` from the lib is normalized to `0n`. */
-  fees: bigint
-  isError: boolean
-}
-
 /**
  * Wraps `@hemilabs/react-hooks/useEstimateFees` with portal defaults:
  * injects `fallbackPriorityFee` from {@link getFallbackPriorityFeeForChain} and
@@ -19,9 +13,7 @@ type UseEstimateFeesResult = {
  * Callers pass the same fields as the library hook **except** `fallbackPriorityFee`.
  * Use `Parameters<typeof useEstimateFees>[0]` and `ReturnType<typeof useEstimateFees>` if you need types elsewhere.
  */
-export const useEstimateFees = function (
-  params: UseEstimateFeesParams,
-): UseEstimateFeesResult {
+export const useEstimateFees = function (params: UseEstimateFeesParams) {
   const { fees, isError } = useEstimateFeesFromLib({
     ...params,
     fallbackPriorityFee: getFallbackPriorityFeeForChain(params.chainId),

@@ -92,7 +92,7 @@ const ReviewContent = function ({
 
   const steps: StepPropsWithoutPosition[] = []
 
-  const getApprovalStep = (): StepPropsWithoutPosition => ({
+  const getApprovalStep = () => ({
     description: (
       <ChainLabel
         active={depositStatus === EvmDepositStatus.APPROVAL_TX_PENDING}
@@ -118,7 +118,7 @@ const ReviewContent = function ({
     txHash: deposit.approvalTxHash,
   })
 
-  const getDepositStep = function (): StepPropsWithoutPosition {
+  const getDepositStep = function () {
     const statusMap: Partial<Record<EvmDepositStatusType, ProgressStatusType>> =
       {
         [EvmDepositStatus.APPROVAL_TX_COMPLETED]: ProgressStatus.READY,
@@ -170,7 +170,7 @@ const ReviewContent = function ({
     }
   }
 
-  const getFundsHemiStep = (): StepPropsWithoutPosition => ({
+  const getFundsHemiStep = () => ({
     description: (
       <div className="flex items-center gap-x-2">
         <ChainIcon chainId={toChain.id} />

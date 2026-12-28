@@ -4,8 +4,6 @@ import {
   http,
   type Chain,
   type Hex,
-  type PublicClient,
-  type WalletClient,
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { foundry } from 'viem/chains'
@@ -66,11 +64,7 @@ export async function buildClients({
 }: {
   deployerPk: Hex
   forkUrl: string
-}): Promise<{
-  chain: Chain
-  publicClient: PublicClient
-  walletClient: WalletClient
-}> {
+}) {
   // Anvil keeps the forked chain's chain ID (Hemi = 43111), not foundry's 31337.
   const chainId = await fetchChainId(forkUrl)
   const chain: Chain = {

@@ -4,7 +4,7 @@ import { getWithdrawals } from 'viem/op-stack'
 
 export const getTimeToProveInSeconds = async function (
   withdrawal: ToEvmWithdrawOperation,
-): Promise<number> {
+) {
   const hemiClient = getPublicClient(withdrawal.l2ChainId)
   const publicClientL1 = getEvmL1PublicClient(withdrawal.l1ChainId)
 
@@ -25,7 +25,7 @@ export const getTimeToProveInSeconds = async function (
 
 export const getTimeToFinalizeInSeconds = async function (
   withdrawal: ToEvmWithdrawOperation,
-): Promise<number> {
+) {
   const hemiClient = getPublicClient(withdrawal.l2ChainId)
   const publicClientL1 = getEvmL1PublicClient(withdrawal.l1ChainId)
 

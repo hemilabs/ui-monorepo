@@ -33,7 +33,7 @@ export async function fetchQuoteDeposit({
   asset,
   queryClient,
   shareAddress,
-}: QuoteDepositParams): Promise<QuoteDeposit> {
+}: QuoteDepositParams) {
   const ethereumClient = getEvmL1PublicClient(mainnet.id)
   const hemiClient = getPublicClient(hemi.id)
 
@@ -85,10 +85,9 @@ export const getQuoteDepositQueryKey = ({
     amount.toString(),
   ] as const
 
-export const quoteDepositOptions = (
-  params: QuoteDepositParams,
-): UseQueryOptions<QuoteDeposit> => ({
-  enabled: params.amount > BigInt(0),
-  queryFn: () => fetchQuoteDeposit(params),
-  queryKey: getQuoteDepositQueryKey(params),
-})
+export const quoteDepositOptions = (params: QuoteDepositParams) =>
+  ({
+    enabled: params.amount > BigInt(0),
+    queryFn: () => fetchQuoteDeposit(params),
+    queryKey: getQuoteDepositQueryKey(params),
+  }) satisfies UseQueryOptions<QuoteDeposit>

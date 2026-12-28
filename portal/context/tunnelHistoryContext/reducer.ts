@@ -14,7 +14,7 @@ import {
 
 // the _:never is used to fail compilation if a case is missing
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const compilationError = function (_: never): never {
+const compilationError: (_: never) => never = function (_) {
   throw new Error('Missing implementation of action in reducer')
 }
 
@@ -24,14 +24,14 @@ export const initialState: HistoryReducerState = {
   withdrawals: [],
 }
 
-export const historyReducer = function (
+export const historyReducer: (
   state: HistoryReducerState,
   action: HistoryActions,
-): HistoryReducerState {
+) => HistoryReducerState = function (state, action) {
   // Disabling "complexity" rule as this comes from being many actions for the reducer.
   // I don't think using an object mapping (which would pass the rule) would make this more readable.
   // eslint-disable-next-line complexity
-  const getNewState = function (): Omit<HistoryReducerState, 'status'> {
+  const getNewState: () => Omit<HistoryReducerState, 'status'> = function () {
     const { type } = action
     switch (type) {
       case 'add-deposit': {

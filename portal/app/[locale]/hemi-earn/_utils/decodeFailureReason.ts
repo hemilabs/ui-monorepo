@@ -19,10 +19,10 @@ const agentErrorsAbi = [
   },
 ] as const
 
-// Return type pinned so TS keeps the literal union (it widens inferred literal returns to `string`).
-export const decodeFailureReason = function (
+// Return type pinned on the variable so TS keeps the literal union (it widens inferred literal returns to `string`).
+export const decodeFailureReason: (
   reason: string | null | undefined,
-): FailureCategory {
+) => FailureCategory = function (reason) {
   // Empty returndata is an out-of-gas / bare revert — retrying with more gas is the safe default.
   if (!reason || reason === '0x' || reason.length < 10) return 'gas'
 

@@ -3,7 +3,6 @@ import {
   ProgressStatus,
   type ProgressStatusType,
 } from 'components/reviewOperation/progressStatus'
-import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { useHemi } from 'hooks/useHemi'
 import { useHemiToken } from 'hooks/useHemiToken'
 import { type ReactNode, useState } from 'react'
@@ -74,7 +73,7 @@ export const ReviewAutoRelock = function ({ onClose }: Props) {
     ? tDrawer('disable-auto-relock.subheading')
     : tDrawer('enable-auto-relock.subheading')
 
-  const addToggleStep = function (): StepPropsWithoutPosition {
+  const addToggleStep = function () {
     const statusMap: Partial<
       Record<StakingDashboardStatusType, ProgressStatusType>
     > = {

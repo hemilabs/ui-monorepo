@@ -21,7 +21,7 @@ const validOperations: Operation[] = [
 const isValidOperation = (value: string): value is Operation =>
   validOperations.includes(value)
 
-export const useTunnelOperation = function (): {
+export const useTunnelOperation: () => {
   operation: Operation | undefined
   txHash: BtcTxHash | Hash | undefined
   updateOperation: (
@@ -29,7 +29,7 @@ export const useTunnelOperation = function (): {
     options?: Options,
   ) => void
   updateTxHash: (newTxHash: string | null, options?: Options) => void
-} {
+} = function () {
   const [operation, setOperation] = useQueryState(
     'operation',
     parseAsStringLiteral(validOperations).withDefault('deposit'),

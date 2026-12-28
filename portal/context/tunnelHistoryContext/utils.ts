@@ -6,7 +6,6 @@ import {
   type HistoryReducerState,
   type StorageChain,
   type SyncContentPayload,
-  type SyncStatus,
   type SyncType,
 } from './types'
 
@@ -123,7 +122,7 @@ const isChainSyncing = (chain: StorageChain) => chain.status === 'syncing'
 
 export const getSyncStatus = function (
   state: Omit<HistoryReducerState, 'status'>,
-): SyncStatus {
+) {
   const chains = [...state.deposits, ...state.withdrawals]
 
   if (chains.some(isChainSyncing)) {

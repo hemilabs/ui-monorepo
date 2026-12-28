@@ -248,7 +248,7 @@ export const createBitcoinSync = function ({
         const newDeposits = await pAll(
           bitcoinDeposits.map(
             bitcoinDeposit =>
-              async function (): Promise<BtcDepositOperation> {
+              async function () {
                 const btc = getNativeToken(l1Chain.id)
 
                 // Try to get deposit info from subgraph to get the net amount after fees

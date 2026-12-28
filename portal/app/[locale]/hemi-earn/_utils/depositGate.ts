@@ -119,10 +119,12 @@ export const toDepositCapRead = function ({
   data: bigint | undefined
   failureCount: number
   status: 'error' | 'pending' | 'success'
-}): DepositCapRead {
-  if (failureCount > 0 || status === 'error') return { status: 'error' }
-  if (status === 'pending' || data === undefined) return { status: 'pending' }
-  return { data, status: 'success' }
+}) {
+  if (failureCount > 0 || status === 'error')
+    return { status: 'error' } satisfies DepositCapRead
+  if (status === 'pending' || data === undefined)
+    return { status: 'pending' } satisfies DepositCapRead
+  return { data, status: 'success' } satisfies DepositCapRead
 }
 
 export type DepositGate =

@@ -4,7 +4,6 @@ import {
   ProgressStatus,
   type ProgressStatusType,
 } from 'components/reviewOperation/progressStatus'
-import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { useHemi } from 'hooks/useHemi'
 import { useHemiToken } from 'hooks/useHemiToken'
 import { ReactNode, useState } from 'react'
@@ -86,7 +85,7 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
       ? {
           amount: formatUnits(fee, hemi.nativeCurrency.decimals),
@@ -95,7 +94,7 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
         }
       : undefined
 
-  const addIncreaseUnlockTimeStep = function (): StepPropsWithoutPosition {
+  const addIncreaseUnlockTimeStep = function () {
     const getStatus = function () {
       if (stakingDashboardStatus === undefined) {
         return ProgressStatus.NOT_READY

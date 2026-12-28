@@ -32,75 +32,74 @@ type StakingColumnsProps = {
 
 const cellClassName = 'justify-start px-2'
 
-const allStakingColumns = ({
-  t,
-}: StakingColumnsProps): ColumnDef<StakingPosition>[] => [
-  {
-    cell: ({ row }) => (
-      <div className="flex items-center justify-center gap-x-2">
-        <ErrorBoundary
-          fallback={<span className="text-sm text-neutral-950">-</span>}
-        >
-          <Amount operation={row.original} />
-        </ErrorBoundary>
-      </div>
-    ),
-    header: () => <Header text={t('table.locked-amount')} />,
-    id: 'locked-amount',
-    meta: { className: cellClassName, width: 120 },
-  },
-  {
-    cell({ row }) {
-      const { autoRelock, effectiveLockEnd, lockTime, status } = row.original
-      return (
-        <ErrorBoundary
-          fallback={<span className="text-sm text-neutral-950">-</span>}
-        >
-          <LockupTime
-            autoRelock={autoRelock}
-            effectiveLockEnd={effectiveLockEnd}
-            lockTime={lockTime}
-            status={status}
-          />
-        </ErrorBoundary>
-      )
-    },
-    header: () => <Header text={t('table.lockup')} />,
-    id: 'lockup',
-    meta: { className: cellClassName, width: 80 },
-  },
-  {
-    cell({ row }) {
-      const { amount, tokenId } = row.original
-      return (
-        <div className="flex items-center gap-x-2">
-          <VotingPower amount={amount} tokenId={tokenId} />
+const allStakingColumns = ({ t }: StakingColumnsProps) =>
+  [
+    {
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center gap-x-2">
+          <ErrorBoundary
+            fallback={<span className="text-sm text-neutral-950">-</span>}
+          >
+            <Amount operation={row.original} />
+          </ErrorBoundary>
         </div>
-      )
+      ),
+      header: () => <Header text={t('table.locked-amount')} />,
+      id: 'locked-amount',
+      meta: { className: cellClassName, width: 120 },
     },
-    header: () => <Header text={t('voting-power')} />,
-    id: 'voting-power',
-    meta: { className: cellClassName, width: 120 },
-  },
-  {
-    cell: ({ row }) => <RewardsDisplay tokenId={row.original.tokenId} />,
-    header: () => <Header text={t('table.rewards')} />,
-    id: 'rewards',
-    meta: { className: cellClassName, width: 96 },
-  },
-  {
-    cell: ({ row }) => <AutoRelockBadge enabled={row.original.autoRelock} />,
-    header: () => <Header text={t('table.auto-relock')} />,
-    id: 'auto-relock',
-    meta: { className: cellClassName, width: 80 },
-  },
-  {
-    cell: ({ row }) => <PositionActions row={row} />,
-    header: () => <Header text={t('table.action')} />,
-    id: 'action',
-    meta: { className: `${cellClassName} lg:justify-end`, width: 160 },
-  },
-]
+    {
+      cell({ row }) {
+        const { autoRelock, effectiveLockEnd, lockTime, status } = row.original
+        return (
+          <ErrorBoundary
+            fallback={<span className="text-sm text-neutral-950">-</span>}
+          >
+            <LockupTime
+              autoRelock={autoRelock}
+              effectiveLockEnd={effectiveLockEnd}
+              lockTime={lockTime}
+              status={status}
+            />
+          </ErrorBoundary>
+        )
+      },
+      header: () => <Header text={t('table.lockup')} />,
+      id: 'lockup',
+      meta: { className: cellClassName, width: 80 },
+    },
+    {
+      cell({ row }) {
+        const { amount, tokenId } = row.original
+        return (
+          <div className="flex items-center gap-x-2">
+            <VotingPower amount={amount} tokenId={tokenId} />
+          </div>
+        )
+      },
+      header: () => <Header text={t('voting-power')} />,
+      id: 'voting-power',
+      meta: { className: cellClassName, width: 120 },
+    },
+    {
+      cell: ({ row }) => <RewardsDisplay tokenId={row.original.tokenId} />,
+      header: () => <Header text={t('table.rewards')} />,
+      id: 'rewards',
+      meta: { className: cellClassName, width: 96 },
+    },
+    {
+      cell: ({ row }) => <AutoRelockBadge enabled={row.original.autoRelock} />,
+      header: () => <Header text={t('table.auto-relock')} />,
+      id: 'auto-relock',
+      meta: { className: cellClassName, width: 80 },
+    },
+    {
+      cell: ({ row }) => <PositionActions row={row} />,
+      header: () => <Header text={t('table.action')} />,
+      id: 'action',
+      meta: { className: `${cellClassName} lg:justify-end`, width: 160 },
+    },
+  ] satisfies ColumnDef<StakingPosition>[]
 
 const stakingColumns = ({
   filter,

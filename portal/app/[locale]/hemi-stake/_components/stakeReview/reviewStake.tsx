@@ -79,7 +79,7 @@ export const ReviewStake = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
       ? {
           amount: formatUnits(fee, hemi.nativeCurrency.decimals),
@@ -88,7 +88,7 @@ export const ReviewStake = function ({ onClose }: Props) {
         }
       : undefined
 
-  const addApprovalStep = function (): StepPropsWithoutPosition {
+  const addApprovalStep = function () {
     const showFees = [
       StakingDashboardStatus.APPROVAL_TX_FAILED,
       StakingDashboardStatus.APPROVAL_TX_PENDING,
@@ -127,7 +127,7 @@ export const ReviewStake = function ({ onClose }: Props) {
     }
   }
 
-  const addStakingStep = function (): StepPropsWithoutPosition {
+  const addStakingStep = function () {
     const statusMap: Record<StakingDashboardStatusType, ProgressStatusType> = {
       [StakingDashboardStatus.APPROVAL_TX_PENDING]: ProgressStatus.NOT_READY,
       [StakingDashboardStatus.APPROVAL_TX_FAILED]: ProgressStatus.NOT_READY,

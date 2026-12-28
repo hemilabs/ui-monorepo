@@ -39,9 +39,8 @@ const localStatusByDepositStatus: Record<
   [DepositStatus.DEPOSIT_TX_CONFIRMED]: 'PENDING',
 }
 
-const localDepositStatus = (
-  operation: DepositOperation,
-): EarnTransactionStatusType => localStatusByDepositStatus[operation.status]
+const localDepositStatus = (operation: DepositOperation) =>
+  localStatusByDepositStatus[operation.status]
 
 const localStatusByWithdrawStatus: Record<
   WithdrawStatusType,
@@ -55,14 +54,13 @@ const localStatusByWithdrawStatus: Record<
   [WithdrawStatus.WITHDRAW_TX_CONFIRMED]: 'PENDING',
 }
 
-const localWithdrawStatus = (
-  operation: WithdrawOperation,
-): EarnTransactionStatusType => localStatusByWithdrawStatus[operation.status]
+const localWithdrawStatus = (operation: WithdrawOperation) =>
+  localStatusByWithdrawStatus[operation.status]
 
 // Local entry → table row. Callers must filter out approve-only entries (no initiateTxHash) first — the cast trusts that.
-const localToEarnDepositTransaction = (
+const localToEarnDepositTransaction: (
   local: LocalEarnDepositOperation,
-): EarnTransaction => ({
+) => EarnTransaction = local => ({
   amountIn: local.amountIn,
   amountOut: null,
   approvalTxHash: local.approvalTxHash,
@@ -81,9 +79,9 @@ const localToEarnDepositTransaction = (
   status: localDepositStatus(local.operation),
 })
 
-const localToEarnWithdrawTransaction = (
+const localToEarnWithdrawTransaction: (
   local: LocalEarnWithdrawOperation,
-): EarnTransaction => ({
+) => EarnTransaction = local => ({
   amountIn: local.amountIn,
   amountOut: null,
   approvalTxHash: local.approvalTxHash,

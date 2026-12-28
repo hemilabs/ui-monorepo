@@ -3,7 +3,6 @@ import {
   ProgressStatus,
   ProgressStatusType,
 } from 'components/reviewOperation/progressStatus'
-import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { useHemi } from 'hooks/useHemi'
 import { useHemiToken } from 'hooks/useHemiToken'
 import { ReactNode } from 'react'
@@ -61,7 +60,7 @@ export const ReviewUnlock = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
       ? {
           amount: formatUnits(fee, hemi.nativeCurrency.decimals),
@@ -70,7 +69,7 @@ export const ReviewUnlock = function ({ onClose }: Props) {
         }
       : undefined
 
-  const addCaptureStep = (): StepPropsWithoutPosition => ({
+  const addCaptureStep = () => ({
     description: (
       <ChainLabel
         active={captureStatus === CaptureDashboardStatus.CAPTURE_TX_PENDING}
@@ -86,7 +85,7 @@ export const ReviewUnlock = function ({ onClose }: Props) {
     txHash: unlockingDashboardOperation?.captureTransactionHash,
   })
 
-  const addUnlockingStep = function (): StepPropsWithoutPosition {
+  const addUnlockingStep = function () {
     const statusMap: Record<UnlockingDashboardStatusType, ProgressStatusType> =
       {
         [UnlockingDashboardStatus.UNLOCK_TX_PENDING]: ProgressStatus.PROGRESS,

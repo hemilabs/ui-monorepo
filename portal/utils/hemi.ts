@@ -184,7 +184,7 @@ const getInitiatedWithdrawalStatus = async function ({
     : BtcWithdrawStatus.WITHDRAWAL_FAILED
 }
 
-const getUuid = function (withdrawal: ToBtcWithdrawOperation): bigint {
+const getUuid = function (withdrawal: ToBtcWithdrawOperation) {
   if (!withdrawal.uuid) {
     throw new Error(`Missing uuid for withdrawal ${withdrawal.transactionHash}`)
   }
@@ -192,7 +192,7 @@ const getUuid = function (withdrawal: ToBtcWithdrawOperation): bigint {
   return BigInt(withdrawal.uuid)
 }
 
-const getVault = function (withdrawal: ToBtcWithdrawOperation): Address {
+const getVault = function (withdrawal: ToBtcWithdrawOperation) {
   if (!withdrawal.vault) {
     throw new Error(
       `Missing vault for withdrawal ${withdrawal.transactionHash}`,

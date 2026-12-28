@@ -50,24 +50,41 @@ type ValidationResult = {
  * @param params.token - The token object containing metadata such as decimals and symbol.
  * @returns An object containing the validation result, error message, and error key.
  */
-export const validateInput = function ({
-  amountInput,
-  balance = BigInt(0),
-  minAmount,
-  operation,
-  t,
-  token,
-}: CanSubmit): ValidationResult {
-  const amount = parseTokenUnits(amountInput, token)
-  // this is the smallest amount that can be represented with the given number of decimals
-  const minAmountParsed = minAmount ?? `0.${'0'.repeat(token.decimals - 1)}1`
+export const validateInput: (params: CanSubmit) => ValidationResult =
+  function ({
+    amountInput,
+    balance = BigInt(0),
+    minAmount,
+    operation,
+    t,
+    token,
+  }) {
+    const amount = parseTokenUnits(amountInput, token)
+    // this is the smallest amount that can be represented with the given number of decimals
+    const minAmountParsed = minAmount ?? `0.${'0'.repeat(token.decimals - 1)}1`
 
-  if (amount <= BigInt(0)) {
-    // here this means that the value is 0.0000...X, where X is not 0 something
-    if (amountInput.startsWith('0.') && checkInputIsNotZero(amountInput)) {
-      // but if that value, when parsed, is 0n, then it means that the input
-      // is smaller than the minimum value representable given the
-      // amount of decimals.
+    if (amount <= BigInt(0)) {
+      // here this means that the value is 0.0000...X, where X is not 0 something
+      if (amountInput.startsWith('0.') && checkInputIsNotZero(amountInput)) {
+        // but if that value, when parsed, is 0n, then it means that the input
+        // is smaller than the minimum value representable given the
+        // amount of decimals.
+        return {
+          error: t(`common.min-amount-${operation}`, {
+            amount: minAmountParsed,
+            symbol: token.symbol,
+          }),
+          errorKey: 'less-than-min-value',
+          isValid: false,
+        }
+      }
+      return {
+        error: t('common.enter-an-amount'),
+        errorKey: 'enter-an-amount',
+        isValid: false,
+      }
+    }
+    if (amount < parseTokenUnits(minAmountParsed, token)) {
       return {
         error: t(`common.min-amount-${operation}`, {
           amount: minAmountParsed,
@@ -77,30 +94,14 @@ export const validateInput = function ({
         isValid: false,
       }
     }
-    return {
-      error: t('common.enter-an-amount'),
-      errorKey: 'enter-an-amount',
-      isValid: false,
+    // For native tokens, the amount can't be equal to the balance, as fees must be considered.
+    // For ERC20, the amount can be equal to the balance.
+    if (amount > balance || (isNativeToken(token) && amount === balance)) {
+      return {
+        error: t('common.insufficient-balance', { symbol: token.symbol }),
+        errorKey: 'insufficient-balance',
+        isValid: false,
+      }
     }
+    return { error: undefined, errorKey: undefined, isValid: true }
   }
-  if (amount < parseTokenUnits(minAmountParsed, token)) {
-    return {
-      error: t(`common.min-amount-${operation}`, {
-        amount: minAmountParsed,
-        symbol: token.symbol,
-      }),
-      errorKey: 'less-than-min-value',
-      isValid: false,
-    }
-  }
-  // For native tokens, the amount can't be equal to the balance, as fees must be considered.
-  // For ERC20, the amount can be equal to the balance.
-  if (amount > balance || (isNativeToken(token) && amount === balance)) {
-    return {
-      error: t('common.insufficient-balance', { symbol: token.symbol }),
-      errorKey: 'insufficient-balance',
-      isValid: false,
-    }
-  }
-  return { error: undefined, errorKey: undefined, isValid: true }
-}

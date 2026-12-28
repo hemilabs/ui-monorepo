@@ -32,15 +32,6 @@ import {
 } from './constants.ts'
 import { anvilRpc, buildClients } from './rpcClients.ts'
 
-export type DeployedMocks = {
-  agent: Address
-  gateway: Address
-  hemiBTC: Address
-  router: Address
-  staking: Address
-  vetBTC: Address
-}
-
 type DumpedState = {
   accounts: Record<string, { code: Hex; storage: Record<string, Hex> }>
 }
@@ -57,7 +48,7 @@ export async function deployMocks({
 }: {
   deployerPk?: Hex
   forkUrl?: string
-}): Promise<DeployedMocks> {
+}) {
   const { publicClient, walletClient } = await buildClients({
     deployerPk,
     forkUrl,

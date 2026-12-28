@@ -21,14 +21,14 @@ import { isL2NetworkId } from './chain'
 const getSubgraphBaseUrl = (chainId: Chain['id']) =>
   `${import.meta.env.VITE_PORTAL_API_URL}/subgraphs/${chainId}`
 
-const request = <TResponse>(
+const request: <TResponse>(
   url: string,
   queryString?: { fromBlock?: number; limit?: number; skip?: number },
-): Promise<TResponse> =>
+) => Promise<TResponse> = (url, queryString) =>
   fetch(url, {
     method: 'GET',
     queryString,
-  }) satisfies Promise<TResponse>
+  })
 
 /**
  * Retrieves the Last indexed block by the subgraph for the given chain.

@@ -99,7 +99,7 @@ const ReviewContent = function ({
 
   const steps: StepPropsWithoutPosition[] = []
 
-  const addWithdrawStep = function (): StepPropsWithoutPosition {
+  const addWithdrawStep = function () {
     const statusMap: Partial<
       Record<BtcWithdrawStatusType, ProgressStatusType>
     > = {
@@ -157,7 +157,7 @@ const ReviewContent = function ({
     }
   }
 
-  const addChallengeStep = function (): StepPropsWithoutPosition {
+  const addChallengeStep = function () {
     const getChallengeStatus = function () {
       const map = {
         [BtcWithdrawStatus.INITIATE_WITHDRAW_PENDING]: ProgressStatus.NOT_READY,
@@ -197,7 +197,7 @@ const ReviewContent = function ({
     }
   }
 
-  const addWithdrawalCompleted = function (): StepPropsWithoutPosition {
+  const addWithdrawalCompleted = function () {
     const status = {
       [BtcWithdrawStatus.CHALLENGE_FAILED]: ProgressStatus.FAILED,
       [BtcWithdrawStatus.CHALLENGE_IN_PROGRESS]: ProgressStatus.FAILED,

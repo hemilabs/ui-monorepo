@@ -70,11 +70,14 @@ type Actions =
 
 // the _:never is used to fail compilation if a case is missing
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const compilationError = function (_: never): never {
+const compilationError: (_: never) => never = function (_) {
   throw new Error('Missing implementation of action in reducer')
 }
 
-const reducer = function (state: TunnelState, action: Actions): TunnelState {
+const reducer: (state: TunnelState, action: Actions) => TunnelState = function (
+  state,
+  action,
+) {
   const { type } = action
   switch (type) {
     case 'resetStateAfterOperation': {
@@ -223,221 +226,225 @@ type TunnelFunctionEvents = {
   updateFromToken: (fromToken: TunnelState['fromToken']) => void
 }
 
-export const useTunnelState = function (): TunnelState & TunnelFunctionEvents {
-  const bitcoin = useBitcoin()
-  const hemi = useHemi()
-  const { evmRemoteNetworks, networks } = useNetworks()
-  const tunnelOperation = useTunnelOperation()
-  const tokenList = useTunnelTokens()
+export const useTunnelState: () => TunnelState & TunnelFunctionEvents =
+  function () {
+    const bitcoin = useBitcoin()
+    const hemi = useHemi()
+    const { evmRemoteNetworks, networks } = useNetworks()
+    const tunnelOperation = useTunnelOperation()
+    const tokenList = useTunnelTokens()
 
-  const l1ChainId = evmRemoteNetworks[0].id
+    const l1ChainId = evmRemoteNetworks[0].id
 
-  const initial = useMemo(
-    () =>
-      getDefaultNetworksOrder({
-        bitcoin,
-        hemi,
-        l1ChainId,
-        tunnelOperation,
-      }),
-    [bitcoin, hemi, l1ChainId, tunnelOperation],
-  )
+    const initial = useMemo(
+      () =>
+        getDefaultNetworksOrder({
+          bitcoin,
+          hemi,
+          l1ChainId,
+          tunnelOperation,
+        }),
+      [bitcoin, hemi, l1ChainId, tunnelOperation],
+    )
 
-  const [state, dispatch] = useReducer(reducer, {
-    customEvmAddress: '',
-    customEvmAddressEnabled: false,
-    fromInput: '0',
-    fromToken: getNativeToken(initial.fromNetworkId),
-    providerType: 'native',
-    toToken: getNativeToken(initial.toNetworkId),
-    ...initial,
-  } as TunnelState)
+    const [state, dispatch] = useReducer(reducer, {
+      customEvmAddress: '',
+      customEvmAddressEnabled: false,
+      fromInput: '0',
+      fromToken: getNativeToken(initial.fromNetworkId),
+      providerType: 'native',
+      toToken: getNativeToken(initial.toNetworkId),
+      ...initial,
+    } as TunnelState)
 
-  const toggleTunnelProviderType = useCallback(
-    function (payload: TunnelProviderType) {
-      dispatch({ payload, type: 'toggleTunnelProviderType' })
-    },
-    [dispatch],
-  )
-
-  // This function cleans up the user input, only allowing strings representing
-  // numbers to go through and alter the state.
-  const updateFromInput = useCallback(
-    function (payload: UpdateFromInput['payload']) {
-      const result = sanitizeAmount(payload)
-      if (!('error' in result)) {
-        dispatch({ payload: result.value, type: 'updateFromInput' })
-      }
-    },
-    [dispatch],
-  )
-
-  const { operation } = tunnelOperation
-
-  const networkToggled =
-    hemi.testnet !== (findChainById(state.fromNetworkId)?.testnet ?? false)
-
-  const initialFromNetworkId = initial.fromNetworkId
-  const initialToNetworkId = initial.toNetworkId
-
-  // We need to use useLayoutEffect here because by using a regular useEffect
-  // there are intermediate invalid states that gets rendered. This is because
-  // this effect fires when the user switched the network (mainnet <=> testnet)
-  // so this state must update as token addresses needs to be updated
-  useLayoutEffect(
-    function updateStateOnNetworkSwitch() {
-      if (networkToggled) {
-        dispatch({
-          payload: {
-            fromNetworkId: initialFromNetworkId,
-            toNetworkId: initialToNetworkId,
-          },
-          type: 'toggleTestnetMainnet',
-        })
-      }
-    },
-    [dispatch, initialFromNetworkId, initialToNetworkId, networkToggled],
-  )
-
-  const getTunnelToken = useCallback(
-    function (fromToken: Token, toNetworkId: RemoteChain['id']) {
-      // Partners may deliver another token than the tunnel pair
-      const bridgeAddress =
-        fromToken.extensions?.tunnelDstAddress ??
-        getTunnelPairs(fromToken.extensions)?.[toNetworkId]?.tokenAddress
-      // find the tunneled pair of the token, or go with the native if missing
-      // bitcoin is a special case as it tunnels a native token (btc) into an erc20
-      if (fromToken.chainId === bitcoin.id) {
-        const bitcoinNativeToken = getNativeToken(fromToken.chainId)
-        return tokenList.find(
-          t =>
-            t.chainId === toNetworkId &&
-            t.address ===
-              bitcoinNativeToken.extensions?.bridgeInfo?.[toNetworkId]
-                ?.tokenAddress,
-        )!
-      }
-
-      const toToken =
-        isNativeToken(fromToken) || bitcoin.id === toNetworkId
-          ? getNativeToken(toNetworkId)
-          : tokenList.find(
-              t => t.address === bridgeAddress && t.chainId === toNetworkId,
-            )
-      return toToken!
-    },
-    [bitcoin.id, tokenList],
-  )
-
-  return {
-    ...state,
-    resetStateAfterOperation: useCallback(
-      () => dispatch({ type: 'resetStateAfterOperation' }),
+    const toggleTunnelProviderType = useCallback(
+      function (payload: TunnelProviderType) {
+        dispatch({ payload, type: 'toggleTunnelProviderType' })
+      },
       [dispatch],
-    ),
-    toggleInput: useCallback(
-      function () {
-        const newOperation = operation === 'deposit' ? 'withdraw' : 'deposit'
-        tunnelOperation.updateTxHash(null)
-        tunnelOperation.updateOperation(newOperation)
-        dispatch({ type: 'toggleInput' })
-        if (state.toToken.extensions?.tunnelDstAddress) {
+    )
+
+    // This function cleans up the user input, only allowing strings representing
+    // numbers to go through and alter the state.
+    const updateFromInput = useCallback(
+      function (payload: UpdateFromInput['payload']) {
+        const result = sanitizeAmount(payload)
+        if (!('error' in result)) {
+          dispatch({ payload: result.value, type: 'updateFromInput' })
+        }
+      },
+      [dispatch],
+    )
+
+    const { operation } = tunnelOperation
+
+    const networkToggled =
+      hemi.testnet !== (findChainById(state.fromNetworkId)?.testnet ?? false)
+
+    const initialFromNetworkId = initial.fromNetworkId
+    const initialToNetworkId = initial.toNetworkId
+
+    // We need to use useLayoutEffect here because by using a regular useEffect
+    // there are intermediate invalid states that gets rendered. This is because
+    // this effect fires when the user switched the network (mainnet <=> testnet)
+    // so this state must update as token addresses needs to be updated
+    useLayoutEffect(
+      function updateStateOnNetworkSwitch() {
+        if (networkToggled) {
           dispatch({
             payload: {
-              fromToken: state.toToken,
-              toToken: getTunnelToken(state.toToken, state.fromNetworkId),
+              fromNetworkId: initialFromNetworkId,
+              toNetworkId: initialToNetworkId,
+            },
+            type: 'toggleTestnetMainnet',
+          })
+        }
+      },
+      [dispatch, initialFromNetworkId, initialToNetworkId, networkToggled],
+    )
+
+    const getTunnelToken = useCallback(
+      function (fromToken: Token, toNetworkId: RemoteChain['id']) {
+        // Partners may deliver another token than the tunnel pair
+        const bridgeAddress =
+          fromToken.extensions?.tunnelDstAddress ??
+          getTunnelPairs(fromToken.extensions)?.[toNetworkId]?.tokenAddress
+        // find the tunneled pair of the token, or go with the native if missing
+        // bitcoin is a special case as it tunnels a native token (btc) into an erc20
+        if (fromToken.chainId === bitcoin.id) {
+          const bitcoinNativeToken = getNativeToken(fromToken.chainId)
+          return tokenList.find(
+            t =>
+              t.chainId === toNetworkId &&
+              t.address ===
+                bitcoinNativeToken.extensions?.bridgeInfo?.[toNetworkId]
+                  ?.tokenAddress,
+          )!
+        }
+
+        const toToken =
+          isNativeToken(fromToken) || bitcoin.id === toNetworkId
+            ? getNativeToken(toNetworkId)
+            : tokenList.find(
+                t => t.address === bridgeAddress && t.chainId === toNetworkId,
+              )
+        return toToken!
+      },
+      [bitcoin.id, tokenList],
+    )
+
+    return {
+      ...state,
+      resetStateAfterOperation: useCallback(
+        () => dispatch({ type: 'resetStateAfterOperation' }),
+        [dispatch],
+      ),
+      toggleInput: useCallback(
+        function () {
+          const newOperation = operation === 'deposit' ? 'withdraw' : 'deposit'
+          tunnelOperation.updateTxHash(null)
+          tunnelOperation.updateOperation(newOperation)
+          dispatch({ type: 'toggleInput' })
+          if (state.toToken.extensions?.tunnelDstAddress) {
+            dispatch({
+              payload: {
+                fromToken: state.toToken,
+                toToken: getTunnelToken(state.toToken, state.fromNetworkId),
+              },
+              type: 'updateFromToken',
+            })
+          }
+        },
+        [
+          dispatch,
+          getTunnelToken,
+          operation,
+          state.fromNetworkId,
+          state.toToken,
+          tunnelOperation,
+        ],
+      ),
+      toggleTunnelProviderType,
+      updateCustomEvmAddress: useCallback(
+        (payload: UpdateCustomEvmAddress['payload']) =>
+          dispatch({ payload, type: 'updateCustomEvmAddress' }),
+        [dispatch],
+      ),
+      updateFromInput,
+      updateFromNetwork: useCallback(
+        function (fromNetworkId: UpdateFromNetwork['payload']) {
+          // update network
+          dispatch({ payload: fromNetworkId, type: 'updateFromNetwork' })
+          // given the upload, we may need to update the tokens
+          const fromToken = getNativeToken(fromNetworkId)
+          // the "current" fromNetwork is going to be the next toNetwork.
+          const toToken = getTunnelToken(fromToken, state.toNetworkId)
+          dispatch({ payload: { fromToken, toToken }, type: 'updateFromToken' })
+        },
+        [dispatch, getTunnelToken, state.toNetworkId],
+      ),
+      updateFromToken: useCallback(
+        function (fromToken) {
+          // if the selected token can't be tunneled to the target chain
+          // we need to first update the target network
+          // just grab the first available network that's enabled
+          if (!getTunnelPairs(fromToken.extensions)?.[state.toNetworkId]) {
+            const [newToNetworkId] = Object.keys(
+              getTunnelPairs(fromToken.extensions)!,
+            ).filter(id => networks.some(n => n.id.toString() === id))
+            // parse as int or keep as string, depending on the id
+            const payload = (
+              isNaN(parseInt(newToNetworkId))
+                ? newToNetworkId
+                : parseInt(newToNetworkId)
+            ) as TunnelState['toNetworkId']
+            dispatch({
+              payload,
+              type: 'updateToNetwork',
+            })
+
+            dispatch({
+              payload: {
+                fromToken,
+                toToken: getTunnelToken(fromToken, payload),
+              },
+              type: 'updateFromToken',
+            })
+            return
+          }
+
+          dispatch({
+            payload: {
+              fromToken,
+              toToken: getTunnelToken(fromToken, state.toNetworkId),
             },
             type: 'updateFromToken',
           })
-        }
-      },
-      [
-        dispatch,
-        getTunnelToken,
-        operation,
-        state.fromNetworkId,
-        state.toToken,
-        tunnelOperation,
-      ],
-    ),
-    toggleTunnelProviderType,
-    updateCustomEvmAddress: useCallback(
-      (payload: UpdateCustomEvmAddress['payload']) =>
-        dispatch({ payload, type: 'updateCustomEvmAddress' }),
-      [dispatch],
-    ),
-    updateFromInput,
-    updateFromNetwork: useCallback(
-      function (fromNetworkId: UpdateFromNetwork['payload']) {
-        // update network
-        dispatch({ payload: fromNetworkId, type: 'updateFromNetwork' })
-        // given the upload, we may need to update the tokens
-        const fromToken = getNativeToken(fromNetworkId)
-        // the "current" fromNetwork is going to be the next toNetwork.
-        const toToken = getTunnelToken(fromToken, state.toNetworkId)
-        dispatch({ payload: { fromToken, toToken }, type: 'updateFromToken' })
-      },
-      [dispatch, getTunnelToken, state.toNetworkId],
-    ),
-    updateFromToken: useCallback(
-      function (fromToken) {
-        // if the selected token can't be tunneled to the target chain
-        // we need to first update the target network
-        // just grab the first available network that's enabled
-        if (!getTunnelPairs(fromToken.extensions)?.[state.toNetworkId]) {
-          const [newToNetworkId] = Object.keys(
-            getTunnelPairs(fromToken.extensions)!,
-          ).filter(id => networks.some(n => n.id.toString() === id))
-          // parse as int or keep as string, depending on the id
-          const payload = (
-            isNaN(parseInt(newToNetworkId))
-              ? newToNetworkId
-              : parseInt(newToNetworkId)
-          ) as TunnelState['toNetworkId']
-          dispatch({
-            payload,
-            type: 'updateToNetwork',
-          })
+        },
+        [dispatch, getTunnelToken, networks, state.toNetworkId],
+      ),
+      updateToNetwork: useCallback(
+        function (toNetworkId: UpdateToNetwork['payload']) {
+          // update network
+          dispatch({ payload: toNetworkId, type: 'updateToNetwork' })
+          // if we're updating the "To", it means Hemi is on the "From" network
+          // so the "From" must be updated to the tunnel equivalent in Hemi.
+          const tunneledEthHemi = getNativeToken(hemi.id)
+          const nativeToken = getNativeToken(toNetworkId)
+          const targetAddress =
+            nativeToken.extensions?.bridgeInfo?.[hemi.id]?.tokenAddress
+          const fromToken = targetAddress
+            ? (getTokenByAddress(targetAddress, hemi.id) ?? tunneledEthHemi)
+            : tunneledEthHemi
 
-          dispatch({
-            payload: { fromToken, toToken: getTunnelToken(fromToken, payload) },
-            type: 'updateFromToken',
-          })
-          return
-        }
+          const toToken = getTunnelToken(fromToken, toNetworkId)
 
-        dispatch({
-          payload: {
-            fromToken,
-            toToken: getTunnelToken(fromToken, state.toNetworkId),
-          },
-          type: 'updateFromToken',
-        })
-      },
-      [dispatch, getTunnelToken, networks, state.toNetworkId],
-    ),
-    updateToNetwork: useCallback(
-      function (toNetworkId: UpdateToNetwork['payload']) {
-        // update network
-        dispatch({ payload: toNetworkId, type: 'updateToNetwork' })
-        // if we're updating the "To", it means Hemi is on the "From" network
-        // so the "From" must be updated to the tunnel equivalent in Hemi.
-        const tunneledEthHemi = getNativeToken(hemi.id)
-        const nativeToken = getNativeToken(toNetworkId)
-        const targetAddress =
-          nativeToken.extensions?.bridgeInfo?.[hemi.id]?.tokenAddress
-        const fromToken = targetAddress
-          ? (getTokenByAddress(targetAddress, hemi.id) ?? tunneledEthHemi)
-          : tunneledEthHemi
-
-        const toToken = getTunnelToken(fromToken, toNetworkId)
-
-        dispatch({ payload: { fromToken, toToken }, type: 'updateFromToken' })
-      },
-      [dispatch, getTunnelToken, hemi.id],
-    ),
+          dispatch({ payload: { fromToken, toToken }, type: 'updateFromToken' })
+        },
+        [dispatch, getTunnelToken, hemi.id],
+      ),
+    }
   }
-}
 
 // EVM L1 <=> HEMI L2
 export type EvmTunneling = {

@@ -54,9 +54,7 @@ const usdcAddresses = [
 const getL1TokenMaps = (priceMaps: PriceMap, hemiChain: Chain) =>
   Object.fromEntries(
     Object.entries(priceMaps)
-      .map(function ([address, { priceSymbol }]):
-        | [string, Pick<Extensions, 'priceSymbol'>]
-        | null {
+      .map(function ([address, { priceSymbol }]) {
         const extensions = (hemilabsTokenList.tokens as EvmToken[]).find(
           t => t.chainId === hemiChain.id && t.address === address,
         )?.extensions
@@ -66,7 +64,10 @@ const getL1TokenMaps = (priceMaps: PriceMap, hemiChain: Chain) =>
         if (!l1Address) {
           return null
         }
-        return [l1Address, { priceSymbol }]
+        return [l1Address, { priceSymbol }] satisfies [
+          string,
+          Pick<Extensions, 'priceSymbol'>,
+        ]
       })
       // Remove those that don't have a L1 address, like some stake tokens
       .filter(entry => entry !== null),

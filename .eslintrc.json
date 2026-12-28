@@ -199,7 +199,7 @@
           "error",
           {
             "message": "Name maps of Tailwind classes *Class, *Classes or *ClassName so better-tailwindcss lints them.",
-            "selector": "JSXAttribute[name.name=/^(class|className)$/] MemberExpression[computed=true] > Identifier.object:not([name=/(Class|Classes|ClassName)$/])"
+            "selector": "JSXAttribute[name.name=/^(class|[a-zA-Z]*[cC]lassName)$/] MemberExpression[computed=true] > Identifier.object:not([name=/(Class|Classes|ClassName)$/])"
           },
           {
             "message": "Translate user-visible attributes with use-intl.",
@@ -319,7 +319,7 @@
           "error",
           {
             "message": "Name maps of Tailwind classes *Class, *Classes or *ClassName so better-tailwindcss lints them.",
-            "selector": "JSXAttribute[name.name=/^(class|className)$/] MemberExpression[computed=true] > Identifier.object:not([name=/(Class|Classes|ClassName)$/])"
+            "selector": "JSXAttribute[name.name=/^(class|[a-zA-Z]*[cC]lassName)$/] MemberExpression[computed=true] > Identifier.object:not([name=/(Class|Classes|ClassName)$/])"
           },
           {
             "message": "Use the locale-bound formatters in utils/format.ts.",

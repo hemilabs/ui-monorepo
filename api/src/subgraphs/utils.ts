@@ -1,3 +1,4 @@
+export const maxFromBlock = 2 ** 31 - 1
 export const maxLimit = 1000
 export const maxSkip = 5000
 

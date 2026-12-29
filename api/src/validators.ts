@@ -6,6 +6,7 @@ import {
   isChainId,
   isInteger,
   isLimitInRange,
+  maxFromBlock,
   maxLimit,
   maxSkip,
 } from './subgraphs/utils.ts'
@@ -77,8 +78,8 @@ export async function parseQueryParams(c: Context, next: Next) {
     return c.json({ error: 'fromBlock must be a number' }, 400)
   }
   const queryParams: QueryParams = { fromBlock: Number.parseInt(fromBlock) }
-  if (queryParams.fromBlock > Number.MAX_SAFE_INTEGER) {
-    return c.json({ error: 'fromBlock is too large' }, 400)
+  if (queryParams.fromBlock > maxFromBlock) {
+    return c.json({ error: `fromBlock must be at most ${maxFromBlock}` }, 400)
   }
   if (limit) {
     if (!isInteger(limit)) {

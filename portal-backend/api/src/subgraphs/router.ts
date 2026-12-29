@@ -20,6 +20,7 @@ import {
   isChainId,
   isInteger,
   isLimitInRange,
+  maxFromBlock,
   maxLimit,
   maxSkip,
 } from './utils.ts'
@@ -133,8 +134,8 @@ function parseQueryParams(
     return
   }
   req.data.fromBlock = Number.parseInt(fromBlock)
-  if (req.data.fromBlock > Number.MAX_SAFE_INTEGER) {
-    res.status(400).json({ error: 'fromBlock is too large' })
+  if (req.data.fromBlock > maxFromBlock) {
+    res.status(400).json({ error: `fromBlock must be at most ${maxFromBlock}` })
     return
   }
 

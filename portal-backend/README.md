@@ -103,7 +103,7 @@ The prices come from the same store as [`GET /prices`](#get-prices).
 
 The routes under the `/subgraphs` prefix proxy the subgraphs that index the data needed by the Tunnel and the Staking Campaign. Each route validates the `:chain-id` for its operation and returns `404 Not Found` on a mismatch. Most deposit/withdrawal queries run on the Ethereum chains (`1`, `11155111`) and the Hemi chains (`43111`, `743111`) respectively, but note two exceptions: BTC deposits (`/deposits/:hash/btc`) are queried on Hemi, and hashed-withdrawal proofs (`/hashedWithdrawals/:hash`) are queried on Ethereum. Addresses must match `0x[0-9a-fA-F]{40}`.
 
-The routes that accept the `fromBlock`, `limit` and `skip` query params return `400 Bad Request` when one of them is not an integer or is out of range: `fromBlock` is at most `Number.MAX_SAFE_INTEGER`, `limit` is from 1 to 1000, and `skip` is at most 5000.
+The routes that accept the `fromBlock`, `limit` and `skip` query params return `400 Bad Request` when one of them is not an integer or is out of range: `fromBlock` is at most 2147483647, `limit` is from 1 to 1000, and `skip` is at most 5000.
 
 ##### `GET /subgraphs/:chain-id/:operation/meta`
 

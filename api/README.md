@@ -190,7 +190,7 @@ Returns the TVL on Hemi, in USD. Maximum age: 12 hours.
 These endpoints return data of the Tunnel and of staking. They return `502`
 if the subgraph request fails. Endpoints that accept `fromBlock`, `limit`, and
 `skip` query parameters return `400` when one of them is not an integer or is
-out of range: `fromBlock` is at most `Number.MAX_SAFE_INTEGER`, `limit` is from
+out of range: `fromBlock` is at most 2147483647, `limit` is from
 1 to 1000, and `skip` is at most 5000.
 
 ### `GET /subgraphs/:chainId/deposits/meta`

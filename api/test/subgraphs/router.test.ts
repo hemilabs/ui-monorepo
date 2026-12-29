@@ -69,7 +69,7 @@ describe('subgraphs router', function () {
   })
 
   it.each([
-    ['fromBlock=9007199254740992', 'fromBlock is too large'],
+    ['fromBlock=2147483648', 'fromBlock must be at most 2147483647'],
     ['limit=0', 'limit must be between 1 and 1000'],
     ['limit=1001', 'limit must be between 1 and 1000'],
     ['skip=5001', 'skip must be at most 5000'],
@@ -97,13 +97,13 @@ describe('subgraphs router', function () {
     vi.mocked(query).mockResolvedValue([])
 
     const res = await request(
-      `${path}?fromBlock=9007199254740991&limit=1000&skip=5000`,
+      `${path}?fromBlock=2147483647&limit=1000&skip=5000`,
     )
 
     expect(res.status).toBe(200)
     expect(query).toHaveBeenCalledWith(
       expect.objectContaining({
-        fromBlock: 9007199254740991,
+        fromBlock: 2147483647,
         limit: 1000,
         skip: 5000,
       }),

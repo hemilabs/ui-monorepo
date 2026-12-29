@@ -1,3 +1,4 @@
+import { captureException } from '@sentry/react'
 import { Button, ButtonLink } from 'components/button'
 import { Chevron } from 'components/icons/chevron'
 import { ClipboardIcon } from 'components/icons/clipboard'
@@ -67,7 +68,7 @@ export function WalletQRCodeView({ onBack, wallet }: Props) {
   const [uri, setUri] = useState('')
   const { copied, copy } = useCopyToClipboard()
   const config = useConfig()
-  const { connect, connectors, reset } = useConnect()
+  const { connectAsync, connectors, reset } = useConnect()
 
   const downloadUrl = getWalletDownloadUrl(wallet)
   const copyLabel = copied ? tCommon('copied') : t('copy-link')
@@ -90,15 +91,17 @@ export function WalletQRCodeView({ onBack, wallet }: Props) {
         return undefined
       }
 
-      // Generate WalletConnect URI
-      getWalletConnectUri(walletConnectConnector)
+      const abortController = new AbortController()
+      getWalletConnectUri(
+        walletConnectConnector,
+        () => connectAsync({ connector: walletConnectConnector }),
+        abortController.signal,
+      )
         .then(setUri)
         .catch(() => setUri(''))
 
-      // Start connection
-      connect({ connector: walletConnectConnector })
-
       return function cleanup() {
+        abortController.abort()
         // Only tear down the pairing when this WalletConnect connector did not
         // end up connected. Checking this connector's own active connection
         // (instead of the global account status) avoids leaving a dangling
@@ -108,12 +111,12 @@ export function WalletQRCodeView({ onBack, wallet }: Props) {
           connection => connection.connector.uid === walletConnectConnector.uid,
         )
         if (!isConnected) {
-          walletConnectConnector.disconnect?.()
+          walletConnectConnector.disconnect().catch(captureException)
         }
         reset()
       }
     },
-    [config, connect, connectors, reset],
+    [config, connectAsync, connectors, reset],
   )
 
   return (

@@ -86,12 +86,9 @@ export function useEvmWalletConnect() {
       try {
         // Disconnect all existing connections before connecting a new wallet
         await disconnectAll()
-        // Use connectAsync following RainbowKit's pattern
-        // Start connection - intentionally not awaited to avoid blocking the UI while user approves
-        // This follows RainbowKit's pattern:
-        // https://github.com/rainbow-me/rainbowkit/blob/d1c94fbb7a6c5a78a5f618f4bf3061dd074c2807/packages/rainbowkit/src/components/ConnectOptions/DesktopOptions.tsx#L115
-        void connectAsync({ connector: wcConnector }).catch(() => undefined)
-        const uri = await getWalletConnectUri(wcConnector)
+        const uri = await getWalletConnectUri(wcConnector, () =>
+          connectAsync({ connector: wcConnector }),
+        )
 
         if (uri) {
           const deepLink = getWalletDeepLink(wallet.id)

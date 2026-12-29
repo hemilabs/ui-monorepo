@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { featureFlags } from 'app/featureFlags'
 import { allEvmNetworks } from 'networks'
 import { isMobile } from 'react-device-detect'
+import { deferConnector } from 'utils/deferConnector'
 import { buildTransports } from 'utils/transport'
 import { WagmiProvider, createConfig } from 'wagmi'
 import { safe, walletConnect } from 'wagmi/connectors'
@@ -61,13 +62,25 @@ const walletsForConnectors = [
   tokenPocketWallet,
 ]
 
+const availableWallets = (
+  isMobile
+    ? configuredWallets.filter(wallet => wallet !== walletConnectWallet)
+    : walletsForConnectors
+).filter(function (wallet) {
+  if (wallet === okxWallet) {
+    return typeof window !== 'undefined' && !!window.okxwallet
+  }
+  if (wallet === tokenPocketWallet) {
+    return wallet({ projectId }).installed === true
+  }
+  return true
+})
+
 const connectors = connectorsForWallets(
   [
     {
       groupName: 'Wallets',
-      wallets: isMobile
-        ? configuredWallets.filter(wallet => wallet !== walletConnectWallet)
-        : walletsForConnectors,
+      wallets: availableWallets,
     },
   ],
   {
@@ -81,12 +94,14 @@ const allEvmNetworksWalletConfig = createConfig({
   chains: allEvmNetworks,
   connectors: [
     ...(featureFlags.enableSafeWallet ? [safe()] : []),
-    walletConnect({
-      projectId,
-      showQrModal: false,
-      telemetryEnabled: false,
-    }),
-    ...connectors,
+    deferConnector(() =>
+      walletConnect({
+        projectId,
+        showQrModal: false,
+        telemetryEnabled: false,
+      }),
+    ),
+    ...connectors.map(connector => deferConnector(() => connector)),
   ],
   transports: buildTransports(allEvmNetworks),
 })

@@ -1,25 +1,53 @@
 import { type Connector } from 'wagmi'
 
-export const getWalletConnectUri = (connector: Connector) =>
-  new Promise(function (resolve) {
-    connector
-      .getProvider()
-      .then(function (provider) {
-        // Special case for Coinbase wallet
-        if (connector.id === 'coinbase') {
-          // @ts-expect-error - Coinbase provider has qrUrl
-          const qrUrl = provider.qrUrl
-          resolve(qrUrl || '')
+export const getWalletConnectUri = (
+  connector: Connector,
+  connect: () => Promise<unknown>,
+  signal?: AbortSignal,
+) =>
+  new Promise(function (resolve, reject) {
+    const handlers = {
+      abort() {
+        handlers.cleanup()
+        resolve('')
+      },
+      cleanup() {
+        connector.emitter.off('message', handlers.message)
+        signal?.removeEventListener('abort', handlers.abort)
+      },
+      message(message: { data?: unknown; type: string }) {
+        if (
+          message.type !== 'display_uri' ||
+          typeof message.data !== 'string'
+        ) {
           return
         }
+        handlers.cleanup()
+        resolve(message.data)
+      },
+    }
 
-        // Standard WalletConnect flow
-        // @ts-expect-error - TS can't infer provider type
-        provider.once('display_uri', function (uri: string) {
-          resolve(uri)
-        })
-      })
-      .catch(function () {
+    if (signal?.aborted) {
+      resolve('')
+      return
+    }
+    connector.emitter.on('message', handlers.message)
+    signal?.addEventListener('abort', handlers.abort, { once: true })
+    let connection: Promise<unknown>
+    try {
+      connection = connect()
+    } catch (error) {
+      handlers.cleanup()
+      reject(error)
+      return
+    }
+    connection
+      .then(function () {
+        handlers.cleanup()
         resolve('')
+      })
+      .catch(function (error) {
+        handlers.cleanup()
+        reject(error)
       })
   }) satisfies Promise<string>

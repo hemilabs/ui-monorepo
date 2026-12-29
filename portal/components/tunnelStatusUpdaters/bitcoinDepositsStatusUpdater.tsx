@@ -32,6 +32,7 @@ const WatchBtcDeposit = function ({
   deposit: BtcDepositOperation
   worker: AppToWorker
 }) {
+  const { address } = useEvmAccount()
   const { updateDeposit } = useTunnelHistory()
   const { queryKey: btcBalanceQueryKey } = useBitcoinBalance()
   const queryClient = useQueryClient()
@@ -67,7 +68,7 @@ const WatchBtcDeposit = function ({
           ) {
             queryClient.invalidateQueries({ queryKey: btcBalanceQueryKey })
           }
-          updateDeposit(deposit, updates)
+          updateDeposit({ address, deposit, updates })
         }
       }
 
@@ -109,7 +110,15 @@ const WatchBtcDeposit = function ({
         }
       }
     },
-    [btcBalanceQueryKey, deposit, queryClient, updateDeposit, txHash, worker],
+    [
+      address,
+      btcBalanceQueryKey,
+      deposit,
+      queryClient,
+      updateDeposit,
+      txHash,
+      worker,
+    ],
   )
 
   return null

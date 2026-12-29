@@ -81,7 +81,8 @@ const BtcWithdraw = function ({ state }: BtcWithdrawProps) {
     updateFromInput,
   } = state
 
-  const { btcAddress, btcWalletStatus, evmWalletStatus } = useAccounts()
+  const { btcAddress, btcWalletStatus, evmAddress, evmWalletStatus } =
+    useAccounts()
   const fromChain = useChain(fromNetworkId)!
 
   const {
@@ -183,6 +184,7 @@ const BtcWithdraw = function ({ state }: BtcWithdrawProps) {
     withdrawBitcoin({
       amount,
       btcAddress: receivingAddress!,
+      hemiAddress: evmAddress!,
       l1ChainId: toNetworkId,
       l2ChainId: fromNetworkId,
     })

@@ -40,7 +40,7 @@ import { useWaitForTransactionReceipt as useWaitForBtcTransactionReceipt } from 
 export const useConfirmBitcoinDeposit = function (
   deposit: BtcDepositOperation,
 ) {
-  const { address } = useEvmAccount()
+  const { address: hemiAddress } = useEvmAccount()
   const hemiClient = useHemiClient()
   const hemi = useHemi()
   const queryClient = useQueryClient()
@@ -54,21 +54,29 @@ export const useConfirmBitcoinDeposit = function (
     mutate: confirmBitcoinDeposit,
     reset: resetConfirmBitcoinDeposit,
   } = useMutation({
-    mutationFn: async function runConfirmBitcoinDeposit() {
+    mutationFn: async function runConfirmBitcoinDeposit({
+      hemiAddress: from,
+    }: {
+      hemiAddress: Address
+    }) {
       await ensureConnectedTo(hemi.id)
 
       return confirmBtcDeposit({
         deposit,
-        from: address!,
+        from,
         hemiClient,
         hemiWalletClient,
       })
     },
     mutationKey: [hemiClient, hemiWalletClient],
-    onSuccess: confirmationTransactionHash =>
-      updateDeposit(deposit, {
-        confirmationTransactionHash,
-        status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMING,
+    onSuccess: (confirmationTransactionHash, { hemiAddress: from }) =>
+      updateDeposit({
+        address: from,
+        deposit,
+        updates: {
+          confirmationTransactionHash,
+          status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMING,
+        },
       }),
   })
 
@@ -99,11 +107,15 @@ export const useConfirmBitcoinDeposit = function (
       ) {
         return
       }
-      updateDeposit(deposit, {
-        status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED,
+      updateDeposit({
+        address: hemiAddress,
+        deposit,
+        updates: {
+          status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED,
+        },
       })
     },
-    [confirmBitcoinDepositReceiptError, deposit, updateDeposit],
+    [confirmBitcoinDepositReceiptError, deposit, hemiAddress, updateDeposit],
   )
 
   useEffect(
@@ -114,13 +126,17 @@ export const useConfirmBitcoinDeposit = function (
       if (deposit.status === BtcDepositStatus.BTC_DEPOSITED) {
         return
       }
-      updateDeposit(deposit, {
-        confirmationTransactionHash:
-          confirmBitcoinDepositReceipt.transactionHash,
-        status: BtcDepositStatus.BTC_DEPOSITED,
+      updateDeposit({
+        address: hemiAddress,
+        deposit,
+        updates: {
+          confirmationTransactionHash:
+            confirmBitcoinDepositReceipt.transactionHash,
+          status: BtcDepositStatus.BTC_DEPOSITED,
+        },
       })
     },
-    [confirmBitcoinDepositReceipt, deposit, updateDeposit],
+    [confirmBitcoinDepositReceipt, deposit, hemiAddress, updateDeposit],
   )
 
   const handleConfirmManually = function () {
@@ -129,8 +145,12 @@ export const useConfirmBitcoinDeposit = function (
     }
     clearConfirmBitcoinDepositState()
     // clear any previous transaction hash, which may come from failed attempts
-    updateDeposit(deposit, { confirmationTransactionHash: undefined })
-    confirmBitcoinDeposit()
+    updateDeposit({
+      address: hemiAddress,
+      deposit,
+      updates: { confirmationTransactionHash: undefined },
+    })
+    confirmBitcoinDeposit({ hemiAddress: hemiAddress! })
   }
 
   return {
@@ -146,6 +166,7 @@ export const useConfirmBitcoinDeposit = function (
 export const useDepositBitcoin = function () {
   const bitcoin = useBitcoin()
   const { address, connector } = useBtcAccount()
+  const { address: connectedHemiAddress } = useEvmAccount()
   const deposits = useBtcDeposits()
   const hemiClient = useHemiClient()
   const { addDepositToTunnelHistory, updateDeposit } = useTunnelHistory()
@@ -183,7 +204,7 @@ export const useDepositBitcoin = function () {
     mutationKey: [connector, hemiClient],
     onSuccess(
       { bitcoinCustodyAddress, txHash, vaultFee },
-      { l1ChainId, l2ChainId, satoshis },
+      { hemiAddress, l1ChainId, l2ChainId, satoshis },
     ) {
       const btc = getNativeToken(bitcoin.id)
 
@@ -191,17 +212,20 @@ export const useDepositBitcoin = function () {
       const amount = (BigInt(satoshis) - vaultFee).toString()
 
       addDepositToTunnelHistory({
-        amount,
-        direction: MessageDirection.L1_TO_L2,
-        from: address!,
-        grossAmount: satoshis.toString(),
-        l1ChainId,
-        l1Token: btc.address,
-        l2ChainId,
-        l2Token: btc.extensions!.bridgeInfo![l2ChainId].tokenAddress!,
-        status: BtcDepositStatus.BTC_TX_PENDING,
-        to: bitcoinCustodyAddress,
-        transactionHash: txHash,
+        address: hemiAddress,
+        deposit: {
+          amount,
+          direction: MessageDirection.L1_TO_L2,
+          from: address!,
+          grossAmount: satoshis.toString(),
+          l1ChainId,
+          l1Token: btc.address,
+          l2ChainId,
+          l2Token: btc.extensions!.bridgeInfo![l2ChainId].tokenAddress!,
+          status: BtcDepositStatus.BTC_TX_PENDING,
+          to: bitcoinCustodyAddress,
+          transactionHash: txHash,
+        },
       })
       updateTxHash(txHash, { history: 'push' })
     },
@@ -242,12 +266,15 @@ export const useDepositBitcoin = function () {
 
       clearDepositState()
 
-      updateDeposit(deposit, {
-        status: BtcDepositStatus.BTC_TX_FAILED,
+      updateDeposit({
+        address: connectedHemiAddress,
+        deposit,
+        updates: { status: BtcDepositStatus.BTC_TX_FAILED },
       })
     },
     [
       clearDepositState,
+      connectedHemiAddress,
       currentTxHash,
       depositReceiptError,
       deposits,
@@ -272,15 +299,19 @@ export const useDepositBitcoin = function () {
         return
       }
 
-      updateDeposit(deposit, {
-        blockNumber: depositReceipt.status.blockHeight,
-        status: BtcDepositStatus.BTC_TX_CONFIRMED,
-        timestamp: depositReceipt.status.blockTime
-          ? getBitcoinTimestamp(depositReceipt.status.blockTime)
-          : undefined,
+      updateDeposit({
+        address: connectedHemiAddress,
+        deposit,
+        updates: {
+          blockNumber: depositReceipt.status.blockHeight,
+          status: BtcDepositStatus.BTC_TX_CONFIRMED,
+          timestamp: depositReceipt.status.blockTime
+            ? getBitcoinTimestamp(depositReceipt.status.blockTime)
+            : undefined,
+        },
       })
     },
-    [bitcoin, depositReceipt, deposits, updateDeposit],
+    [bitcoin, connectedHemiAddress, depositReceipt, deposits, updateDeposit],
   )
 
   return {
@@ -295,7 +326,7 @@ export const useDepositBitcoin = function () {
 
 export const useWithdrawBitcoin = function () {
   const bitcoin = useBitcoin()
-  const { address: hemiAddress } = useEvmAccount()
+  const { address: connectedHemiAddress } = useEvmAccount()
   const hemi = useHemi()
   const hemiClient = useHemiClient()
   const { hemiWalletClient } = useHemiWalletClient()
@@ -314,9 +345,11 @@ export const useWithdrawBitcoin = function () {
     async mutationFn({
       amount,
       btcAddress,
+      hemiAddress,
     }: {
       amount: bigint
       btcAddress: string
+      hemiAddress: Address
       l1ChainId: BtcChain['id']
       l2ChainId: Chain['id']
     }) {
@@ -328,7 +361,7 @@ export const useWithdrawBitcoin = function () {
         hemiWalletClient!.initiateWithdrawal({
           amount,
           btcAddress,
-          from: hemiAddress!,
+          from: hemiAddress,
           vaultIndex,
         }),
         getBitcoinWithdrawalFee({
@@ -341,24 +374,27 @@ export const useWithdrawBitcoin = function () {
     },
     onSuccess(
       { transactionHash, vaultFee },
-      { amount, btcAddress, l1ChainId, l2ChainId },
+      { amount, btcAddress, hemiAddress, l1ChainId, l2ChainId },
     ) {
       // Calculate net amount after vault fee
       const amountAfterFeesDeduction = (amount - vaultFee).toString()
 
       addWithdrawalToTunnelHistory({
-        amount: amountAfterFeesDeduction,
-        direction: MessageDirection.L2_TO_L1,
-        from: hemiAddress!,
-        grossAmount: amount.toString(),
-        l1ChainId,
-        l1Token: zeroAddress,
-        l2ChainId,
-        l2Token: getNativeToken(bitcoin.id)!.extensions!.bridgeInfo![hemi.id]
-          .tokenAddress!,
-        status: BtcWithdrawStatus.INITIATE_WITHDRAW_PENDING,
-        to: btcAddress,
-        transactionHash,
+        address: hemiAddress,
+        withdrawal: {
+          amount: amountAfterFeesDeduction,
+          direction: MessageDirection.L2_TO_L1,
+          from: hemiAddress,
+          grossAmount: amount.toString(),
+          l1ChainId,
+          l1Token: zeroAddress,
+          l2ChainId,
+          l2Token: getNativeToken(bitcoin.id)!.extensions!.bridgeInfo![hemi.id]
+            .tokenAddress!,
+          status: BtcWithdrawStatus.INITIATE_WITHDRAW_PENDING,
+          to: btcAddress,
+          transactionHash,
+        },
       })
       updateTxHash(transactionHash, { history: 'push' })
     },
@@ -393,11 +429,19 @@ export const useWithdrawBitcoin = function () {
       if (!withdrawal) {
         return
       }
-      updateWithdrawal(withdrawal, {
-        status: BtcWithdrawStatus.WITHDRAWAL_FAILED,
+      updateWithdrawal({
+        address: connectedHemiAddress,
+        updates: { status: BtcWithdrawStatus.WITHDRAWAL_FAILED },
+        withdrawal,
       })
     },
-    [txHash, updateWithdrawal, withdrawals, withdrawBitcoinReceiptError],
+    [
+      connectedHemiAddress,
+      txHash,
+      updateWithdrawal,
+      withdrawals,
+      withdrawBitcoinReceiptError,
+    ],
   )
 
   useEffect(
@@ -419,11 +463,15 @@ export const useWithdrawBitcoin = function () {
       const uuid = getBitcoinWithdrawalUuid(withdrawBitcoinReceipt)
 
       // update here so next iteration of the effect doesn't reach this point
-      updateWithdrawal(withdrawal, {
-        blockNumber: Number(withdrawBitcoinReceipt.blockNumber),
-        status: BtcWithdrawStatus.INITIATE_WITHDRAW_CONFIRMED,
-        uuid: uuid?.toString(),
-        vault: getBitcoinWithdrawalVault(withdrawBitcoinReceipt),
+      updateWithdrawal({
+        address: connectedHemiAddress,
+        updates: {
+          blockNumber: Number(withdrawBitcoinReceipt.blockNumber),
+          status: BtcWithdrawStatus.INITIATE_WITHDRAW_CONFIRMED,
+          uuid: uuid?.toString(),
+          vault: getBitcoinWithdrawalVault(withdrawBitcoinReceipt),
+        },
+        withdrawal,
       })
 
       clearWithdrawBitcoinState()
@@ -432,14 +480,17 @@ export const useWithdrawBitcoin = function () {
       hemiClient
         .getBlock({ blockNumber: withdrawBitcoinReceipt.blockNumber })
         .then(block =>
-          updateWithdrawal(withdrawal, {
-            timestamp: Number(block.timestamp),
+          updateWithdrawal({
+            address: connectedHemiAddress,
+            updates: { timestamp: Number(block.timestamp) },
+            withdrawal,
           }),
         )
         .catch(() => null)
     },
     [
       clearWithdrawBitcoinState,
+      connectedHemiAddress,
       hemiClient,
       updateWithdrawal,
       withdrawals,
@@ -473,10 +524,10 @@ export const useChallengeBitcoinWithdrawal = function (
     mutate: challengeWithdrawal,
     reset: resetChallengeWithdrawal,
   } = useMutation({
-    async mutationFn() {
+    async mutationFn({ hemiAddress: from }: { hemiAddress?: Address }) {
       await ensureConnectedTo(hemi.id)
 
-      if (!hemiAddress) {
+      if (!from) {
         throw new Error('Not Connected')
       }
       if (!withdrawal.uuid) {
@@ -484,19 +535,27 @@ export const useChallengeBitcoinWithdrawal = function (
       }
 
       return hemiWalletClient!.challengeWithdrawal({
-        from: hemiAddress,
+        from,
         uuid: BigInt(withdrawal.uuid),
       })
     },
-    onError: () =>
-      updateWithdrawal(withdrawal, {
-        // Error here means rejection and that the TX wasn't generated
-        status: BtcWithdrawStatus.READY_TO_CHALLENGE,
+    onError: (_, { hemiAddress: from }) =>
+      updateWithdrawal({
+        address: from,
+        updates: {
+          // Error here means rejection and that the TX wasn't generated
+          status: BtcWithdrawStatus.READY_TO_CHALLENGE,
+        },
+        withdrawal,
       }),
-    onSuccess: challengeTxHash =>
-      updateWithdrawal(withdrawal, {
-        challengeTxHash,
-        status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS,
+    onSuccess: (challengeTxHash, { hemiAddress: from }) =>
+      updateWithdrawal({
+        address: from,
+        updates: {
+          challengeTxHash,
+          status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS,
+        },
+        withdrawal,
       }),
   })
 
@@ -530,13 +589,16 @@ export const useChallengeBitcoinWithdrawal = function (
 
       clearChallengeWithdrawalState()
 
-      updateWithdrawal(withdrawal, {
-        status: BtcWithdrawStatus.WITHDRAWAL_CHALLENGED,
+      updateWithdrawal({
+        address: hemiAddress,
+        updates: { status: BtcWithdrawStatus.WITHDRAWAL_CHALLENGED },
+        withdrawal,
       })
     },
     [
       challengeReceipt,
       clearChallengeWithdrawalState,
+      hemiAddress,
       updateWithdrawal,
       withdrawal,
     ],
@@ -544,8 +606,12 @@ export const useChallengeBitcoinWithdrawal = function (
 
   const handleChallengeWithdrawal = function () {
     // Clear any previous transaction hash, which may come from failed attempts
-    updateWithdrawal(withdrawal, { challengeTxHash: undefined })
-    challengeWithdrawal()
+    updateWithdrawal({
+      address: hemiAddress,
+      updates: { challengeTxHash: undefined },
+      withdrawal,
+    })
+    challengeWithdrawal({ hemiAddress })
   }
 
   return {

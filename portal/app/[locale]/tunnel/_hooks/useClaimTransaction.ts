@@ -53,7 +53,11 @@ export const useClaimTransaction = function ({
       await ensureConnectedTo(withdrawal.l1ChainId)
 
       // clear any previous transaction hash, which may come from failed attempts
-      updateWithdrawal(withdrawal, { claimTxHash: undefined })
+      updateWithdrawal({
+        address: account,
+        updates: { claimTxHash: undefined },
+        withdrawal,
+      })
 
       const { emitter, promise } = finalizeWithdrawal({
         account,
@@ -64,13 +68,17 @@ export const useClaimTransaction = function ({
 
       emitter.on('pre-finalize', () => track?.('evm - claim started'))
       emitter.on('user-signed-finalize', claimTxHash =>
-        updateWithdrawal(withdrawal, {
-          claimTxHash,
+        updateWithdrawal({
+          address: account,
+          updates: { claimTxHash },
+          withdrawal,
         }),
       )
       emitter.on('finalize-transaction-succeeded', function (receipt) {
-        updateWithdrawal(withdrawal, {
-          status: MessageStatus.RELAYED,
+        updateWithdrawal({
+          address: account,
+          updates: { status: MessageStatus.RELAYED },
+          withdrawal,
         })
 
         const creditedToAccount = isAddressEqual(

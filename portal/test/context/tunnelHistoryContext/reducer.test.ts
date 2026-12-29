@@ -2,7 +2,16 @@ import {
   historyReducer,
   initialState,
 } from 'context/tunnelHistoryContext/reducer'
-import { type StorageChain } from 'context/tunnelHistoryContext/types'
+import {
+  type HistoryActions,
+  type HistoryReducerState,
+  type StorageChain,
+} from 'context/tunnelHistoryContext/types'
+import {
+  type DepositTunnelOperation,
+  type WithdrawTunnelOperation,
+} from 'types/tunnel'
+import { type Address } from 'viem'
 import { describe, expect, it } from 'vitest'
 
 describe('context/tunnelHistoryContext/reducer', function () {
@@ -47,5 +56,78 @@ describe('context/tunnelHistoryContext/reducer', function () {
 
     expect(synced.address).toBe(address)
     expect(historyReducer(synced, { type: 'reset' }).address).toBeUndefined()
+  })
+
+  describe('writes from the account that started the operation', function () {
+    const address = '0x1234567890123456789012345678901234567890'
+    const otherAddress = '0x0987654321098765432109876543210987654321'
+    const deposit = {
+      l1ChainId: 1,
+      transactionHash: '0xdeposit',
+    } as DepositTunnelOperation
+    const withdrawal = {
+      l1ChainId: 1,
+      transactionHash: '0xwithdrawal',
+    } as WithdrawTunnelOperation
+    const chain = { chainId: 1, chunkIndex: 0, fromBlock: 0, status: 'ready' }
+    const state = {
+      ...initialState,
+      address,
+      deposits: [{ ...chain, content: [deposit] }],
+      withdrawals: [{ ...chain, content: [withdrawal] }],
+    } as HistoryReducerState
+    const updates = { timestamp: 100 }
+
+    const newDeposit = { ...deposit, transactionHash: '0xnew' } as const
+    const newWithdrawal = { ...withdrawal, transactionHash: '0xnew' } as const
+
+    const writes = [
+      {
+        action: { payload: { deposit: newDeposit }, type: 'add-deposit' },
+        operation: newDeposit,
+      },
+      {
+        action: {
+          payload: { withdrawal: newWithdrawal },
+          type: 'add-withdraw',
+        },
+        operation: newWithdrawal,
+      },
+      {
+        action: { payload: { deposit, updates }, type: 'update-deposit' },
+        operation: { ...deposit, ...updates },
+      },
+      {
+        action: { payload: { updates, withdrawal }, type: 'update-withdraw' },
+        operation: { ...withdrawal, ...updates },
+      },
+    ]
+
+    const write = (
+      { payload, type }: (typeof writes)[number]['action'],
+      from: Address,
+    ) =>
+      historyReducer(state, {
+        payload: { ...payload, address: from },
+        type,
+      } as HistoryActions)
+
+    it.each(writes)(
+      'applies $action.type to the history of that account',
+      function ({ action, operation }) {
+        const { deposits, withdrawals } = write(action, address)
+
+        expect(
+          [...deposits, ...withdrawals].flatMap(({ content }) => content),
+        ).toContainEqual(operation)
+      },
+    )
+
+    it.each(writes)(
+      'ignores $action.type if another account is loaded',
+      function ({ action }) {
+        expect(write(action, otherAddress)).toBe(state)
+      },
+    )
   })
 })

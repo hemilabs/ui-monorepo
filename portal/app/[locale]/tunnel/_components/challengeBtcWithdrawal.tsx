@@ -85,12 +85,20 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
   useEffect(
     function handleTxFailure() {
       if (challengeReceiptError && isChallenging) {
-        updateWithdrawal(withdrawal, {
-          status: BtcWithdrawStatus.CHALLENGE_FAILED,
+        updateWithdrawal({
+          address,
+          updates: { status: BtcWithdrawStatus.CHALLENGE_FAILED },
+          withdrawal,
         })
       }
     },
-    [challengeReceiptError, isChallenging, updateWithdrawal, withdrawal],
+    [
+      address,
+      challengeReceiptError,
+      isChallenging,
+      updateWithdrawal,
+      withdrawal,
+    ],
   )
 
   useEffect(
@@ -109,8 +117,10 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
 
   const handleChallenge = function (e: SubmitEvent) {
     e.preventDefault()
-    updateWithdrawal(withdrawal, {
-      status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS,
+    updateWithdrawal({
+      address,
+      updates: { status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS },
+      withdrawal,
     })
     challengeWithdrawal()
     track?.('btc - challenge started')

@@ -77,8 +77,8 @@ const History = function () {
         onClick={() =>
           dispatch({
             payload: {
-              l1ChainId: chainId,
-              transactionHash: '0xnew',
+              address,
+              deposit: { l1ChainId: chainId, transactionHash: '0xnew' },
             },
             type: 'add-deposit',
           })

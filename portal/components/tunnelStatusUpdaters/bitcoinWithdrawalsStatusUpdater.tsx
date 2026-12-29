@@ -26,6 +26,7 @@ function WatchBitcoinWithdrawal({
   withdrawal: ToBtcWithdrawOperation
   worker: AppToWorker
 }) {
+  const { address } = useEvmAccount()
   const { updateWithdrawal } = useTunnelHistory()
   const { queryKey: btcBalanceQueryKey } = useBitcoinBalance()
   const queryClient = useQueryClient()
@@ -59,7 +60,7 @@ function WatchBitcoinWithdrawal({
           if (updates.status === BtcWithdrawStatus.WITHDRAWAL_SUCCEEDED) {
             queryClient.invalidateQueries({ queryKey: btcBalanceQueryKey })
           }
-          updateWithdrawal(withdrawal, updates)
+          updateWithdrawal({ address, updates, withdrawal })
         }
       }
 
@@ -97,6 +98,7 @@ function WatchBitcoinWithdrawal({
       }
     },
     [
+      address,
       btcBalanceQueryKey,
       queryClient,
       updateWithdrawal,

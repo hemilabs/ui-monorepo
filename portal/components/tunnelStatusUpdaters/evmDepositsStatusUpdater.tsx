@@ -70,7 +70,7 @@ const WatchEvmDeposit = function ({
 
             queryClient.invalidateQueries({ queryKey: balanceQueryKey })
           }
-          updateDeposit(deposit, updates)
+          updateDeposit({ address, deposit, updates })
         }
       }
 
@@ -108,6 +108,7 @@ const WatchEvmDeposit = function ({
       }
     },
     [
+      address,
       erc20BalanceQueryKey,
       deposit,
       nativeTokenBalanceQueryKey,

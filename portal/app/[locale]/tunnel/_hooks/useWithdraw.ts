@@ -117,7 +117,7 @@ export const useWithdraw = function ({
           to,
           transactionHash,
         }
-        addWithdrawalToTunnelHistory(withdrawal)
+        addWithdrawalToTunnelHistory({ address: account, withdrawal })
         // add hash to query string
         updateTxHash(transactionHash, { history: 'push' })
       })
@@ -127,9 +127,13 @@ export const useWithdraw = function ({
         updateNativeBalanceAfterFees(receipt)
         track?.('evm - init withdraw failed')
 
-        updateWithdrawal(withdrawal!, {
-          blockNumber: Number(receipt.blockNumber),
-          status: MessageStatus.FAILED_L1_TO_L2_MESSAGE,
+        updateWithdrawal({
+          address: account,
+          updates: {
+            blockNumber: Number(receipt.blockNumber),
+            status: MessageStatus.FAILED_L1_TO_L2_MESSAGE,
+          },
+          withdrawal: withdrawal!,
         })
       })
 
@@ -149,9 +153,13 @@ export const useWithdraw = function ({
           )
         }
 
-        updateWithdrawal(withdrawal!, {
-          blockNumber: Number(receipt.blockNumber),
-          status: MessageStatus.STATE_ROOT_NOT_PUBLISHED,
+        updateWithdrawal({
+          address: account,
+          updates: {
+            blockNumber: Number(receipt.blockNumber),
+            status: MessageStatus.STATE_ROOT_NOT_PUBLISHED,
+          },
+          withdrawal: withdrawal!,
         })
       })
 

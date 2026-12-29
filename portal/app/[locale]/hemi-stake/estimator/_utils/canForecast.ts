@@ -5,7 +5,7 @@ import { isValidLockup } from '../../_utils/lockupError'
 import {
   type InputsByClass,
   type RewardClass,
-  rewardClasses,
+  rewardClassList,
 } from '../../_utils/rewardClass'
 
 const isFunded = (inputsByClass: InputsByClass, rewardClass: RewardClass) =>
@@ -24,7 +24,7 @@ export const canForecast = function ({
 }) {
   const blends = staked.length > 0
   const hasFunding = blends
-    ? rewardClasses.some(rewardClass => isFunded(inputsByClass, rewardClass))
+    ? rewardClassList.some(rewardClass => isFunded(inputsByClass, rewardClass))
     : isFunded(inputsByClass, 'transferable')
   const meetsMinimum =
     amountUnits >= minLockAmount || (blends && amountUnits === BigInt(0))

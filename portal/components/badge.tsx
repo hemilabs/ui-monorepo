@@ -1,11 +1,11 @@
 import { ComponentProps } from 'react'
 
-const sizes = {
+const sizeClassName = {
   small: 'py-px',
   xSmall: 'h-4',
 } as const
 
-const variants = {
+const variantClassName = {
   negative: 'bg-rose-50 text-rose-600',
   negativeB: 'bg-rose-600 text-rose-50',
   positive: 'bg-emerald-100 text-emerald-600',
@@ -15,8 +15,8 @@ const variants = {
 } as const
 
 type Props = Omit<ComponentProps<'span'>, 'className'> & {
-  size?: keyof typeof sizes
-  variant?: keyof typeof variants
+  size?: keyof typeof sizeClassName
+  variant?: keyof typeof variantClassName
 }
 
 export const Badge = ({
@@ -25,7 +25,7 @@ export const Badge = ({
   ...props
 }: Props) => (
   <span
-    className={`body-text-caption inline-flex items-center justify-center gap-x-1 overflow-hidden rounded-md px-1.5 ${sizes[size]} ${variants[variant]}`}
+    className={`body-text-caption inline-flex items-center justify-center gap-x-1 overflow-hidden rounded-md px-1.5 ${sizeClassName[size]} ${variantClassName[variant]}`}
     {...props}
   />
 )

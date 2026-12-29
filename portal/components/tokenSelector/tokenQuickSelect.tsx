@@ -10,14 +10,14 @@ type Props = {
   tokens: Token[]
 }
 
-const tokenHoverBgMap: Record<string, string> = {
+const tokenHoverBgClassName: Record<string, string> = {
   ETH: 'bg-token-selector-hover-eth',
   USDC: 'bg-token-selector-hover-usdc',
   USDT: 'bg-token-selector-hover-usdt',
 }
 
 function getTokenHoverBgClass(symbol: string) {
-  const entry = Object.entries(tokenHoverBgMap).find(([prefix]) =>
+  const entry = Object.entries(tokenHoverBgClassName).find(([prefix]) =>
     symbol.startsWith(prefix),
   )
   return entry?.[1] ?? 'bg-neutral-100'

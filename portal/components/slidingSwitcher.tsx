@@ -6,20 +6,20 @@ type Props = {
   second: ReactNode
 }
 
-const childContainerCss =
+const childContainerClassName =
   'absolute inset-0 flex flex-col transition-transform duration-500'
 
 export const SlidingSwitcher = ({ first, hideFirst, second }: Props) => (
   <div className="relative h-full overflow-x-hidden">
     <div
-      className={`${childContainerCss} ${
+      className={`${childContainerClassName} ${
         hideFirst ? 'invisible -translate-x-full' : 'translate-x-0'
       }`}
     >
       {first}
     </div>
     <div
-      className={`${childContainerCss} ${
+      className={`${childContainerClassName} ${
         hideFirst ? 'translate-x-0' : 'translate-x-full'
       }`}
     >

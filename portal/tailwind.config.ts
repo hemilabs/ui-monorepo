@@ -246,8 +246,6 @@ const config: Config = {
         '90dvh': '90dvh',
         '97vh': '97vh',
         '98vh': '98vh',
-        // 96px from header (height + padding), 40px from container's padding top in > md screens
-        'fit-rest-screen': 'calc(100dvh - 96px) md:calc(100dvh - 96px - 40px)',
         // 67px from header, 24px from container margin's top, and 28px twice from body y-padding
         'fit-rest-screen-desktop': 'calc(100vh - 67px - 24px - 28px - 28px)',
         // same as above, but header is now 32px

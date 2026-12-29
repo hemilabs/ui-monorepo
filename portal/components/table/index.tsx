@@ -300,8 +300,9 @@ export function Table<TData>({
   const virtualItems = rowVirtualizer.getVirtualItems()
 
   const isVirtual = mode === 'virtual'
-  const heightClass = isVirtual ? ' h-full' : ''
-  const rootClassName = containerClassName ?? `flex flex-col px-1${heightClass}`
+  const heightClass = isVirtual ? 'h-full' : ''
+  const rootClassName =
+    containerClassName ?? `flex flex-col px-1 ${heightClass}`
 
   if (!isVirtual) {
     return (

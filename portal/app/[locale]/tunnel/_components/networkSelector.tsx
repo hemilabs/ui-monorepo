@@ -57,14 +57,14 @@ export const NetworkSelector = function ({
     track?.(eventName)
   }
 
-  const commonCss = `flex h-8 items-center border border-solid border-neutral-300/55 shadow-soft
+  const commonClassName = `flex h-8 items-center border border-solid border-neutral-300/55 shadow-soft
     text-sm font-medium text-neutral-950 rounded-lg bg-white py-1.5 px-3 gap-x-2 leading-[18px]`
 
   if (readonly || networks.length === 1) {
     return (
       <Container>
         <Label text={label} />
-        <div className={commonCss}>
+        <div className={commonClassName}>
           <div className="flex-shrink-0">
             <ChainLogo chainId={networkId} />
           </div>
@@ -74,14 +74,14 @@ export const NetworkSelector = function ({
     )
   }
 
-  const chevronCss =
+  const chevronClassName =
     'ml-auto [&>path]:group-enabled/network-selector:group-hover/network-selector:fill-neutral-950'
 
   return (
     <Container>
       <Label text={label} />
       <button
-        className={`${commonCss} group/network-selector relative transition-colors duration-200 enabled:cursor-pointer enabled:hover:bg-neutral-50 disabled:cursor-not-allowed`}
+        className={`${commonClassName} group/network-selector relative transition-colors duration-200 enabled:cursor-pointer enabled:hover:bg-neutral-50 disabled:cursor-not-allowed`}
         disabled={disabled || networks.length < 2}
         onClick={() => setShowNetworkDropdown(prev => !prev)}
         ref={ref}
@@ -93,9 +93,9 @@ export const NetworkSelector = function ({
         <Network>{network.name}</Network>
         {networks.length > 1 &&
           (showNetworkDropdown ? (
-            <Chevron.Up className={chevronCss} />
+            <Chevron.Up className={chevronClassName} />
           ) : (
-            <Chevron.Bottom className={chevronCss} />
+            <Chevron.Bottom className={chevronClassName} />
           ))}
         {showNetworkDropdown && (
           <div className="absolute bottom-0 right-0 z-10 translate-y-[calc(100%+5px)]">

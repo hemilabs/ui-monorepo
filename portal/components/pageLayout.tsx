@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 
 /* eslint-disable sort-keys */
-const variants = {
+const variantClassName = {
   center: 'max-w-5xl px-4',
   wide: 'lg:px-12 lg:pb-12 px-4',
 } as const
@@ -9,9 +9,9 @@ const variants = {
 
 type Props = {
   children: ReactNode
-  variant: keyof typeof variants
+  variant: keyof typeof variantClassName
 }
 
 export const PageLayout = ({ children, variant }: Props) => (
-  <div className={`mx-auto ${variants[variant]}`}>{children}</div>
+  <div className={`mx-auto ${variantClassName[variant]}`}>{children}</div>
 )

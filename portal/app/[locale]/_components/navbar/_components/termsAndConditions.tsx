@@ -10,7 +10,7 @@ export const termsUrl = `${website}/terms`
 export const TermsAndConditions = function () {
   const t = useTranslations('navbar')
   return (
-    <p className="font-base mx-auto w-full pb-2 text-left text-xs text-neutral-400">
+    <p className="mx-auto w-full pb-2 text-left text-xs text-neutral-400">
       {t.rich('agree-to-terms-and-policy', {
         policy: chunk => (
           <ExternalLink className="hoverable-text" href={privacyPolicyUrl}>

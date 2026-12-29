@@ -10,16 +10,14 @@ export const ConfigurationUrl = ({
   <>
     {clickableLink ? (
       <ExternalLink
-        className="hoverable-text body-text-medium mr-auto overflow-hidden text-ellipsis whitespace-nowrap md:basis-auto"
+        className="hoverable-text body-text-medium mr-auto truncate md:basis-auto"
         href={href}
         {...props}
       >
         {href}
       </ExternalLink>
     ) : (
-      <span className="body-text-normal overflow-hidden text-ellipsis whitespace-nowrap text-neutral-500">
-        {href}
-      </span>
+      <span className="body-text-normal truncate text-neutral-500">{href}</span>
     )}
     {href && <CopyButton text={href} />}
   </>

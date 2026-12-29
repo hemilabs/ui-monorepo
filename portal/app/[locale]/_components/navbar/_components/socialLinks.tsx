@@ -12,7 +12,7 @@ import { Suspense } from 'react'
 const { discordUrl, githubUrl, linkedinUrl, twitterUrl, youtubeUrl } =
   hemiSocials
 
-const svgCss =
+const svgClassName =
   '[&_path]:hover:fill-black [&_path]:transition-all [&_path]:duration-300 [&_path]:ease-linear'
 
 const UI = ({
@@ -22,19 +22,19 @@ const UI = ({
 }) => (
   <>
     <ExternalLink href={twitterUrl} onClick={addTracking?.('nav - x')}>
-      <TwitterIcon className={svgCss} />
+      <TwitterIcon className={svgClassName} />
     </ExternalLink>
     <ExternalLink href={discordUrl} onClick={addTracking?.('nav - discord')}>
-      <DiscordIcon className={svgCss} />
+      <DiscordIcon className={svgClassName} />
     </ExternalLink>
     <ExternalLink href={youtubeUrl} onClick={addTracking?.('nav - youtube')}>
-      <YoutubeIcon className={svgCss} />
+      <YoutubeIcon className={svgClassName} />
     </ExternalLink>
     <ExternalLink href={githubUrl} onClick={addTracking?.('nav - gitHub')}>
-      <GithubIcon className={svgCss} />
+      <GithubIcon className={svgClassName} />
     </ExternalLink>
     <ExternalLink href={linkedinUrl} onClick={addTracking?.('nav - linkedIn')}>
-      <LinkedinIcon className={svgCss} />
+      <LinkedinIcon className={svgClassName} />
     </ExternalLink>
   </>
 )

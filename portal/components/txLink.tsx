@@ -6,14 +6,14 @@ import { isEvmNetworkId } from 'utils/chain'
 import { formatBtcHash, formatEvmHash } from 'utils/format'
 import { type Hash } from 'viem'
 
-const textColors = {
+const textColorClassName = {
   'neutral-500': 'text-neutral-500',
   'neutral-600': 'text-neutral-600',
 } as const
 
 type Props = {
   chainId: RemoteChain['id']
-  textColor?: keyof typeof textColors
+  textColor?: keyof typeof textColorClassName
   txHash: BtcTransaction | Hash | undefined
 }
 export const TxLink = function ({
@@ -35,7 +35,7 @@ export const TxLink = function ({
   return (
     <div className="flex w-full items-center">
       <ExternalLink
-        className={`cursor-pointer hover:text-neutral-950 ${textColors[textColor]}`}
+        className={`cursor-pointer hover:text-neutral-950 ${textColorClassName[textColor]}`}
         href={href}
         // needed as there's event delegation in the row
         onClick={e => e.stopPropagation()}

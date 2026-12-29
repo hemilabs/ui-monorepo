@@ -15,7 +15,7 @@ type Props<T extends Token = Token> = {
 
 type SkeletonWidth = 'default' | 'wide'
 
-const skeletonContainerClassNames: Record<SkeletonWidth, string> = {
+const skeletonContainerClassName: Record<SkeletonWidth, string> = {
   default: 'basis-1/3',
   wide: 'w-24',
 }
@@ -48,7 +48,7 @@ export const RenderCryptoBalance = function ({
   return (
     <Skeleton
       className="h-full"
-      containerClassName={skeletonContainerClassNames[skeletonWidth]}
+      containerClassName={skeletonContainerClassName[skeletonWidth]}
     />
   )
 }

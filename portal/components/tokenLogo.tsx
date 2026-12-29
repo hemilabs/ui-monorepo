@@ -13,7 +13,7 @@ import { BtcLogo } from './icons/btcLogo'
 
 // Prefer ordering these by value rather than by key
 /* eslint-disable sort-keys */
-const sizes = {
+const sizeClassName = {
   xSmall: 'size-4',
   small: 'size-5',
   medium: 'size-6',
@@ -21,7 +21,7 @@ const sizes = {
 } as const
 /* eslint-enable sort-keys */
 
-type Size = keyof typeof sizes
+type Size = keyof typeof sizeClassName
 
 type Props = {
   size: Size
@@ -45,7 +45,7 @@ export function TokenLogo({ size, token, version = 'default' }: Props) {
     bitcoinToken.address
   if (isBtcNetworkId(token.chainId) || (isTestnet && isHemiBtc)) {
     return (
-      <div className={`relative shrink-0 ${sizes[size]}`}>
+      <div className={`relative shrink-0 ${sizeClassName[size]}`}>
         <div className="flex size-full items-center justify-center">
           <BtcLogo className="size-full" />
         </div>
@@ -56,7 +56,7 @@ export function TokenLogo({ size, token, version = 'default' }: Props) {
 
   const logoURI = (version === 'L1' && getL1LogoURI(token)) || token.logoURI
   return logoURI ? (
-    <div className={`relative shrink-0 ${sizes[size]}`}>
+    <div className={`relative shrink-0 ${sizeClassName[size]}`}>
       <Image
         alt={t('token-logo', { symbol: token.symbol })}
         className="w-full"
@@ -66,7 +66,7 @@ export function TokenLogo({ size, token, version = 'default' }: Props) {
       />
     </div>
   ) : (
-    <div className={`relative shrink-0 ${sizes[size]}`}>
+    <div className={`relative shrink-0 ${sizeClassName[size]}`}>
       <CustomTokenLogo size={size} token={token} />
     </div>
   )

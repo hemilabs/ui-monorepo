@@ -3,13 +3,13 @@ import { ExternalLink } from 'components/externalLink'
 import { Image } from 'components/image'
 import { useUmami } from 'hooks/useUmami'
 
-const colorVariants = {
+const colorClassName = {
   black: 'text-neutral-950',
   gray: 'text-neutral-500',
   white: 'text-white',
 } as const
 
-type ColorVariant = keyof typeof colorVariants
+type ColorVariant = keyof typeof colorClassName
 
 type Props = {
   bgImage: string
@@ -37,8 +37,8 @@ export const DemoCard = function ({
   const addTracking = () => (enabled ? () => track(event) : undefined)
 
   return (
-    <div className="solid group/demo-card relative h-[270px] flex-shrink flex-grow rounded-[17px] border border-neutral-300/55 hover:cursor-pointer md:h-56 md:w-[295px] md:flex-shrink-0 md:flex-grow-0">
-      <div className="absolute left-6 top-5 -z-10 h-12 w-12">
+    <div className="group/demo-card relative h-[270px] flex-shrink flex-grow rounded-[17px] border border-neutral-300/55 hover:cursor-pointer md:h-56 md:w-[295px] md:flex-shrink-0 md:flex-grow-0">
+      <div className="absolute left-6 top-5 -z-10 size-12">
         <Image alt="" className="size-full" loading="eager" src={icon} />
       </div>
       <Image
@@ -53,12 +53,12 @@ export const DemoCard = function ({
           href={href}
           onClick={addTracking()}
         >
-          <h4 className={`mt-auto ${colorVariants[headingColor]}`}>
+          <h4 className={`mt-auto ${colorClassName[headingColor]}`}>
             {heading}
           </h4>
           <p
             className={`mt-1 text-sm font-medium ${
-              colorVariants[subHeadingColor ?? headingColor]
+              colorClassName[subHeadingColor ?? headingColor]
             }`}
           >
             {subHeading}

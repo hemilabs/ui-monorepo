@@ -178,7 +178,7 @@ const SubScreenContent = function ({
   )
 }
 
-const screenAnimations = {
+const screenAnimationClassName = {
   back: 'animate-menu-from-left',
   forward: 'animate-menu-from-right',
 } as const
@@ -188,7 +188,7 @@ const isBack = (from: Screen, to: Screen) =>
 
 export const NavbarDrawer = function () {
   const [{ direction, screen }, setNavigation] = useState<{
-    direction?: keyof typeof screenAnimations
+    direction?: keyof typeof screenAnimationClassName
     screen: Screen
   }>({ screen: 'main' })
   const close = useDrawerAnimatedClose()!
@@ -203,7 +203,7 @@ export const NavbarDrawer = function () {
     <div className="flex h-90dvh flex-col overflow-x-hidden bg-white pb-14 sm:pb-0 md:h-full md:w-96">
       <div
         className={`flex min-h-0 flex-1 flex-col motion-reduce:animate-none ${
-          direction ? screenAnimations[direction] : ''
+          direction ? screenAnimationClassName[direction] : ''
         }`}
         key={screen}
       >

@@ -3,7 +3,7 @@ import { Link } from 'components/link'
 import { ComponentProps } from 'react'
 import { isRelativeUrl } from 'utils/url'
 
-const variants = {
+const variantClassName = {
   primary: 'button-primary',
   secondary: 'button-secondary',
   tertiary: 'button-tertiary',
@@ -12,7 +12,7 @@ const variants = {
 export type ButtonSize = 'xxSmall' | 'xSmall' | 'small' | 'xLarge'
 
 /* eslint-disable sort-keys */
-const buttonSizePresets = {
+const buttonSizeClassName = {
   xxSmall: {
     icon: 'button-xx-small button-icon',
     regular: 'button-xx-small button-regular',
@@ -34,7 +34,7 @@ const buttonSizePresets = {
 
 type ButtonStyleProps = {
   size?: ButtonSize
-  variant?: keyof typeof variants
+  variant?: keyof typeof variantClassName
 }
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'className'> &
@@ -50,7 +50,7 @@ export const Button = ({
   ...props
 }: ButtonProps) => (
   <button
-    className={`button--base ${buttonSizePresets[size].regular} ${variants[variant]}`}
+    className={`button--base ${buttonSizeClassName[size].regular} ${variantClassName[variant]}`}
     {...props}
   />
 )
@@ -61,7 +61,7 @@ export const ButtonIcon = ({
   ...props
 }: ButtonProps) => (
   <button
-    className={`button--base ${buttonSizePresets[size].icon} ${variants[variant]}`}
+    className={`button--base ${buttonSizeClassName[size].icon} ${variantClassName[variant]}`}
     {...props}
   />
 )
@@ -71,7 +71,7 @@ export const ButtonLink = function ({
   variant = 'primary',
   ...props
 }: ButtonLinkProps) {
-  const className = `button--base ${buttonSizePresets[size].regular} ${variants[variant]}`
+  const className = `button--base ${buttonSizeClassName[size].regular} ${variantClassName[variant]}`
   if (
     !props.href ||
     (typeof props.href === 'string' && !isRelativeUrl(props.href))

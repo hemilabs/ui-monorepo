@@ -1,18 +1,18 @@
 // It's easier to sort by value here
 /* eslint-disable sort-keys */
-const sizes = {
+const sizeClassName = {
   small: 'size-4',
   medium: 'size-5',
 } as const
 /* eslint-enable sort-keys */
 
 type Props = {
-  size?: keyof typeof sizes
+  size?: keyof typeof sizeClassName
 }
 
 export const OrangeCheckIcon = ({ size = 'medium' }: Props) => (
   <div
-    className={`flex ${sizes[size]} items-center justify-center rounded-full bg-orange-600`}
+    className={`flex ${sizeClassName[size]} items-center justify-center rounded-full bg-orange-600`}
   >
     <svg fill="none" height={16} width={16} xmlns="http://www.w3.org/2000/svg">
       <path

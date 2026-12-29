@@ -263,7 +263,7 @@ export const ReviewEvmDeposit = function ({ deposit, onClose }: Props) {
       toToken={toToken as EvmToken}
     />
   ) : (
-    <div className="box-border flex h-full min-h-[80dvh] w-full items-center justify-center md:min-h-0">
+    <div className="box-border flex size-full min-h-[80dvh] items-center justify-center md:min-h-0">
       <Spinner size="medium" variant="orange" />
     </div>
   )

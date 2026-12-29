@@ -23,14 +23,14 @@ export const ActionableOperations = function () {
   }
 
   // Styles differ for single-digit
-  const extraStyles =
+  const extraClassName =
     actionableOperations < 10
       ? 'aspect-square px-[3.5px] py-[1.5px]'
       : 'px-1.5 py-0.5'
 
   return (
     <span
-      className={`flex text-sm ${extraStyles} h-4 items-center justify-center rounded-full bg-orange-600 text-center font-medium leading-3 text-white`}
+      className={`flex text-sm ${extraClassName} h-4 items-center justify-center rounded-full bg-orange-600 text-center font-medium leading-3 text-white`}
     >
       {actionableOperations}
     </span>

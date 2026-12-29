@@ -3,7 +3,10 @@ import { WarningIcon } from 'components/icons/warningIcon'
 import { type KeyboardEvent } from 'react'
 import { useTranslations } from 'use-intl'
 
-import { type SlippageLevel, slippageStyles } from '../../../../_utils/slippage'
+import {
+  type SlippageLevel,
+  slippageClassName,
+} from '../../../../_utils/slippage'
 import { type VaultOperation } from '../../_types/operations'
 
 type Props = {
@@ -49,7 +52,9 @@ export const SettingsPanel = function ({
   }
 
   const isAuto = draft === ''
-  const valueStyle = isAuto ? 'text-neutral-500' : slippageStyles[level].value
+  const valueClassName = isAuto
+    ? 'text-neutral-500'
+    : slippageClassName[level].value
 
   return (
     <div className="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-y-1 rounded-lg bg-white p-1 shadow-xl">
@@ -77,7 +82,7 @@ export const SettingsPanel = function ({
           </button>
           <div className="flex min-w-0 items-center">
             <input
-              className={`w-8 bg-transparent text-right outline-none placeholder:text-neutral-500 ${valueStyle}`}
+              className={`w-8 bg-transparent text-right outline-none placeholder:text-neutral-500 ${valueClassName}`}
               id={slippageInputId}
               inputMode="decimal"
               onChange={e => onDraftChange(e.target.value)}
@@ -87,13 +92,13 @@ export const SettingsPanel = function ({
               placeholder={String(defaultSlippage)}
               value={draft}
             />
-            <span className={valueStyle}>%</span>
+            <span className={valueClassName}>%</span>
           </div>
         </div>
       </div>
       {level !== 'normal' && (
         <div
-          className={`flex items-center gap-x-1 px-3 py-1 ${slippageStyles[level].value}`}
+          className={`flex items-center gap-x-1 px-3 py-1 ${slippageClassName[level].value}`}
         >
           <WarningIcon />
           <span className="body-text-medium">{t(warningKeys[level])}</span>

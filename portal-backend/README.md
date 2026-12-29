@@ -103,6 +103,8 @@ The prices come from the same store as [`GET /prices`](#get-prices).
 
 The routes under the `/subgraphs` prefix proxy the subgraphs that index the data needed by the Tunnel and the Staking Campaign. Each route validates the `:chain-id` for its operation and returns `404 Not Found` on a mismatch. Most deposit/withdrawal queries run on the Ethereum chains (`1`, `11155111`) and the Hemi chains (`43111`, `743111`) respectively, but note two exceptions: BTC deposits (`/deposits/:hash/btc`) are queried on Hemi, and hashed-withdrawal proofs (`/hashedWithdrawals/:hash`) are queried on Ethereum. Addresses must match `0x[0-9a-fA-F]{40}`.
 
+The routes that accept the `fromBlock`, `limit` and `skip` query params return `400 Bad Request` when one of them is not an integer or is out of range: `fromBlock` is at most `Number.MAX_SAFE_INTEGER`, `limit` is from 1 to 1000, and `skip` is at most 5000.
+
 ##### `GET /subgraphs/:chain-id/:operation/meta`
 
 Returns the last block indexed by the tunnel subgraph for the given chain. `:operation` is `deposits` (Ethereum chains) or `withdrawals` (Hemi chains).
@@ -123,7 +125,7 @@ $ curl "http://localhost:3006/subgraphs/1/deposits/0x000000000000000000000000000
 
 ##### `GET /subgraphs/:chain-id/deposits/:hash/btc`
 
-Returns the BTC deposit on Hemi identified by the given Bitcoin transaction id. Responds with `404 Not Found` if the deposit does not exist.
+Returns the BTC deposit on Hemi identified by the given Bitcoin transaction id: 64 hex characters, with no `0x`. Responds with `400 Bad Request` if the id is malformed. Responds with `404 Not Found` if the deposit does not exist.
 
 ```console
 $ curl http://localhost:3006/subgraphs/43111/deposits/<btc-tx-id>/btc
@@ -132,7 +134,7 @@ $ curl http://localhost:3006/subgraphs/43111/deposits/<btc-tx-id>/btc
 
 ##### `GET /subgraphs/:chain-id/hashedWithdrawals/:hash`
 
-Returns the prove and claim transaction hashes for the given hashed withdrawal. Runs on the Ethereum chains. Responds with `404 Not Found` if the withdrawal does not exist.
+Returns the prove and claim transaction hashes for the given hashed withdrawal: `0x` and 64 hex characters. Runs on the Ethereum chains. Responds with `400 Bad Request` if the hash is malformed. Responds with `404 Not Found` if the withdrawal does not exist.
 
 ```console
 $ curl http://localhost:3006/subgraphs/1/hashedWithdrawals/0x<hashed-withdrawal>

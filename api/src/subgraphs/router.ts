@@ -7,7 +7,9 @@ import type { AppEnv } from '../types.ts'
 import {
   parseQueryParams,
   validateAddress,
+  validateBtcTxId,
   validateChainId,
+  validateHashedWithdrawal,
 } from '../validators.ts'
 
 import { getBtcDepositOnHemi } from './routeHandlers/getBtcDepositOnHemi.ts'
@@ -48,6 +50,7 @@ export function createSubgraphsRouter() {
   router.get(
     '/:chainId/deposits/:hash/btc',
     validateChainId(hemiChainIds),
+    validateBtcTxId,
     getBtcDepositOnHemi,
   )
 
@@ -69,6 +72,7 @@ export function createSubgraphsRouter() {
   router.get(
     '/:chainId/hashedWithdrawals/:hash',
     validateChainId(ethereumChainIds),
+    validateHashedWithdrawal,
     getWithdrawalProofAndClaimHandler,
   )
 

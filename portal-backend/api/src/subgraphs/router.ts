@@ -16,7 +16,13 @@ import {
   getLastIndexedBlock,
   getTotalStaked,
 } from './subgraph.ts'
-import { isChainId, isInteger } from './utils.ts'
+import {
+  isChainId,
+  isInteger,
+  isLimitInRange,
+  maxLimit,
+  maxSkip,
+} from './utils.ts'
 
 function parseChainId(
   req: Request<ChainIdPathParams> & ReqData,
@@ -73,6 +79,19 @@ function validateAddress(req: Request, res: Response, next: NextFunction) {
   }
 }
 
+const validateHash = (hashRegExp: RegExp) =>
+  function (req: Request, res: Response, next: NextFunction) {
+    if (hashRegExp.test(req.params.hash as string)) {
+      next()
+    } else {
+      res.status(400).json({ error: 'Bad Request' })
+    }
+  }
+
+const validateBtcTxId = validateHash(/^[0-9a-fA-F]{64}$/)
+
+const validateHashedWithdrawal = validateHash(/^0x[0-9a-fA-F]{64}$/)
+
 function validateOperation(req: Request, res: Response, next: NextFunction) {
   const { operation } = req.params
   if (operation === 'deposits' || operation === 'withdrawals') {
@@ -114,6 +133,10 @@ function parseQueryParams(
     return
   }
   req.data.fromBlock = Number.parseInt(fromBlock)
+  if (req.data.fromBlock > Number.MAX_SAFE_INTEGER) {
+    res.status(400).json({ error: 'fromBlock is too large' })
+    return
+  }
 
   if (limit) {
     if (!isInteger(limit)) {
@@ -121,6 +144,10 @@ function parseQueryParams(
       return
     }
     req.data.limit = Number.parseInt(limit)
+    if (!isLimitInRange(req.data.limit)) {
+      res.status(400).json({ error: `limit must be between 1 and ${maxLimit}` })
+      return
+    }
   }
 
   if (skip) {
@@ -129,6 +156,10 @@ function parseQueryParams(
       return
     }
     req.data.skip = Number.parseInt(skip)
+    if (req.data.skip > maxSkip) {
+      res.status(400).json({ error: `skip must be at most ${maxSkip}` })
+      return
+    }
   }
 
   next()
@@ -168,6 +199,7 @@ export function createSubgraphsRouter() {
     '/:chainIdStr/deposits/:hash/btc',
     parseChainId,
     validateChainIsHemi,
+    validateBtcTxId,
     getBtcDepositOnHemi,
   )
 
@@ -193,6 +225,7 @@ export function createSubgraphsRouter() {
     '/:chainIdStr/hashedWithdrawals/:hash',
     parseChainId,
     validateChainIsEthereum,
+    validateHashedWithdrawal,
     getWithdrawalProofAndClaimHandler,
   )
 

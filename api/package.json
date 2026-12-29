@@ -15,6 +15,7 @@
     "hemi-viem": "2.9.0",
     "hono": "4.13.23",
     "post-message-to-slack": "1.0.0",
+    "sentry-privacy": "workspace:*",
     "tiny-fetch-json": "2.0.1",
     "ve-hemi-actions": "workspace:*",
     "ve-hemi-epoch-rewards": "workspace:*",

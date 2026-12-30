@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import { isMobile, isAndroid, isIOS } from 'react-device-detect'
 import Skeleton from 'react-loading-skeleton'
 import { useTranslations } from 'use-intl'
+import { startWalletSdk } from 'utils/deferConnector'
 import { useConfig, useConnect } from 'wagmi'
 import { getConnections } from 'wagmi/actions'
 
@@ -90,14 +91,22 @@ export function WalletQRCodeView({ onBack, wallet }: Props) {
         return undefined
       }
 
+      let isMounted = true
+
       // Start connection and wait for its WalletConnect URI
-      getWalletConnectUri(walletConnectConnector, () =>
-        connectAsync({ connector: walletConnectConnector }),
-      )
+      startWalletSdk(walletConnectConnector)
+        .then(() =>
+          isMounted
+            ? getWalletConnectUri(walletConnectConnector, () =>
+                connectAsync({ connector: walletConnectConnector }),
+              )
+            : '',
+        )
         .then(setUri)
         .catch(() => setUri(''))
 
       return function cleanup() {
+        isMounted = false
         // Only tear down the pairing when this WalletConnect connector did not
         // end up connected. Checking this connector's own active connection
         // (instead of the global account status) avoids leaving a dangling

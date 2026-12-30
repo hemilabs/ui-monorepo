@@ -1,7 +1,15 @@
-import { type CreateConnectorFn } from 'wagmi'
+import { type Connector, type CreateConnectorFn } from 'wagmi'
 
 type StoredState = {
   state?: { connections?: Map<string, { connector: { id: string } }> }
+}
+
+/**
+ * Loads the SDK of a wallet without opening it. Connect after it, and only if
+ * the user is still there, as a connection can't be cancelled while it loads.
+ */
+export const startWalletSdk = async function (connector: Connector) {
+  await (connector as { startSdk?: () => Promise<void> }).startSdk?.()
 }
 
 /**
@@ -18,7 +26,6 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
 
     const { id } = connector
     const pendingKey = `${id}.reconnectPending`
-    let lastAttempt = 0
     let started = false
     let starting: Promise<void> | undefined
 
@@ -61,17 +68,10 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
     return {
       ...connector,
       async connect(parameters) {
-        lastAttempt += 1
-        const attempt = lastAttempt
         await start()
-        // The user left or tried again while the SDK was loading
-        if (attempt !== lastAttempt) {
-          throw new Error('Wallet connection was cancelled')
-        }
         return connector.connect(parameters)
       },
       async disconnect() {
-        lastAttempt += 1
         if (started) {
           await connector.disconnect()
         }
@@ -90,6 +90,7 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
       },
       isAuthorized: () => connector.isAuthorized(),
       async setup() {},
+      startSdk: start,
       ...(connector.switchChain && {
         switchChain: parameters => connector.switchChain!(parameters),
       }),

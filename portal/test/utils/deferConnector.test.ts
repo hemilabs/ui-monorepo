@@ -1,4 +1,4 @@
-import { deferConnector } from 'utils/deferConnector'
+import { deferConnector, startWalletSdk } from 'utils/deferConnector'
 import { describe, expect, it, vi } from 'vitest'
 import { createConfig, createConnector, createStorage, http } from 'wagmi'
 import { connect, disconnect, reconnect } from 'wagmi/actions'
@@ -153,29 +153,14 @@ describe('deferConnector', function () {
     expect(config.state.status).toBe('connected')
   })
 
-  it('drops an attempt that a newer one replaces while the SDK is loading', async function () {
+  it('loads the SDK without opening the wallet', async function () {
     const wallet = createWallet('first')
-    const sdkLoad = Promise.withResolvers<{ id: string }>()
-    wallet.sdk.getProvider.mockReturnValueOnce(sdkLoad.promise)
     const connector = (await loadPage([wallet])).connectors[0]!
-    const replaced = connector.connect()
-    const current = connector.connect()
-    sdkLoad.resolve({ id: 'first' })
-    await expect(replaced).rejects.toThrow('Wallet connection was cancelled')
-    await expect(current).resolves.toMatchObject({ accounts: [account] })
-    expect(wallet.sdk.connect).toHaveBeenCalledOnce()
-  })
-
-  it('does not open a wallet that the user left while its SDK was loading', async function () {
-    const wallet = createWallet('first')
-    const sdkLoad = Promise.withResolvers<{ id: string }>()
-    wallet.sdk.getProvider.mockReturnValueOnce(sdkLoad.promise)
-    const connector = (await loadPage([wallet])).connectors[0]!
-    const left = connector.connect()
-    await connector.disconnect()
-    sdkLoad.resolve({ id: 'first' })
-    await expect(left).rejects.toThrow('Wallet connection was cancelled')
+    await startWalletSdk(connector)
+    expect(wallet.sdk.getProvider).toHaveBeenCalledOnce()
     expect(wallet.sdk.connect).not.toHaveBeenCalled()
+    await connector.connect()
+    expect(wallet.sdk.setup).toHaveBeenCalledOnce()
   })
 
   it('keeps a connected wallet usable when its SDK fails to disconnect', async function () {

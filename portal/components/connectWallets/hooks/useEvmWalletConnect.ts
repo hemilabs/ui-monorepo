@@ -1,7 +1,13 @@
 import { type EvmWalletData } from 'hooks/useAllWallets'
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { isMobile } from 'react-device-detect'
-import { useConnect, useConnections, useDisconnect } from 'wagmi'
+import { startWalletSdk } from 'utils/deferConnector'
+import {
+  type Connector,
+  useConnect,
+  useConnections,
+  useDisconnect,
+} from 'wagmi'
 
 import { getWalletConnectUri } from '../utils/walletConnect'
 import { getWalletDeepLink, hasDeepLinkSupport } from '../utils/walletDeepLinks'
@@ -63,6 +69,26 @@ export function useEvmWalletConnect() {
   const connections = useConnections()
   const { connectAsync, connectors } = useConnect()
   const { disconnectAsync } = useDisconnect()
+  const [isStarting, setIsStarting] = useState(false)
+  const isMounted = useRef(false)
+
+  useEffect(function trackMounted() {
+    isMounted.current = true
+    return function () {
+      isMounted.current = false
+    }
+  }, [])
+
+  // Resolves to false if the user closed the drawer while the SDK was loading
+  const startWallet = useCallback(async function (connector: Connector) {
+    setIsStarting(true)
+    try {
+      await startWalletSdk(connector)
+    } finally {
+      setIsStarting(false)
+    }
+    return isMounted.current
+  }, [])
 
   // Disconnect all active connections before connecting a new wallet
   // This is necessary because wagmi v2 allows multiple simultaneous connections
@@ -84,6 +110,9 @@ export function useEvmWalletConnect() {
       }
 
       try {
+        if (!(await startWallet(wcConnector))) {
+          return false
+        }
         // Disconnect all existing connections before connecting a new wallet
         await disconnectAll()
         const uri = await getWalletConnectUri(wcConnector, () =>
@@ -103,7 +132,7 @@ export function useEvmWalletConnect() {
       }
       return true
     },
-    [connectAsync, connectors, disconnectAll],
+    [connectAsync, connectors, disconnectAll, startWallet],
   )
 
   // Returns true if detail view (QR code) should be shown
@@ -118,6 +147,9 @@ export function useEvmWalletConnect() {
         wallet.connector &&
         !isWalletConnect(wallet)
       ) {
+        if (!(await startWallet(wallet.connector))) {
+          return false
+        }
         // Disconnect all existing connections before connecting a new wallet
         // This prevents multiple simultaneous connections in wagmi v2
         await disconnectAll()
@@ -135,10 +167,11 @@ export function useEvmWalletConnect() {
       // starting the WalletConnect session on its own
       return true
     },
-    [connectAsync, connectWithDeepLink, disconnectAll],
+    [connectAsync, connectWithDeepLink, disconnectAll, startWallet],
   )
 
   return {
     handleConnect,
+    isStarting,
   }
 }

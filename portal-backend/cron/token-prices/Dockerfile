@@ -5,7 +5,7 @@
 # output ships, not the workspace source or dev tooling.
 
 # ---- build: install the workspace, deploy ----
-FROM node:24.22.1-alpine3.24 AS build
+FROM node:24.24.0-alpine3.25 AS build
 RUN corepack enable
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /repo
@@ -17,15 +17,12 @@ RUN pnpm --filter "token-prices-cron^..." run build
 RUN pnpm deploy --filter=token-prices-cron --prod --legacy /app
 
 # ---- runtime: minimal patched image running the deployed app ----
-FROM node:24.22.1-alpine3.24
+FROM node:24.24.0-alpine3.25
 
 # Patch vulnerabilities
 RUN apk update
-RUN apk add --upgrade openssl=3.5.10-r0
-# https://scout.docker.com/v/CVE-2026-4738
-RUN apk add --upgrade zlib=1.4-r0
 # https://scout.docker.com/v/CVE-2026-124747
-RUN apk add --upgrade busybox=1.37.0-r35
+RUN apk add --upgrade busybox=1.38.0-r13
 RUN corepack enable
 # npm is unused at runtime (the app uses pnpm); removing it shrinks the image
 # and eliminates its transitive vulnerabilities (e.g. sigstore).

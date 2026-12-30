@@ -43,9 +43,11 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
 
     // wagmi's store holds the active connections, while recentConnectorId stays
     // after a disconnect. A failed reconnect also empties the store, so
-    // pendingKey makes the next load retry an SDK that failed to start.
+    // pendingKey makes the next load retry an SDK that failed to start, unless
+    // the user connected another wallet since.
     async function shouldReconnect() {
-      if (await config.storage?.getItem(pendingKey)) {
+      const recentId = await config.storage?.getItem('recentConnectorId')
+      if (recentId === id && (await config.storage?.getItem(pendingKey))) {
         return true
       }
       const store = (await config.storage?.getItem(
@@ -62,10 +64,9 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
         lastAttempt += 1
         const attempt = lastAttempt
         await start()
+        // The user left or tried again while the SDK was loading
         if (attempt !== lastAttempt) {
-          // Left while the SDK was loading. Rejecting would make wagmi report
-          // "disconnected" and close the QR code of a newer attempt.
-          return new Promise(() => undefined)
+          throw new Error('Wallet connection was cancelled')
         }
         return connector.connect(parameters)
       },

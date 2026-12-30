@@ -116,6 +116,23 @@ describe('deferConnector', function () {
     expect(hasStarted(wallet)).toBe(false)
   })
 
+  it('does not retry a failed wallet after the user connects another one', async function () {
+    const items = new Map<string, string>()
+    const before = await loadPage([createWallet('first')], items)
+    await connect(before, { connector: before.connectors[0]! })
+
+    const failed = createWallet('first')
+    failed.sdk.getProvider.mockRejectedValue(new Error('SDK failed'))
+    const failing = await loadPage([failed, createWallet('second')], items)
+    await reconnect(failing)
+    await connect(failing, { connector: failing.connectors[1]! })
+
+    const [first, second] = [createWallet('first'), createWallet('second')]
+    await reconnect(await loadPage([first, second], items))
+    expect(hasStarted(first)).toBe(false)
+    expect(hasStarted(second)).toBe(true)
+  })
+
   it('leaves injected wallets as they are', async function () {
     const wallet = createWallet('okx', 'injected')
     await reconnect(await loadPage([wallet]))
@@ -136,32 +153,29 @@ describe('deferConnector', function () {
     expect(config.state.status).toBe('connected')
   })
 
+  it('drops an attempt that a newer one replaces while the SDK is loading', async function () {
+    const wallet = createWallet('first')
+    const sdkLoad = Promise.withResolvers<{ id: string }>()
+    wallet.sdk.getProvider.mockReturnValueOnce(sdkLoad.promise)
+    const connector = (await loadPage([wallet])).connectors[0]!
+    const replaced = connector.connect()
+    const current = connector.connect()
+    sdkLoad.resolve({ id: 'first' })
+    await expect(replaced).rejects.toThrow('Wallet connection was cancelled')
+    await expect(current).resolves.toMatchObject({ accounts: [account] })
+    expect(wallet.sdk.connect).toHaveBeenCalledOnce()
+  })
+
   it('does not open a wallet that the user left while its SDK was loading', async function () {
     const wallet = createWallet('first')
     const sdkLoad = Promise.withResolvers<{ id: string }>()
     wallet.sdk.getProvider.mockReturnValueOnce(sdkLoad.promise)
     const connector = (await loadPage([wallet])).connectors[0]!
-    connector.connect()
+    const left = connector.connect()
     await connector.disconnect()
     sdkLoad.resolve({ id: 'first' })
-    await new Promise(resolve => setTimeout(resolve))
+    await expect(left).rejects.toThrow('Wallet connection was cancelled')
     expect(wallet.sdk.connect).not.toHaveBeenCalled()
-  })
-
-  it('keeps a newer attempt pending when an older one was left', async function () {
-    const wallet = createWallet('first')
-    const sdkLoad = Promise.withResolvers<{ id: string }>()
-    wallet.sdk.getProvider.mockReturnValueOnce(sdkLoad.promise)
-    wallet.sdk.connect.mockReturnValue(new Promise(() => undefined))
-    const config = await loadPage([wallet])
-    const connector = config.connectors[0]!
-    connect(config, { connector }).catch(() => undefined)
-    await connector.disconnect()
-    connect(config, { connector }).catch(() => undefined)
-    sdkLoad.resolve({ id: 'first' })
-    await new Promise(resolve => setTimeout(resolve))
-    expect(wallet.sdk.connect).toHaveBeenCalledOnce()
-    expect(config.state.status).toBe('connecting')
   })
 
   it('keeps a connected wallet usable when its SDK fails to disconnect', async function () {

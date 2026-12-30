@@ -4,6 +4,7 @@ import path from 'path'
 
 // Tests with no single source file in their workspace
 const exceptions = [
+  'api/test/sentryPrivacy.test.ts',
   'portal-backend/api/test/config.test.ts',
   'portal-backend/api/test/sentryPrivacy.test.ts',
   'portal/test/imageDimensions.test.ts',

@@ -402,5 +402,66 @@ describe('deferConnector', function () {
       chainId: mainnet.id,
     })
     await expect(connecting).rejects.toThrow('Wallet connection was cancelled')
+    expect(first.disconnectWallet).toHaveBeenCalledTimes(2)
+  })
+
+  it('ignores a connection reported by the provider after a cancel', async function () {
+    let reportConnection = () => undefined
+    const wallet = createConnector(config => ({
+      async connect() {
+        await this.getProvider()
+        return new Promise(() => undefined)
+      },
+      async disconnect() {
+        const onConnect = this.onConnect.bind(this)
+        reportConnection = () => onConnect({ chainId: '0x1' })
+      },
+      getAccounts: async () => [],
+      getChainId: async () => mainnet.id,
+      getProvider: async () => ({}),
+      id: 'walletConnect',
+      isAuthorized: async () => true,
+      name: 'WalletConnect',
+      onAccountsChanged() {},
+      onChainChanged() {},
+      onConnect() {
+        config.emitter.emit('connect', {
+          accounts: ['0x0000000000000000000000000000000000000001'],
+          chainId: mainnet.id,
+        })
+      },
+      onDisconnect() {},
+      type: 'walletConnect',
+    }))
+    const config = createConfig({
+      chains: [mainnet],
+      connectors: [deferConnector(() => wallet)],
+      multiInjectedProviderDiscovery: false,
+      transports: { [mainnet.id]: http() },
+    })
+    const connector = config.connectors[0]!
+    connector.connect()
+    await new Promise(resolve => setTimeout(resolve))
+    await connector.disconnect()
+    reportConnection()
+    expect(config.state.status).toBe('disconnected')
+  })
+
+  it('keeps the session when a loaded provider rejects a network switch', async function () {
+    const { config, first } = createTestConfig()
+    first.getProvider.mockImplementation(async function (parameters) {
+      if (parameters?.chainId) {
+        throw new Error('User rejected')
+      }
+      return { id: 'first' }
+    })
+    const connector = config.connectors[0]!
+    await connect(config, { connector })
+    await connector.getProvider()
+    await expect(connector.getProvider({ chainId: 1 })).rejects.toThrow(
+      'User rejected',
+    )
+    await disconnect(config)
+    expect(first.disconnectWallet).toHaveBeenCalledOnce()
   })
 })

@@ -90,23 +90,33 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
           onDisconnect(reason)
         }
       }
-      connector.getProvider = async function (parameters) {
-        const load = () => getProvider(parameters)
-        try {
-          // Only loading the SDK counts as startup. Reporting later calls
-          // would restart the UI's time limit.
-          const provider = instance.providerLoaded
-            ? await load()
-            : await trackStartup(instance, load)
-          ensureActive(instance)
-          instance.providerLoaded = true
-          return provider
-        } catch (error) {
-          if (instance.active) {
-            invalidate(instance, error)
+      // The provider also reports approvals that arrive after a disconnect
+      const { onConnect } = connector
+      if (onConnect) {
+        connector.onConnect = function (connectInfo) {
+          if (instance.active && !instance.released) {
+            onConnect.call(connector, connectInfo)
           }
-          throw error
         }
+      }
+      connector.getProvider = async function (parameters) {
+        if (!instance.providerLoaded) {
+          try {
+            await trackStartup(instance, () => getProvider())
+            ensureActive(instance)
+            instance.providerLoaded = true
+          } catch (error) {
+            if (instance.active) {
+              invalidate(instance, error)
+            }
+            throw error
+          }
+        }
+        // A loaded provider also rejects when the user declines a network
+        // switch. The session is still valid, so the instance is kept.
+        const provider = await getProvider(parameters)
+        ensureActive(instance)
+        return provider
       }
       return instance
     }
@@ -152,6 +162,11 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
         ensureNotCancelled()
         instance.released = false
         const result = await instance.connector.connect(parameters)
+        // Approved after a cancel: close the session, or the wallet would show
+        // a connection that the portal ignores.
+        if (instance.active && instance.released) {
+          await instance.connector.disconnect().catch(captureException)
+        }
         ensureNotCancelled()
         return result
       },

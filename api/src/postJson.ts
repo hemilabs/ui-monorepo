@@ -4,7 +4,7 @@ export async function postJson(
   resource: string,
   payload: Record<string, unknown>,
   options: PostJsonOptions = {},
-): Promise<unknown> {
+) {
   const res = await fetch(resource, {
     body: JSON.stringify(payload),
     method: 'POST',
@@ -24,5 +24,5 @@ export async function postJson(
     throw new Error('Response is not JSON')
   }
 
-  return res.json()
+  return res.json() as Promise<unknown>
 }

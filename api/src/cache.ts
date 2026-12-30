@@ -3,7 +3,7 @@ import { cache } from 'hono/cache'
 
 import { createOriginFn } from './originFn.ts'
 
-export const cacheFor = function (seconds: number): MiddlewareHandler {
+export const cacheFor = function (seconds: number) {
   const cacheMiddleware = cache({
     cacheControl: `max-age=${seconds}`,
     cacheName: 'portal-api',
@@ -21,5 +21,5 @@ export const cacheFor = function (seconds: number): MiddlewareHandler {
       c.req.raw = new Request(c.req.raw, { headers })
     }
     return cacheMiddleware(c, next)
-  }
+  } satisfies MiddlewareHandler
 }

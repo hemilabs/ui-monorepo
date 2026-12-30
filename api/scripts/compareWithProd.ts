@@ -60,21 +60,21 @@ const supplyVars = 'SUBGRAPH_HEMI_SUPPLY_API_URL/KEY'
 
 const symbols = config.coinMarketCapIds.map(pair => pair.split(':')[0])
 
-function parseBody(text: string): unknown {
+function parseBody(text: string) {
   try {
-    return JSON.parse(text)
+    return JSON.parse(text) as unknown
   } catch {
     return text
   }
 }
 
-async function request(url: string): Promise<ApiResponse> {
+async function request(url: string) {
   const res = await fetch(url, { signal: AbortSignal.timeout(60_000) })
   return {
     body: parseBody(await res.text()),
     contentType: res.headers.get('content-type') ?? '',
     status: res.status,
-  }
+  } satisfies ApiResponse
 }
 
 async function getProdJson<T>(path: string) {
@@ -273,7 +273,7 @@ const mainType = (contentType: string) => contentType.split(';')[0].trim()
 function compareBodies(
   check: Check,
   { local, prod }: { local: ApiResponse; prod: ApiResponse },
-): Result {
+) {
   const comparison: Comparison = {
     diffs: [],
     ignoredKeys: alwaysIgnoredKeys.concat(check.ignoredKeys ?? []),
@@ -290,55 +290,57 @@ function compareBodies(
     return {
       detail: diffs.slice(0, maxDiffsShown).join('; ') + more,
       outcome: 'fail',
-    }
+    } satisfies Result
   }
   if (near.length) {
     return {
       detail: `${near.length} values within tolerance`,
       outcome: 'close',
-    }
+    } satisfies Result
   }
-  return { detail: `status ${local.status}`, outcome: 'match' }
+  return { detail: `status ${local.status}`, outcome: 'match' } satisfies Result
 }
 
 function compareResponses(
   check: Check,
   { local, prod }: { local: ApiResponse; prod: ApiResponse },
-): Result {
+) {
   if (check.expectedChange) {
     const { localStatus, reason } = check.expectedChange
-    return local.status === localStatus
-      ? {
-          detail: `${reason} (prod ${prod.status}, local ${local.status})`,
-          outcome: 'expected',
-        }
-      : {
-          detail: `expected local ${localStatus}, got ${local.status}: ${describeValue(local.body)}`,
-          outcome: 'fail',
-        }
+    return (
+      local.status === localStatus
+        ? {
+            detail: `${reason} (prod ${prod.status}, local ${local.status})`,
+            outcome: 'expected',
+          }
+        : {
+            detail: `expected local ${localStatus}, got ${local.status}: ${describeValue(local.body)}`,
+            outcome: 'fail',
+          }
+    ) satisfies Result
   }
   if (check.needs && local.status >= 500) {
     return {
       detail: `needs ${check.needs}: ${describeValue(local.body)}`,
       outcome: 'needs-env',
-    }
+    } satisfies Result
   }
   if (local.status !== prod.status) {
     return {
       detail: `status local ${local.status}, prod ${prod.status}: ${describeValue(local.body)}`,
       outcome: 'fail',
-    }
+    } satisfies Result
   }
   if (mainType(local.contentType) !== mainType(prod.contentType)) {
     return {
       detail: `content type local ${local.contentType}, prod ${prod.contentType}`,
       outcome: 'fail',
-    }
+    } satisfies Result
   }
   return compareBodies(check, { local, prod })
 }
 
-async function runCheck(check: Check): Promise<Result> {
+async function runCheck(check: Check) {
   try {
     const [local, prod] = await Promise.all([
       request(`${localUrl}${check.path}`),
@@ -346,7 +348,10 @@ async function runCheck(check: Check): Promise<Result> {
     ])
     return compareResponses(check, { local, prod })
   } catch (error) {
-    return { detail: `request failed: ${error}`, outcome: 'fail' }
+    return {
+      detail: `request failed: ${error}`,
+      outcome: 'fail',
+    } satisfies Result
   }
 }
 
@@ -360,68 +365,69 @@ const buildChecks = ({
   hashedWithdrawal: string
   locksAddress: string
   tunnelAddress: string
-}): Check[] => [
-  { ignoredKeys: blockHeaderKeys, path: '/btc-vaults/43111' },
-  { ignoredKeys: blockHeaderKeys, path: '/btc-vaults/743111' },
-  { needs: supplyVars, path: '/circulating' },
-  { needs: subgraphKey, path: '/hemi-stake' },
-  { path: '/hemi-stake/rewards/1w' },
-  { path: '/hemi-stake/rewards/1y' },
-  { path: '/net-stats' },
-  { path: '/prices' },
-  { path: '/price-history/HEMI/1w' },
-  { path: '/price-history/BTC/1m' },
-  { needs: supplyVars, path: '/supply-history/1w' },
-  { path: '/tvl', tolerance: 0.05 },
-  { needs: subgraphKey, path: '/subgraphs/1/deposits/meta' },
-  { needs: subgraphKey, path: '/subgraphs/43111/withdrawals/meta' },
-  { needs: subgraphKey, path: `/subgraphs/1/deposits/${tunnelAddress}` },
-  {
-    needs: subgraphKey,
-    path: `/subgraphs/43111/withdrawals/${tunnelAddress}/evm`,
-  },
-  {
-    needs: subgraphKey,
-    path: `/subgraphs/43111/withdrawals/${tunnelAddress}/btc`,
-  },
-  { needs: subgraphKey, path: `/subgraphs/43111/deposits/${btcTxId}/btc` },
-  {
-    needs: subgraphKey,
-    path: `/subgraphs/1/hashedWithdrawals/${hashedWithdrawal}`,
-  },
-  { needs: subgraphKey, path: '/subgraphs/43111/staked' },
-  { needs: subgraphKey, path: `/subgraphs/43111/locks/${locksAddress}` },
-  { path: '/unknown' },
-  { path: '/hemi-stake/rewards/2w' },
-  { path: '/supply-history/2w' },
-  { path: `/subgraphs/1/deposits/${tunnelAddress}?limit=a` },
-  { path: '/subgraphs/43111/deposits/meta' },
-  { path: `/subgraphs/43111/withdrawals/${tunnelAddress}/sol` },
-  {
-    expectedChange: { localStatus: 404, reason: 'unknown symbol is 404' },
-    path: '/price-history/ETH/1w',
-  },
-  {
-    expectedChange: { localStatus: 400, reason: 'malformed chain id is 400' },
-    path: '/btc-vaults/x',
-  },
-  {
-    expectedChange: { localStatus: 400, reason: 'malformed chain id is 400' },
-    path: `/subgraphs/x/deposits/${tunnelAddress}`,
-  },
-  {
-    expectedChange: { localStatus: 400, reason: 'malformed address is 400' },
-    path: '/subgraphs/1/deposits/0x1234',
-  },
-  {
-    expectedChange: { localStatus: 404, reason: 'strict routing' },
-    path: '/tvl/',
-  },
-  {
-    expectedChange: { localStatus: 404, reason: 'strict routing' },
-    path: '/TVL',
-  },
-]
+}) =>
+  [
+    { ignoredKeys: blockHeaderKeys, path: '/btc-vaults/43111' },
+    { ignoredKeys: blockHeaderKeys, path: '/btc-vaults/743111' },
+    { needs: supplyVars, path: '/circulating' },
+    { needs: subgraphKey, path: '/hemi-stake' },
+    { path: '/hemi-stake/rewards/1w' },
+    { path: '/hemi-stake/rewards/1y' },
+    { path: '/net-stats' },
+    { path: '/prices' },
+    { path: '/price-history/HEMI/1w' },
+    { path: '/price-history/BTC/1m' },
+    { needs: supplyVars, path: '/supply-history/1w' },
+    { path: '/tvl', tolerance: 0.05 },
+    { needs: subgraphKey, path: '/subgraphs/1/deposits/meta' },
+    { needs: subgraphKey, path: '/subgraphs/43111/withdrawals/meta' },
+    { needs: subgraphKey, path: `/subgraphs/1/deposits/${tunnelAddress}` },
+    {
+      needs: subgraphKey,
+      path: `/subgraphs/43111/withdrawals/${tunnelAddress}/evm`,
+    },
+    {
+      needs: subgraphKey,
+      path: `/subgraphs/43111/withdrawals/${tunnelAddress}/btc`,
+    },
+    { needs: subgraphKey, path: `/subgraphs/43111/deposits/${btcTxId}/btc` },
+    {
+      needs: subgraphKey,
+      path: `/subgraphs/1/hashedWithdrawals/${hashedWithdrawal}`,
+    },
+    { needs: subgraphKey, path: '/subgraphs/43111/staked' },
+    { needs: subgraphKey, path: `/subgraphs/43111/locks/${locksAddress}` },
+    { path: '/unknown' },
+    { path: '/hemi-stake/rewards/2w' },
+    { path: '/supply-history/2w' },
+    { path: `/subgraphs/1/deposits/${tunnelAddress}?limit=a` },
+    { path: '/subgraphs/43111/deposits/meta' },
+    { path: `/subgraphs/43111/withdrawals/${tunnelAddress}/sol` },
+    {
+      expectedChange: { localStatus: 404, reason: 'unknown symbol is 404' },
+      path: '/price-history/ETH/1w',
+    },
+    {
+      expectedChange: { localStatus: 400, reason: 'malformed chain id is 400' },
+      path: '/btc-vaults/x',
+    },
+    {
+      expectedChange: { localStatus: 400, reason: 'malformed chain id is 400' },
+      path: `/subgraphs/x/deposits/${tunnelAddress}`,
+    },
+    {
+      expectedChange: { localStatus: 400, reason: 'malformed address is 400' },
+      path: '/subgraphs/1/deposits/0x1234',
+    },
+    {
+      expectedChange: { localStatus: 404, reason: 'strict routing' },
+      path: '/tvl/',
+    },
+    {
+      expectedChange: { localStatus: 404, reason: 'strict routing' },
+      path: '/TVL',
+    },
+  ] satisfies Check[]
 
 async function assertLocalIsThisApi() {
   const { status } = await request(`${localUrl}/hemi-stake/rewards/2w`)

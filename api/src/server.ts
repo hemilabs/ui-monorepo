@@ -4,6 +4,7 @@ import { hemi, hemiSepolia } from 'hemi-viem'
 import { type Context, Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { secureHeaders } from 'hono/secure-headers'
+import { nodeSentryOptions } from 'sentry-privacy'
 
 import { getBtcVaultsData } from './btcVaults.ts'
 import { cacheFor } from './cache.ts'
@@ -130,6 +131,7 @@ const handler = {
 
 export default Sentry.withSentry(
   (env: Env) => ({
+    ...nodeSentryOptions,
     dsn: env.SENTRY_DSN,
     environment: 'production',
     integrations: [

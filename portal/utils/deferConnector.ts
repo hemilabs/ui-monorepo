@@ -17,6 +17,7 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
     }
 
     const { id } = connector
+    const pendingKey = `${id}.reconnectPending`
     let lastAttempt = 0
     let started = false
     let starting: Promise<void> | undefined
@@ -26,6 +27,7 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
         await connector.setup?.()
         await connector.getProvider()
         started = true
+        await config.storage?.removeItem(pendingKey)
       } catch (error) {
         // Connectors cache a failed start, so a retry needs a new one
         connector = createConnector()(config)
@@ -39,9 +41,13 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
       return starting
     }
 
-    // wagmi removes a connection from its store on every disconnect, while
-    // recentConnectorId stays there
-    async function hasStoredConnection() {
+    // wagmi's store holds the active connections, while recentConnectorId stays
+    // after a disconnect. A failed reconnect also empties the store, so
+    // pendingKey makes the next load retry an SDK that failed to start.
+    async function shouldReconnect() {
+      if (await config.storage?.getItem(pendingKey)) {
+        return true
+      }
       const store = (await config.storage?.getItem(
         'store',
       )) as StoredState | null
@@ -73,9 +79,10 @@ export const deferConnector = (createConnector: () => CreateConnectorFn) =>
       getChainId: () => connector.getChainId(),
       async getProvider(parameters) {
         if (!started) {
-          if (!(await hasStoredConnection())) {
+          if (!(await shouldReconnect())) {
             return undefined
           }
+          await config.storage?.setItem(pendingKey, true)
           await start()
         }
         return connector.getProvider(parameters)

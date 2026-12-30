@@ -95,6 +95,27 @@ describe('deferConnector', function () {
     expect(hasStarted(wallet)).toBe(false)
   })
 
+  it('retries a stored connection on the next load if its SDK fails to start', async function () {
+    const items = new Map<string, string>()
+    const before = await loadPage([createWallet('first')], items)
+    await connect(before, { connector: before.connectors[0]! })
+
+    const failed = createWallet('first')
+    failed.sdk.getProvider.mockRejectedValue(new Error('SDK failed'))
+    const failing = await loadPage([failed], items)
+    await reconnect(failing)
+    expect(failing.state.status).toBe('disconnected')
+
+    const after = await loadPage([createWallet('first')], items)
+    await reconnect(after)
+    expect(after.state.status).toBe('connected')
+    await disconnect(after)
+
+    const wallet = createWallet('first')
+    await reconnect(await loadPage([wallet], items))
+    expect(hasStarted(wallet)).toBe(false)
+  })
+
   it('leaves injected wallets as they are', async function () {
     const wallet = createWallet('okx', 'injected')
     await reconnect(await loadPage([wallet]))

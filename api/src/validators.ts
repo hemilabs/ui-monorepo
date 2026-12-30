@@ -2,7 +2,14 @@ import type { Context, Next } from 'hono'
 import type { Address } from 'viem'
 
 import { isPeriod } from './periods.ts'
-import { isChainId, isInteger } from './subgraphs/utils.ts'
+import {
+  isChainId,
+  isInteger,
+  isLimitInRange,
+  maxFromBlock,
+  maxLimit,
+  maxSkip,
+} from './subgraphs/utils.ts'
 
 type QueryParams = { fromBlock: number; limit?: number; skip?: number }
 
@@ -44,6 +51,19 @@ export async function validateAddress(c: Context, next: Next) {
   return next()
 }
 
+const validateHash = (hashRegExp: RegExp) =>
+  async function (c: Context, next: Next) {
+    const hash = c.req.param('hash')
+    if (!hash || !hashRegExp.test(hash)) {
+      return badRequest(c)
+    }
+    return next()
+  }
+
+export const validateBtcTxId = validateHash(/^[0-9a-fA-F]{64}$/)
+
+export const validateHashedWithdrawal = validateHash(/^0x[0-9a-fA-F]{64}$/)
+
 export async function validatePeriod(c: Context, next: Next) {
   const period = c.req.param('period')
   if (!period || !isPeriod(period)) {
@@ -58,17 +78,26 @@ export async function parseQueryParams(c: Context, next: Next) {
     return c.json({ error: 'fromBlock must be a number' }, 400)
   }
   const queryParams: QueryParams = { fromBlock: Number.parseInt(fromBlock) }
+  if (queryParams.fromBlock > maxFromBlock) {
+    return c.json({ error: `fromBlock must be at most ${maxFromBlock}` }, 400)
+  }
   if (limit) {
     if (!isInteger(limit)) {
       return c.json({ error: 'limit must be a number' }, 400)
     }
     queryParams.limit = Number.parseInt(limit)
+    if (!isLimitInRange(queryParams.limit)) {
+      return c.json({ error: `limit must be between 1 and ${maxLimit}` }, 400)
+    }
   }
   if (skip) {
     if (!isInteger(skip)) {
       return c.json({ error: 'skip must be a number' }, 400)
     }
     queryParams.skip = Number.parseInt(skip)
+    if (queryParams.skip > maxSkip) {
+      return c.json({ error: `skip must be at most ${maxSkip}` }, 400)
+    }
   }
   c.set('queryParams', queryParams)
   return next()

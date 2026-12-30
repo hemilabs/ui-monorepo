@@ -189,7 +189,9 @@ Returns the TVL on Hemi, in USD. Maximum age: 12 hours.
 
 These endpoints return data of the Tunnel and of staking. They return `502`
 if the subgraph request fails. Endpoints that accept `fromBlock`, `limit`, and
-`skip` query parameters return `400` when one of them is not an integer.
+`skip` query parameters return `400` when one of them is not an integer or is
+out of range: `fromBlock` is at most 2147483647, `limit` is from
+1 to 1000, and `skip` is at most 5000.
 
 ### `GET /subgraphs/:chainId/deposits/meta`
 
@@ -234,7 +236,8 @@ the address. Accepts `fromBlock`, `limit`, and `skip`.
 
 ### `GET /subgraphs/:chainId/deposits/:hash/btc`
 
-Hemi chain. Returns the BTC deposit of the given Bitcoin transaction id.
+Hemi chain. Returns the BTC deposit of the given Bitcoin transaction id: 64 hex
+characters, with no `0x`. A malformed id returns `400`.
 Returns `404` with `{ "error": "BTC deposit not found" }` if there is none.
 
 ```json
@@ -254,7 +257,8 @@ Returns `404` with `{ "error": "BTC deposit not found" }` if there is none.
 ### `GET /subgraphs/:chainId/hashedWithdrawals/:hash`
 
 Ethereum chain. Returns the prove and claim transaction hashes of the given
-hashed withdrawal. Returns `404` with `{ "error": "Withdrawal not found" }` if
+hashed withdrawal: `0x` and 64 hex characters. A malformed hash returns `400`.
+Returns `404` with `{ "error": "Withdrawal not found" }` if
 there is none.
 
 ```json

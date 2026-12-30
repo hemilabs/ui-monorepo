@@ -48,6 +48,7 @@ const excludedCountries = new Set([
   'JE',
   'LI',
   'NO',
+  'SJ',
 ])
 
 // Cloudflare sends XX for an unknown location and T1 for Tor.

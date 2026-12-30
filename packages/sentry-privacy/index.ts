@@ -12,6 +12,18 @@ const removeCulture = function <T extends Event>(event: T) {
   return { ...event, contexts }
 }
 
+const removeUserAgent = function <T extends Event>(event: T) {
+  const trace = event.contexts?.trace
+  if (!trace?.data) {
+    return event
+  }
+  const { 'user_agent.original': _userAgent, ...data } = trace.data
+  return {
+    ...event,
+    contexts: { ...event.contexts, trace: { ...trace, data } },
+  }
+}
+
 export const sentryPrivacyOptions = {
   beforeBreadcrumb: breadcrumb => scrubIdentifiers(breadcrumb),
   beforeSend(event) {
@@ -42,7 +54,8 @@ export const sentryPrivacyOptions = {
     } = span.attributes ?? {}
     return scrubIdentifiers({ ...span, attributes })
   },
-  beforeSendTransaction: event => scrubIdentifiers(removeCulture(event)),
+  beforeSendTransaction: event =>
+    scrubIdentifiers(removeUserAgent(removeCulture(event))),
   dataCollection: {
     cookies: false,
     databaseQueryData: false,

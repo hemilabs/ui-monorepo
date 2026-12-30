@@ -1,6 +1,6 @@
 /* eslint-disable camelcase -- Sentry event fields use snake_case */
 import * as Sentry from '@sentry/node'
-import { nodeSentryOptions } from 'sentry-privacy'
+import { sentryPrivacyOptions } from 'sentry-privacy'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const address = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
@@ -52,7 +52,7 @@ describe('Sentry route privacy', function () {
 
   beforeAll(async function () {
     Sentry.init({
-      ...nodeSentryOptions,
+      ...sentryPrivacyOptions,
       dsn: 'https://public@example.invalid/1',
       transport,
     })
@@ -139,7 +139,7 @@ describe('Sentry route privacy', function () {
   it('scrubs addresses from streamed request spans', async function () {
     await Sentry.close()
     Sentry.init({
-      ...nodeSentryOptions,
+      ...sentryPrivacyOptions,
       dsn: 'https://public@example.invalid/1',
       traceLifecycle: 'stream',
       tracesSampleRate: 1,
@@ -165,7 +165,7 @@ describe('Sentry route privacy', function () {
   it('scrubs addresses from static transaction events', async function () {
     await Sentry.close()
     Sentry.init({
-      ...nodeSentryOptions,
+      ...sentryPrivacyOptions,
       dsn: 'https://public@example.invalid/1',
       traceLifecycle: 'static',
       tracesSampleRate: 1,
@@ -187,7 +187,7 @@ describe('Sentry route privacy', function () {
   it('does not collect headers, query parameters or user information', async function () {
     await Sentry.close()
     Sentry.init({
-      dataCollection: nodeSentryOptions.dataCollection,
+      dataCollection: sentryPrivacyOptions.dataCollection,
       dsn: 'https://public@example.invalid/1',
       transport,
     })

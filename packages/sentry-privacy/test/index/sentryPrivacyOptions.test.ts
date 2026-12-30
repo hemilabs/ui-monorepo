@@ -1,14 +1,14 @@
 /* eslint-disable camelcase -- Sentry event fields use snake_case */
 import { describe, expect, it } from 'vitest'
 
-import { nodeSentryOptions } from '../../index.ts'
+import { sentryPrivacyOptions } from '../../index.ts'
 
 const address = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
 const hash = '88df016429689c079f3b2f6ad39fa052532c56795b733da78a91ebe6a713944b'
 const ip = '203.0.113.42'
 const header = 'synthetic-cloudflare-header'
 
-describe('nodeSentryOptions', function () {
+describe('sentryPrivacyOptions', function () {
   it('removes private request data and scrubs an event', function () {
     const event = {
       exception: { values: [{ value: `failure ${address} ${hash}` }] },
@@ -25,7 +25,7 @@ describe('nodeSentryOptions', function () {
       user: { ip_address: ip },
     }
 
-    const result = nodeSentryOptions.beforeSend(event)
+    const result = sentryPrivacyOptions.beforeSend(event)
     expect(result.sdkProcessingMetadata).toBe(event.sdkProcessingMetadata)
     const { sdkProcessingMetadata: _metadata, ...sentEvent } = result
     const serialized = JSON.stringify(sentEvent)
@@ -48,20 +48,22 @@ describe('nodeSentryOptions', function () {
       },
     }
 
-    expect(nodeSentryOptions.beforeSend({ sdkProcessingMetadata })).toEqual({
+    expect(sentryPrivacyOptions.beforeSend({ sdkProcessingMetadata })).toEqual({
       sdkProcessingMetadata,
     })
   })
 
   it('scrubs breadcrumbs', function () {
-    expect(nodeSentryOptions.beforeBreadcrumb({ message: address })).toEqual({
-      message: '<address>',
-    })
+    expect(sentryPrivacyOptions.beforeBreadcrumb({ message: address })).toEqual(
+      {
+        message: '<address>',
+      },
+    )
   })
 
   it('scrubs logs', function () {
     expect(
-      nodeSentryOptions.beforeSendLog({
+      sentryPrivacyOptions.beforeSendLog({
         attributes: { address },
         level: 'error',
         message: `failed ${hash}`,
@@ -75,7 +77,7 @@ describe('nodeSentryOptions', function () {
 
   it('scrubs metrics', function () {
     expect(
-      nodeSentryOptions.beforeSendMetric({
+      sentryPrivacyOptions.beforeSendMetric({
         attributes: { address },
         name: `transaction ${hash}`,
         type: 'counter',
@@ -100,12 +102,42 @@ describe('nodeSentryOptions', function () {
       trace_id: '0123456789abcdef0123456789abcdef',
     }
 
-    expect(nodeSentryOptions.beforeSendSpan(span)).toEqual({
+    expect(sentryPrivacyOptions.beforeSendSpan(span)).toEqual({
       ...span,
       attributes: { 'url.full': 'https://api.example/<address>' },
       name: 'transaction <hash>',
     })
   })
+
+  it('removes the visitor timezone and user agent from streamed spans', function () {
+    const span = {
+      attributes: {
+        'culture.timezone': 'America/Montevideo',
+        'http.request.method': 'GET',
+        'user_agent.original': header,
+      },
+      name: 'GET',
+    }
+
+    expect(sentryPrivacyOptions.beforeSendSpan(span)).toEqual({
+      attributes: { 'http.request.method': 'GET' },
+      name: 'GET',
+    })
+  })
+
+  it.each(['beforeSend', 'beforeSendTransaction'])(
+    'removes only the culture context in %s',
+    function (hook) {
+      const contexts = {
+        culture: { timezone: 'America/Montevideo' },
+        runtime: { name: 'cloudflare' },
+      }
+
+      expect(sentryPrivacyOptions[hook]({ contexts })).toEqual({
+        contexts: { runtime: { name: 'cloudflare' } },
+      })
+    },
+  )
 
   it('scrubs static transactions and nested spans', function () {
     const transaction = {
@@ -114,7 +146,7 @@ describe('nodeSentryOptions', function () {
       type: 'transaction',
     }
 
-    expect(nodeSentryOptions.beforeSendTransaction(transaction)).toEqual({
+    expect(sentryPrivacyOptions.beforeSendTransaction(transaction)).toEqual({
       spans: [{ data: { 'url.path': '/<address>' }, description: '<hash>' }],
       transaction: 'GET /<address>',
       type: 'transaction',

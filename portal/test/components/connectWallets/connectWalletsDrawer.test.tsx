@@ -1,34 +1,10 @@
 import { ConnectWalletsDrawer } from 'components/connectWallets/connectWalletsDrawer'
 import en from 'messages/en.json'
-import { act } from 'react'
 import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
 const evmAccount = vi.hoisted(() => ({ status: 'disconnected' }))
-const walletState = vi.hoisted(function () {
-  const listeners = new Set<(message: { type: string; uid: string }) => void>()
-  return {
-    connector: {
-      emitter: {
-        emit: (type: string) =>
-          listeners.forEach(listener => listener({ type, uid: 'wallet' })),
-        off: (
-          _: string,
-          listener: (message: { type: string; uid: string }) => void,
-        ) => listeners.delete(listener),
-        on: (
-          _: string,
-          listener: (message: { type: string; uid: string }) => void,
-        ) => listeners.add(listener),
-      },
-      uid: 'wallet',
-    },
-    disconnect: vi.fn(),
-    reset: vi.fn(),
-  }
-})
-const connectors = vi.hoisted(() => [walletState.connector])
 
 vi.mock('btc-wallet/hooks/useAccount', () => ({
   useAccount: () => ({ status: 'disconnected' }),
@@ -55,8 +31,8 @@ vi.mock('hooks/useUmami', () => ({ useUmami: () => ({ track: vi.fn() }) }))
 vi.mock('wagmi', async importOriginal => ({
   ...(await importOriginal()),
   useAccount: () => evmAccount,
-  useConnect: () => ({ connectors, reset: walletState.reset }),
-  useDisconnect: () => ({ disconnect: walletState.disconnect }),
+  useConnect: () => ({ reset: vi.fn() }),
+  useDisconnect: () => ({ disconnect: vi.fn() }),
 }))
 
 const getDrawer = (walletType?: 'btc' | 'evm') => (
@@ -141,50 +117,5 @@ describe('ConnectWalletsDrawer', function () {
     await expect
       .element(getBtcHeader(screen))
       .toHaveAttribute('aria-expanded', 'false')
-  })
-
-  it('starts the connecting timeout only after the SDK is ready', async function () {
-    const screen = await renderDrawer('evm')
-    evmAccount.status = 'connecting'
-    await screen.rerender(getDrawer('evm'))
-    vi.useFakeTimers()
-    try {
-      act(() => walletState.connector.emitter.emit('wallet_sdk_starting'))
-      act(function () {
-        vi.advanceTimersByTime(15_000)
-      })
-      expect(walletState.disconnect).not.toHaveBeenCalled()
-      act(() => walletState.connector.emitter.emit('wallet_sdk_ready'))
-      act(function () {
-        vi.advanceTimersByTime(10_000)
-      })
-      expect(walletState.disconnect).toHaveBeenCalledOnce()
-      expect(walletState.reset).toHaveBeenCalledOnce()
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
-  it('cancels the starting connector after 60 seconds', async function () {
-    const screen = await renderDrawer('evm')
-    evmAccount.status = 'connecting'
-    await screen.rerender(getDrawer('evm'))
-    vi.useFakeTimers()
-    try {
-      act(() => walletState.connector.emitter.emit('wallet_sdk_starting'))
-      act(function () {
-        vi.advanceTimersByTime(59_999)
-      })
-      expect(walletState.disconnect).not.toHaveBeenCalled()
-      act(function () {
-        vi.advanceTimersByTime(1)
-      })
-      expect(walletState.disconnect).toHaveBeenCalledExactlyOnceWith({
-        connector: walletState.connector,
-      })
-      expect(walletState.reset).toHaveBeenCalledOnce()
-    } finally {
-      vi.useRealTimers()
-    }
   })
 })

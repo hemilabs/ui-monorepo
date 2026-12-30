@@ -6,7 +6,6 @@ import { useHemi } from 'hooks/useHemi'
 import { useCallback, useEffect, useState } from 'react'
 import Skeleton from 'react-loading-skeleton'
 import { useTranslations } from 'use-intl'
-import { isWalletSdkStarting } from 'utils/deferConnector'
 import { getNativeToken } from 'utils/nativeToken'
 import { walletIsConnected } from 'utils/wallet'
 import {
@@ -27,7 +26,6 @@ import {
 import { WalletQRCodeView } from '../walletQRCodeView'
 
 const STALE_CONNECTING_MS = 10_000
-const STALE_SDK_STARTING_MS = 60_000
 
 type Props = {
   isOpen: boolean
@@ -41,55 +39,13 @@ export const EvmWallet = function ({ isOpen, onToggle }: Props) {
   const chainSupported = useChainIsSupported(chainId)
   const hemi = useHemi()
   const { disconnect } = useEvmDisconnect()
-  const { connectors, reset: resetConnect } = useConnect()
+  const { reset: resetConnect } = useConnect()
   const { handleConnect } = useEvmWalletConnect()
 
   // Whether the pending connection is driven by the WalletConnect QR code view.
   // While it is, the accordion (and its QR view) must stay mounted and the
   // stale-connecting timeout must not fire, since the user needs time to scan.
   const [isConnectingWithQrCode, setIsConnectingWithQrCode] = useState(false)
-  const [startingConnectors, setStartingConnectors] = useState<Set<string>>(
-    () => new Set(),
-  )
-
-  useEffect(
-    function watchConnectorStartup() {
-      function onMessage(message: { type: string; uid: string }) {
-        if (
-          message.type !== 'wallet_sdk_starting' &&
-          message.type !== 'wallet_sdk_ready'
-        ) {
-          return
-        }
-        setStartingConnectors(function (current) {
-          const next = new Set(current)
-          if (message.type === 'wallet_sdk_starting') {
-            next.add(message.uid)
-          } else {
-            next.delete(message.uid)
-          }
-          return next
-        })
-      }
-
-      connectors.forEach(walletConnector =>
-        walletConnector.emitter.on('message', onMessage),
-      )
-      setStartingConnectors(
-        new Set(
-          connectors
-            .filter(walletConnector => isWalletSdkStarting(walletConnector.uid))
-            .map(walletConnector => walletConnector.uid),
-        ),
-      )
-      return function cleanup() {
-        connectors.forEach(walletConnector =>
-          walletConnector.emitter.off('message', onMessage),
-        )
-      }
-    },
-    [connectors],
-  )
 
   const onConnect = useCallback(
     async function (wallet: Parameters<typeof handleConnect>[0]) {
@@ -123,44 +79,20 @@ export const EvmWallet = function ({ isOpen, onToggle }: Props) {
 
   useEffect(
     function abortConnectingAfterTimeout() {
-      if (status !== 'connecting') {
+      // Skip the abort while the WalletConnect QR code view is open: the user
+      // may need more time to scan, and the QR view manages its own lifecycle.
+      if (status !== 'connecting' || isConnectingWithQrCode) {
         return undefined
       }
-      if (isConnectingWithQrCode && startingConnectors.size === 0) {
-        return undefined
-      }
-      const id = window.setTimeout(
-        function () {
-          if (startingConnectors.size > 0) {
-            connectors
-              .filter(walletConnector =>
-                startingConnectors.has(walletConnector.uid),
-              )
-              .forEach(walletConnector =>
-                disconnect({ connector: walletConnector }),
-              )
-          } else {
-            disconnectWallet()
-          }
-          resetConnect()
-        },
-        startingConnectors.size > 0
-          ? STALE_SDK_STARTING_MS
-          : STALE_CONNECTING_MS,
-      )
+      const id = window.setTimeout(function () {
+        disconnectWallet()
+        resetConnect()
+      }, STALE_CONNECTING_MS)
       return function clearConnectingAbortTimer() {
         window.clearTimeout(id)
       }
     },
-    [
-      disconnectWallet,
-      disconnect,
-      connectors,
-      isConnectingWithQrCode,
-      resetConnect,
-      startingConnectors,
-      status,
-    ],
+    [disconnectWallet, isConnectingWithQrCode, resetConnect, status],
   )
 
   if (walletIsConnected(status)) {

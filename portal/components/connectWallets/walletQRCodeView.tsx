@@ -1,4 +1,3 @@
-import { captureException } from '@sentry/react'
 import { Button, ButtonLink } from 'components/button'
 import { Chevron } from 'components/icons/chevron'
 import { ClipboardIcon } from 'components/icons/clipboard'
@@ -91,17 +90,14 @@ export function WalletQRCodeView({ onBack, wallet }: Props) {
         return undefined
       }
 
-      const abortController = new AbortController()
-      getWalletConnectUri(
-        walletConnectConnector,
-        () => connectAsync({ connector: walletConnectConnector }),
-        abortController.signal,
+      // Start connection and wait for its WalletConnect URI
+      getWalletConnectUri(walletConnectConnector, () =>
+        connectAsync({ connector: walletConnectConnector }),
       )
         .then(setUri)
         .catch(() => setUri(''))
 
       return function cleanup() {
-        abortController.abort()
         // Only tear down the pairing when this WalletConnect connector did not
         // end up connected. Checking this connector's own active connection
         // (instead of the global account status) avoids leaving a dangling
@@ -111,7 +107,7 @@ export function WalletQRCodeView({ onBack, wallet }: Props) {
           connection => connection.connector.uid === walletConnectConnector.uid,
         )
         if (!isConnected) {
-          walletConnectConnector.disconnect().catch(captureException)
+          walletConnectConnector.disconnect?.()
         }
         reset()
       }

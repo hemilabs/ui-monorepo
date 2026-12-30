@@ -12,9 +12,9 @@
     "port": 8791,
   },
   "observability": {
-    "enabled": true,
+    "enabled": false,
     "traces": {
-      "enabled": true,
+      "enabled": false,
     },
   },
   "triggers": {
@@ -48,14 +48,6 @@
           "id": "3ee4b40fe30b4be293f668357b9013ee",
         },
       ],
-      "observability": {
-        "enabled": true,
-        "head_sampling_rate": 0.1,
-        "traces": {
-          "enabled": true,
-          "head_sampling_rate": 0.1,
-        },
-      },
     },
   },
 }

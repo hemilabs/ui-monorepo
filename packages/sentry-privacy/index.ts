@@ -1,10 +1,30 @@
-import type { Options } from '@sentry/core'
+import type { Event, Options } from '@sentry/core'
 
 import { scrubIdentifiers } from './scrubIdentifiers.ts'
 
 export { scrubIdentifiers } from './scrubIdentifiers.ts'
 
-export const nodeSentryOptions = {
+const removeCulture = function <T extends Event>(event: T) {
+  if (!event.contexts?.culture) {
+    return event
+  }
+  const { culture: _culture, ...contexts } = event.contexts
+  return { ...event, contexts }
+}
+
+const removeUserAgent = function <T extends Event>(event: T) {
+  const trace = event.contexts?.trace
+  if (!trace?.data) {
+    return event
+  }
+  const { 'user_agent.original': _userAgent, ...data } = trace.data
+  return {
+    ...event,
+    contexts: { ...event.contexts, trace: { ...trace, data } },
+  }
+}
+
+export const sentryPrivacyOptions = {
   beforeBreadcrumb: breadcrumb => scrubIdentifiers(breadcrumb),
   beforeSend(event) {
     const { user: _user, ...rest } = event
@@ -21,12 +41,21 @@ export const nodeSentryOptions = {
       }
       rest.request = request
     }
-    return scrubIdentifiers(rest)
+    return scrubIdentifiers(removeCulture(rest))
   },
   beforeSendLog: log => scrubIdentifiers(log),
   beforeSendMetric: metric => scrubIdentifiers(metric),
-  beforeSendSpan: span => scrubIdentifiers(span),
-  beforeSendTransaction: event => scrubIdentifiers(event),
+  beforeSendSpan(span) {
+    // The Cloudflare SDK adds these even if dataCollection is off
+    const {
+      'culture.timezone': _timezone,
+      'user_agent.original': _userAgent,
+      ...attributes
+    } = span.attributes ?? {}
+    return scrubIdentifiers({ ...span, attributes })
+  },
+  beforeSendTransaction: event =>
+    scrubIdentifiers(removeUserAgent(removeCulture(event))),
   dataCollection: {
     cookies: false,
     databaseQueryData: false,

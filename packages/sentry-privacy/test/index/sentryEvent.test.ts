@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { nodeSentryOptions } from '../../index.ts'
+import { sentryPrivacyOptions } from '../../index.ts'
 import event from '../fixtures/sentryEvent.json'
 
 describe('real portal backend event', function () {
@@ -12,7 +12,7 @@ describe('real portal backend event', function () {
       'cf-',
     ]
     const original = JSON.stringify(event)
-    const result = nodeSentryOptions.beforeSend(event)
+    const result = sentryPrivacyOptions.beforeSend(event)
     const scrubbed = JSON.stringify(result)
 
     sensitiveValues.forEach(function (value) {

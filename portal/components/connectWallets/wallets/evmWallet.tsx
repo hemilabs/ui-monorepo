@@ -40,7 +40,7 @@ export const EvmWallet = function ({ isOpen, onToggle }: Props) {
   const hemi = useHemi()
   const { disconnect } = useEvmDisconnect()
   const { reset: resetConnect } = useConnect()
-  const { handleConnect } = useEvmWalletConnect()
+  const { handleConnect, isStarting } = useEvmWalletConnect()
 
   // Whether the pending connection is driven by the WalletConnect QR code view.
   // While it is, the accordion (and its QR view) must stay mounted and the
@@ -114,7 +114,7 @@ export const EvmWallet = function ({ isOpen, onToggle }: Props) {
     )
   }
 
-  if (status === 'connecting' && !isConnectingWithQrCode) {
+  if (isStarting || (status === 'connecting' && !isConnectingWithQrCode)) {
     return <Skeleton className="h-16 w-full rounded-lg" />
   }
 

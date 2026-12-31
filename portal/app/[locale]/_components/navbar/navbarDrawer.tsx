@@ -48,7 +48,13 @@ const ListItem = ({ children }: { children: ReactNode }) => (
   <li className="[&>div]:px-3">{children}</li>
 )
 
-const MainScreen = function ({ open }: { open: (screen: Screen) => void }) {
+const MainScreen = function ({
+  open,
+  returnedFrom,
+}: {
+  open: (screen: Screen) => void
+  returnedFrom: Screen | undefined
+}) {
   const t = useTranslations('navbar')
   return (
     <div className="flex h-full flex-col">
@@ -81,6 +87,7 @@ const MainScreen = function ({ open }: { open: (screen: Screen) => void }) {
       <div className="my-3 h-px w-full bg-neutral-100" />
       <GroupItems>
         <SubScreenButton
+          autoFocus={returnedFrom === 'more'}
           icon={
             <div className="w-4">
               <MoreIcon />
@@ -90,6 +97,7 @@ const MainScreen = function ({ open }: { open: (screen: Screen) => void }) {
           text={t('more')}
         />
         <SubScreenButton
+          autoFocus={returnedFrom === 'account'}
           icon={<UserIcon />}
           onClick={() => open('account')}
           text={t('account')}
@@ -106,10 +114,12 @@ const MainScreen = function ({ open }: { open: (screen: Screen) => void }) {
 const SubScreenContent = function ({
   close,
   open,
+  returnedFrom,
   screen,
 }: {
   close: VoidFunction
   open: (screen: Screen) => void
+  returnedFrom: Screen | undefined
   screen: SubScreen
 }) {
   const locale = useLocale()
@@ -123,6 +133,7 @@ const SubScreenContent = function ({
           close={close}
           language={
             <SubScreenButton
+              autoFocus={returnedFrom === 'language'}
               event="nav - language"
               icon={<LanguageIcon />}
               onClick={() => open('language')}
@@ -132,6 +143,7 @@ const SubScreenContent = function ({
           }
           legal={
             <SubScreenButton
+              autoFocus={returnedFrom === 'legal'}
               event="nav - legal and privacy"
               icon={<LegalIcon />}
               onClick={() => open('legal')}
@@ -150,6 +162,7 @@ const SubScreenContent = function ({
           close={close}
           network={
             <SubScreenButton
+              autoFocus={returnedFrom === 'network'}
               icon={
                 <div className="w-3">
                   <NetworkIcon />
@@ -170,6 +183,7 @@ const SubScreenContent = function ({
   return (
     <>
       <SubScreenHeader
+        focusTitle={!returnedFrom}
         onBack={() => open(parentScreens[screen])}
         title={screens[screen].title}
       />
@@ -187,17 +201,19 @@ const isBack = (from: Screen, to: Screen) =>
   from !== 'main' && parentScreens[from] === to
 
 export const NavbarDrawer = function () {
-  const [{ direction, screen }, setNavigation] = useState<{
+  const [{ direction, returnedFrom, screen }, setNavigation] = useState<{
     direction?: keyof typeof screenAnimations
+    returnedFrom?: Screen
     screen: Screen
   }>({ screen: 'main' })
   const close = useDrawerAnimatedClose()!
 
   const open = (next: Screen) =>
-    setNavigation(current => ({
-      direction: isBack(current.screen, next) ? 'back' : 'forward',
-      screen: next,
-    }))
+    setNavigation(({ screen: current }) =>
+      isBack(current, next)
+        ? { direction: 'back', returnedFrom: current, screen: next }
+        : { direction: 'forward', screen: next },
+    )
 
   return (
     <div className="flex h-90dvh flex-col overflow-x-hidden bg-white pb-14 sm:pb-0 md:h-full md:w-96">
@@ -209,9 +225,14 @@ export const NavbarDrawer = function () {
       >
         <ScrollFadeArea className="px-5 py-6">
           {screen === 'main' ? (
-            <MainScreen open={open} />
+            <MainScreen open={open} returnedFrom={returnedFrom} />
           ) : (
-            <SubScreenContent close={close} open={open} screen={screen} />
+            <SubScreenContent
+              close={close}
+              open={open}
+              returnedFrom={returnedFrom}
+              screen={screen}
+            />
           )}
         </ScrollFadeArea>
       </div>

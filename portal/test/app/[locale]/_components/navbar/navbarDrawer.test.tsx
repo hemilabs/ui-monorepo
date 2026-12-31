@@ -4,6 +4,7 @@ import en from 'messages/en.json'
 import { MemoryRouter } from 'react-router'
 import { IntlProvider } from 'use-intl'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 
 const network = vi.hoisted(() => ({
@@ -165,6 +166,45 @@ describe('NavbarDrawer', function () {
       .element(screen.getByRole('button', { name: /EVM Wallet/ }))
       .toBeVisible()
   })
+
+  it('should not move the focus when the menu opens', async function () {
+    const screen = await renderMenu()
+    await expect
+      .element(screen.getByRole('button', { name: 'More' }))
+      .toBeVisible()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it.each([
+    { parent: undefined, title: 'More' },
+    { parent: 'More', title: 'Network' },
+    { parent: undefined, title: 'Account' },
+    { parent: 'Account', title: 'Language' },
+    { parent: 'Account', title: 'Legal and Privacy' },
+  ])(
+    'should move the focus to the $title title and give it back to its row',
+    async function ({ parent, title }) {
+      const screen = await renderMenu()
+      if (parent) {
+        await screen.getByRole('button', { name: parent }).click()
+      }
+      const row = screen.getByRole('button', { name: new RegExp(`^${title}`) })
+      await expect.element(row).toBeVisible()
+      row.element().focus()
+      await userEvent.keyboard('{Enter}')
+      await expect
+        .element(screen.getByRole('heading', { exact: true, name: title }))
+        .toHaveFocus()
+
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+      await expect
+        .element(screen.getByRole('button', { name: 'Back' }))
+        .toHaveFocus()
+
+      await userEvent.keyboard('{Enter}')
+      await expect.element(row).toHaveFocus()
+    },
+  )
 
   it('should track opening Language and Legal and Privacy', async function () {
     const screen = await renderMenu()

@@ -4,7 +4,7 @@ import { useDrawerAnimatedClose } from 'components/drawer'
 import { Chevron } from 'components/icons/chevron'
 import { CloseIcon } from 'components/icons/closeIcon'
 import { useUmami } from 'hooks/useUmami'
-import { type ReactNode } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { PanelButton } from './account/panelButton'
@@ -27,12 +27,29 @@ export const CloseMenuButton = function () {
 }
 
 type HeaderProps = {
+  focusTitle: boolean
   onBack: VoidFunction
   title: string
 }
 
-export const SubScreenHeader = function ({ onBack, title }: HeaderProps) {
+export const SubScreenHeader = function ({
+  focusTitle,
+  onBack,
+  title,
+}: HeaderProps) {
   const t = useTranslations('navbar')
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(
+    function moveFocusToTitle() {
+      if (focusTitle) {
+        // The screen is still sliding in: scrolling to the title would shift it.
+        titleRef.current?.focus({ preventScroll: true })
+      }
+    },
+    [focusTitle],
+  )
+
   return (
     <div className="flex items-center gap-x-2 pb-5">
       <button
@@ -43,13 +60,20 @@ export const SubScreenHeader = function ({ onBack, title }: HeaderProps) {
       >
         <Chevron.Left className="[&>path]:fill-neutral-500" />
       </button>
-      <h2 className="text-xl font-semibold text-neutral-950">{title}</h2>
+      <h2
+        className="text-xl font-semibold text-neutral-950 focus:outline-none"
+        ref={titleRef}
+        tabIndex={-1}
+      >
+        {title}
+      </h2>
       <CloseMenuButton />
     </div>
   )
 }
 
 type ButtonProps = {
+  autoFocus?: boolean
   event?: AnalyticsEvent
   icon: ReactNode
   onClick: VoidFunction
@@ -58,6 +82,7 @@ type ButtonProps = {
 }
 
 export const SubScreenButton = function ({
+  autoFocus,
   event,
   icon,
   onClick,
@@ -75,6 +100,7 @@ export const SubScreenButton = function ({
 
   return (
     <PanelButton
+      autoFocus={autoFocus}
       icon={icon}
       onClick={onButtonClick}
       rightSection={

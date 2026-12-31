@@ -58,10 +58,7 @@ const canRunToggleAutoRelock = async function ({
   enable: boolean
   tokenId: bigint
   walletClient: WalletClient
-}): Promise<{
-  canToggle: boolean
-  reason?: string
-}> {
+}) {
   if (!walletClient.chain) {
     return {
       canToggle: false,

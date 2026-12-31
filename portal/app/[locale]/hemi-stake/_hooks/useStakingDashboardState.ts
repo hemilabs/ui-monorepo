@@ -1,6 +1,5 @@
-import { useCallback, useReducer } from 'react'
+import { useCallback, useReducer, useRef } from 'react'
 import {
-  type CollectAllRewardsDashboardOperation,
   type StakingDashboardOperation,
   type UnlockingDashboardOperation,
   type StakingDashboardToken,
@@ -12,7 +11,6 @@ import { twoYears } from '../_utils/lockCreationTimes'
 
 type StakingDashboardState = {
   autoRelock: boolean
-  collectRewardsDashboardOperation?: CollectAllRewardsDashboardOperation
   input: string
   inputDays: string
   lockupDays: number
@@ -28,9 +26,6 @@ type ResetStateAfterOperation = Action<'resetStateAfterOperation'> & NoPayload
 type StartStakingDashboardOperation = Action<'startStakingDashboardOperation'> &
   Payload<StakingDashboardOperation>
 type UpdateAutoRelock = Action<'updateAutoRelock'> & Payload<boolean>
-type UpdateCollectRewardsDashboardOperation =
-  Action<'updateCollectRewardsDashboardOperation'> &
-    Payload<CollectAllRewardsDashboardOperation | undefined>
 type UpdateInput = Action<'updateInput'> & Payload<string>
 type UpdateInputDays = Action<'updateInputDays'> & Payload<string>
 type UpdateLockupDays = Action<'updateLockupDays'> & Payload<number>
@@ -45,7 +40,6 @@ type Actions =
   | ResetStateAfterOperation
   | StartStakingDashboardOperation
   | UpdateAutoRelock
-  | UpdateCollectRewardsDashboardOperation
   | UpdateInput
   | UpdateInputDays
   | UpdateLockupDays
@@ -76,13 +70,6 @@ const actionHandlers: ActionHandlers = {
   updateAutoRelock: (state, payload) => ({
     ...state,
     autoRelock: payload,
-  }),
-  updateCollectRewardsDashboardOperation: (state, payload) => ({
-    ...state,
-    collectRewardsDashboardOperation: {
-      ...(state.collectRewardsDashboardOperation ?? {}),
-      ...payload,
-    },
   }),
 
   updateInput: (state, payload) => ({
@@ -117,10 +104,7 @@ const actionHandlers: ActionHandlers = {
   }),
 }
 
-function reducer(
-  state: StakingDashboardState,
-  action: Actions,
-): StakingDashboardState {
+function reducer(state: StakingDashboardState, action: Actions) {
   const handler = actionHandlers[action.type]
 
   // Typescript can't infer that handler automatically
@@ -151,31 +135,34 @@ type StakingDashboardFunctionEvents = {
     : (payload: Extract<Actions, { type: K }>['payload']) => void
 }
 
-export const useStakingDashboardState = function (): StakingDashboardState &
-  StakingDashboardFunctionEvents {
+export type BoundStakingDashboardOperation = {
+  isCurrent: () => boolean
+  update: (payload?: StakingDashboardOperation) => void
+}
+
+export const useStakingDashboardState: () => StakingDashboardState &
+  StakingDashboardFunctionEvents & {
+    bindStakingDashboardOperation: () => BoundStakingDashboardOperation
+  } = function () {
   const [state, dispatch] = useReducer(reducer, {
     autoRelock: false,
     input: '0',
     inputDays: twoYears.toString(),
     lockupDays: twoYears,
   } as StakingDashboardState)
+  const operationIdRef = useRef(0)
 
   const startStakingDashboardOperation = useCallback(function (
     payload: StartStakingDashboardOperation['payload'],
   ) {
     const sanitized = sanitizeOperation(payload)
     if (sanitized) {
+      operationIdRef.current += 1
       dispatch({
         payload: sanitized.payload,
         type: 'startStakingDashboardOperation',
       })
     }
-  }, [])
-
-  const updateCollectRewardsDashboardOperation = useCallback(function (
-    payload: UpdateCollectRewardsDashboardOperation['payload'],
-  ) {
-    dispatch({ payload, type: 'updateCollectRewardsDashboardOperation' })
   }, [])
 
   const updateInput = useCallback(function (payload: UpdateInput['payload']) {
@@ -215,6 +202,22 @@ export const useStakingDashboardState = function (): StakingDashboardState &
     }
   }, [])
 
+  const bindStakingDashboardOperation = useCallback(
+    function () {
+      const operationId = operationIdRef.current
+      const isCurrent = () => operationId === operationIdRef.current
+      return {
+        isCurrent,
+        update(payload?: StakingDashboardOperation) {
+          if (isCurrent()) {
+            updateStakingDashboardOperation(payload)
+          }
+        },
+      }
+    },
+    [updateStakingDashboardOperation],
+  )
+
   const updateUnlockingDashboardOperation = useCallback(function (
     payload: UpdateUnlockingDashboardOperation['payload'],
   ) {
@@ -223,13 +226,13 @@ export const useStakingDashboardState = function (): StakingDashboardState &
 
   return {
     ...state,
+    bindStakingDashboardOperation,
     resetStateAfterOperation: useCallback(
       () => dispatch({ type: 'resetStateAfterOperation' }),
       [],
     ),
     startStakingDashboardOperation,
     updateAutoRelock,
-    updateCollectRewardsDashboardOperation,
     updateInput,
     updateInputDays,
     updateLockupDays,

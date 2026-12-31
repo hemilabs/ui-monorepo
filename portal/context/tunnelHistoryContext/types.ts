@@ -6,6 +6,7 @@ import {
   type WithdrawTunnelOperation,
 } from 'types/tunnel'
 import { type NoPayload, type Payload } from 'utils/typeUtilities'
+import { type Address } from 'viem'
 
 export type BlockSyncType = {
   chunkIndex: number
@@ -42,6 +43,7 @@ type ResetAction = Action<'reset'> & NoPayload
 
 type RestoreStateAction = Action<'restore'> &
   Payload<{
+    address: Address
     deposits: StorageChain<DepositTunnelOperation>[]
     withdrawals: StorageChain<WithdrawTunnelOperation>[]
   }>
@@ -63,6 +65,8 @@ type SyncDepositsAction<
 
 type SyncFinished = Action<'sync-finished'> &
   Payload<{ chainId: RemoteChain['id'] }>
+
+type SyncError = Action<'sync-error'> & Payload<{ chainId: RemoteChain['id'] }>
 
 type SyncWithdrawalsAction<
   TOperation extends WithdrawTunnelOperation = WithdrawTunnelOperation,
@@ -89,12 +93,14 @@ export type HistoryActions =
   | RestoreStateAction
   | SyncAction
   | SyncDepositsAction
+  | SyncError
   | SyncFinished
   | SyncWithdrawalsAction
   | UpdateDepositAction
   | UpdateWithdrawAction
 
 export type HistoryReducerState = {
+  address?: Address
   deposits: StorageChain<DepositTunnelOperation>[]
   status: SyncStatus
   withdrawals: StorageChain<WithdrawTunnelOperation>[]

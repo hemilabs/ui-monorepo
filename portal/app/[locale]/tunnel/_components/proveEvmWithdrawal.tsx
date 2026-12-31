@@ -1,5 +1,5 @@
 import { Button } from 'components/button'
-import { type FormEvent, useContext } from 'react'
+import { type SubmitEvent, useContext } from 'react'
 import { MessageStatus, ToEvmWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
 
@@ -21,6 +21,8 @@ export const ProveWithdrawal = function ({ withdrawal }: Props) {
       emitter.on('user-signed-prove-error', () =>
         setOperationStatus('rejected'),
       )
+      emitter.on('prove-failed', () => setOperationStatus('failed'))
+      emitter.on('prove-failed-validation', () => setOperationStatus('failed'))
       emitter.on('prove-transaction-succeeded', () =>
         setOperationStatus('idle'),
       )
@@ -35,10 +37,12 @@ export const ProveWithdrawal = function ({ withdrawal }: Props) {
 
   const isProving = operationStatus === 'proving'
 
-  const handleProve = function (e: FormEvent) {
+  const handleProve = function (e: SubmitEvent) {
     e.preventDefault()
     setOperationStatus('proving')
-    proveWithdrawal()
+    proveWithdrawal(undefined, {
+      onError: () => setOperationStatus('failed'),
+    })
   }
 
   const getText = function () {

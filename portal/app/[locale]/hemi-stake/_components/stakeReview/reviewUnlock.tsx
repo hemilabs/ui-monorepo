@@ -61,32 +61,33 @@ export const ReviewUnlock = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
-      ? {
+      ? ({
           amount: formatUnits(fee, hemi.nativeCurrency.decimals),
           isError,
           token: getNativeToken(hemi.id),
-        }
+        } satisfies StepPropsWithoutPosition['fees'])
       : undefined
 
-  const addCaptureStep = (): StepPropsWithoutPosition => ({
-    description: (
-      <ChainLabel
-        active={captureStatus === CaptureDashboardStatus.CAPTURE_TX_PENDING}
-        chainId={hemi.id}
-        label={t('secure-rewards')}
-      />
-    ),
-    explorerChainId: token.chainId,
-    status:
-      captureStatus === undefined
-        ? ProgressStatus.NOT_READY
-        : captureStatusMap[captureStatus],
-    txHash: unlockingDashboardOperation?.captureTransactionHash,
-  })
+  const addCaptureStep = () =>
+    ({
+      description: (
+        <ChainLabel
+          active={captureStatus === CaptureDashboardStatus.CAPTURE_TX_PENDING}
+          chainId={hemi.id}
+          label={t('secure-rewards')}
+        />
+      ),
+      explorerChainId: token.chainId,
+      status:
+        captureStatus === undefined
+          ? ProgressStatus.NOT_READY
+          : captureStatusMap[captureStatus],
+      txHash: unlockingDashboardOperation?.captureTransactionHash,
+    }) satisfies StepPropsWithoutPosition
 
-  const addUnlockingStep = function (): StepPropsWithoutPosition {
+  const addUnlockingStep = function () {
     const statusMap: Record<UnlockingDashboardStatusType, ProgressStatusType> =
       {
         [UnlockingDashboardStatus.UNLOCK_TX_PENDING]: ProgressStatus.PROGRESS,
@@ -117,7 +118,7 @@ export const ReviewUnlock = function ({ onClose }: Props) {
           ? ProgressStatus.NOT_READY
           : statusMap[unlockStatus],
       txHash: unlockingDashboardOperation?.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getSteps = () =>

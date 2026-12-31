@@ -35,6 +35,16 @@ const getCallToAction = (deposit: EvmDepositOperation) =>
     <RetryEvmDeposit deposit={deposit} />
   ) : null
 
+const getApprovalStepStatus = function (depositStatus: EvmDepositStatusType) {
+  if (depositStatus === EvmDepositStatus.APPROVAL_TX_FAILED) {
+    return ProgressStatus.FAILED
+  }
+  if (depositStatus === EvmDepositStatus.APPROVAL_TX_PENDING) {
+    return ProgressStatus.PROGRESS
+  }
+  return ProgressStatus.COMPLETED
+}
+
 type Props = {
   deposit: EvmDepositOperation
   onClose: () => void
@@ -82,17 +92,20 @@ const ReviewContent = function ({
 
   const steps: StepPropsWithoutPosition[] = []
 
-  const getApprovalStep = (): StepPropsWithoutPosition => ({
-    description: (
-      <ChainLabel
-        active={depositStatus === EvmDepositStatus.APPROVAL_TX_PENDING}
-        chainId={fromChain.id}
-        label={t('approve-on', { networkName: fromChain.name })}
-      />
-    ),
-    explorerChainId: deposit.l1ChainId,
-    fees:
-      depositStatus === EvmDepositStatus.APPROVAL_TX_PENDING
+  const getApprovalStep = () =>
+    ({
+      description: (
+        <ChainLabel
+          active={depositStatus === EvmDepositStatus.APPROVAL_TX_PENDING}
+          chainId={fromChain.id}
+          label={t('approve-on', { networkName: fromChain.name })}
+        />
+      ),
+      explorerChainId: deposit.l1ChainId,
+      fees: [
+        EvmDepositStatus.APPROVAL_TX_FAILED,
+        EvmDepositStatus.APPROVAL_TX_PENDING,
+      ].includes(depositStatus)
         ? {
             amount: formatUnits(
               approvalTokenGasFees,
@@ -102,17 +115,15 @@ const ReviewContent = function ({
             token: getNativeToken(fromChain.id),
           }
         : undefined,
-    status:
-      depositStatus >= EvmDepositStatus.APPROVAL_TX_COMPLETED
-        ? ProgressStatus.COMPLETED
-        : ProgressStatus.PROGRESS,
-    txHash: deposit.approvalTxHash,
-  })
+      status: getApprovalStepStatus(depositStatus),
+      txHash: deposit.approvalTxHash,
+    }) satisfies StepPropsWithoutPosition
 
-  const getDepositStep = function (): StepPropsWithoutPosition {
+  const getDepositStep = function () {
     const statusMap: Partial<Record<EvmDepositStatusType, ProgressStatusType>> =
       {
         [EvmDepositStatus.APPROVAL_TX_COMPLETED]: ProgressStatus.READY,
+        [EvmDepositStatus.APPROVAL_TX_FAILED]: ProgressStatus.NOT_READY,
         [EvmDepositStatus.APPROVAL_TX_PENDING]: ProgressStatus.NOT_READY,
         [EvmDepositStatus.DEPOSIT_TX_CONFIRMED]: ProgressStatus.COMPLETED,
         [EvmDepositStatus.DEPOSIT_TX_FAILED]: ProgressStatus.FAILED,
@@ -157,25 +168,26 @@ const ReviewContent = function ({
       },
       status: statusMap[depositStatus]!,
       txHash: deposit.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const getFundsHemiStep = (): StepPropsWithoutPosition => ({
-    description: (
-      <div className="flex items-center gap-x-2">
-        <ChainIcon chainId={toChain.id} />
-        <span className="text-sm font-normal text-neutral-500">
-          {t('get-your-funds-on', { networkName: toChain.name })}
-        </span>
-      </div>
-    ),
-    explorerChainId: deposit.l2ChainId,
-    status:
-      depositStatus === EvmDepositStatus.DEPOSIT_RELAYED
-        ? ProgressStatus.COMPLETED
-        : ProgressStatus.NOT_READY,
-    txHash: deposit.l2TransactionHash,
-  })
+  const getFundsHemiStep = () =>
+    ({
+      description: (
+        <div className="flex items-center gap-x-2">
+          <ChainIcon chainId={toChain.id} />
+          <span className="text-sm font-normal text-neutral-500">
+            {t('get-your-funds-on', { networkName: toChain.name })}
+          </span>
+        </div>
+      ),
+      explorerChainId: deposit.l2ChainId,
+      status:
+        depositStatus === EvmDepositStatus.DEPOSIT_RELAYED
+          ? ProgressStatus.COMPLETED
+          : ProgressStatus.NOT_READY,
+      txHash: deposit.l2TransactionHash,
+    }) satisfies StepPropsWithoutPosition
 
   // Show the approval only if it's a not native token and there is a approval.
   // Note that for past re-sync transactions, the approvalHash won't be available,

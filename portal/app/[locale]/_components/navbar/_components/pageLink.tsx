@@ -4,28 +4,30 @@ import { usePathname } from 'i18n/navigation'
 import { cloneElement, isValidElement, Suspense } from 'react'
 import { isSamePathOrUnder } from 'utils/url'
 
-import { IconContainer as DefaultIconContainer } from './iconContainer'
+import { IconContainer } from './iconContainer'
 import { ItemContainer, ItemLinkProps, ItemText, Row } from './navItem'
 
 type Props = {
-  onClick?: () => void
+  onClick?: VoidFunction
   selected?: boolean
 } & ItemLinkProps
 
 const PageLinkUI = ({
   href,
   icon,
-  iconContainer: IconContainer = DefaultIconContainer,
-  itemContainer: ContainerComponent = ItemContainer,
   onClick,
   rightSection,
-  row: RowComponent = Row,
   selected,
   text,
 }: Omit<Props, 'event'>) => (
-  <ContainerComponent onClick={onClick} selected={selected}>
-    <Link className="w-full" href={href}>
-      <RowComponent>
+  <ItemContainer selected={selected}>
+    <Link
+      aria-current={selected ? 'page' : undefined}
+      className="w-full"
+      href={href}
+      onClick={onClick}
+    >
+      <Row>
         <IconContainer selected={selected}>
           {isValidElement(icon)
             ? // Need to use any so I don't type _all_ icons with "selected" as optional props
@@ -36,31 +38,32 @@ const PageLinkUI = ({
         </IconContainer>
         <ItemText selected={selected} text={text} />
         {rightSection}
-      </RowComponent>
+      </Row>
     </Link>
-  </ContainerComponent>
+  </ItemContainer>
 )
 
-const PageLinkImpl = function ({ event, ...props }: Props) {
+const PageLinkImpl = function ({ event, onClick, ...props }: Props) {
   const { enabled, track } = useUmami()
 
-  return (
-    <PageLinkUI
-      {...props}
-      onClick={enabled && !!event ? () => track(event) : undefined}
-    />
-  )
+  const onLinkClick = function () {
+    if (enabled && event) {
+      track(event)
+    }
+    onClick?.()
+  }
+
+  return <PageLinkUI {...props} onClick={onLinkClick} />
 }
 
 export const PageLink = function ({
   event,
   href,
   icon,
-  itemContainer,
+  onClick,
   rightSection,
-  row,
   text,
-}: ItemLinkProps) {
+}: ItemLinkProps & Pick<Props, 'onClick'>) {
   const pathname = usePathname()
 
   const selected =
@@ -71,16 +74,14 @@ export const PageLink = function ({
   const props = {
     href,
     icon,
-    itemContainer,
     rightSection,
-    row,
     selected,
     text,
   }
 
   return (
-    <Suspense fallback={<PageLinkUI {...props} />}>
-      <PageLinkImpl event={event} {...props} />
+    <Suspense fallback={<PageLinkUI {...props} onClick={onClick} />}>
+      <PageLinkImpl event={event} onClick={onClick} {...props} />
     </Suspense>
   )
 }

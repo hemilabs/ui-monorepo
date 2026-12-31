@@ -1,19 +1,10 @@
-import {
-  ProgressStatus,
-  type ProgressStatusType,
-} from 'components/reviewOperation/progressStatus'
-import { type ReactNode } from 'react'
+import { ProgressStatus } from 'components/reviewOperation/progressStatus'
 import { type useTranslations } from 'use-intl'
 import {
   secondsPerHour,
   secondsToDaysAndHours,
   secondsToWholeDays,
 } from 'utils/time'
-
-export type CooldownPostAction = {
-  description: ReactNode
-  status: ProgressStatusType
-}
 
 export type CooldownInputs = {
   cooldownDurationSec: number | undefined
@@ -39,7 +30,7 @@ export function deriveCooldownPostAction({
   subgraphStatus,
   t,
   withdrawMined,
-}: CooldownInputs): CooldownPostAction | undefined {
+}: CooldownInputs) {
   if (isCooldownEligible === false) return undefined
   // Recover path: cooldown was bypassed, shares come straight back — no milestone here (the recover step carries the state).
   if (recoverPathStatuses.has(subgraphStatus)) {

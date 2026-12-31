@@ -15,6 +15,7 @@
     "cancel": "Cancel",
     "close": "Close",
     "close-notification": "Close notification",
+    "close-warning": "Close warning",
     "connect-to-network": "Connect to {network}",
     "connect-wallet": "Connect Wallet",
     "connect-wallets": "Connect Wallets",
@@ -22,6 +23,7 @@
     "copy": "Copy",
     "deposit": "Deposit",
     "depositing": "Depositing...",
+    "earn-rewards": "Earn rewards on Merkl",
     "enter-an-amount": "Enter an amount",
     "extra-approval": {
       "description": "By activating 10x approval we automatically add 10x the amount of this transaction as allowance for future ones, saving you money on gas fees and time.",
@@ -34,6 +36,7 @@
     "failed": "Failed",
     "hours": "{hours} hours",
     "insufficient-balance": "Insufficient {symbol}",
+    "loading": "Loading",
     "min-amount-deposit": "Minimum deposit is {amount} {symbol}",
     "min-amount-stake": "Minimum stake is {amount} {symbol}",
     "min-amount-unstake": "Minimum unstake is {amount} {symbol}",
@@ -44,6 +47,7 @@
     "powered-by": "Powered by <company></company>",
     "success": "Success",
     "switch-to-mainnet": "Switch to Mainnet",
+    "token-logo": "{symbol} logo",
     "token-price": "{symbol} price",
     "total": "Total",
     "total-amount": "Total Amount",
@@ -66,6 +70,7 @@
     "your-wallet-not-connected": "Your wallet is not connected"
   },
   "connect-wallets": {
+    "back": "Back",
     "btc-wallet": "BTC Wallet",
     "btc-wallet-requirement": "A Bitcoin wallet is only required if moving assets between Bitcoin and Hemi.",
     "connect-btc-wallet": "Connect your BTC Wallet",
@@ -87,22 +92,6 @@
     },
     "wallets": "Wallets"
   },
-  "ecosystem": {
-    "bitcoin-kit": {
-      "heading": "Hemi Bitcoin Kit Demo",
-      "sub-heading": "Demonstration of building on Bitcoin with Hemi using the Bitcoin Kit"
-    },
-    "demos": {
-      "heading": "Demos",
-      "sub-heading": "Biometric verification solutions for Web3 applications."
-    },
-    "heading": "Demos",
-    "purefinance": {
-      "heading": "Pure Finance",
-      "sub-heading": "Utility and smart contract interaction built directly into the Hemi network"
-    },
-    "sub-heading": "Learn and explore with Hemi developer demos"
-  },
   "error-pages": {
     "not-found": {
       "action": "Go back home",
@@ -113,6 +102,35 @@
       "description": "An unexpected error has occurred. Please try again or <link>contact us</link> if the problem persists.",
       "title": "Something Went Wrong"
     }
+  },
+  "explore": {
+    "bitcoin-kit": {
+      "heading": "Hemi Bitcoin Kit Demo",
+      "sub-heading": "Demonstration of building on Bitcoin with Hemi using the Bitcoin Kit"
+    },
+    "categories": {
+      "aggregator": "Aggregator",
+      "dex": "DEX",
+      "dex-uniswap": "DEX, Uniswap",
+      "partner-bridge": "Partner bridge"
+    },
+    "demos": {
+      "heading": "Demos",
+      "sub-heading": "Biometric verification solutions for Web3 applications."
+    },
+    "heading": "Explore",
+    "purefinance": {
+      "heading": "Pure Finance",
+      "sub-heading": "Utility and smart contract interaction built directly into the Hemi network"
+    },
+    "sections": {
+      "bridges": "Bridges",
+      "demos": "Demos",
+      "swap": "Swap"
+    },
+    "sub-heading": "DEXs, partner bridges and demos on Hemi.",
+    "sub-heading-testnet": "Demos on Hemi.",
+    "use-at-your-own-risk": "Use partner bridges at your own risk"
   },
   "get-started": {
     "action": "Action",
@@ -168,7 +186,10 @@
       }
     },
     "could-not-load-vaults": "We couldn't load the vaults",
+    "deposit-cap-exceeded": "Amount exceeds the deposit cap",
+    "deposit-cap-unavailable": "We couldn't check the deposit cap. Retrying…",
     "deposits-paused": "New deposits are currently paused.",
+    "deposits-unavailable": "Deposits of this token are temporarily unavailable",
     "footer": {
       "attribution": "Hemi Earn is operated by Vetro Service & Support Corp. Vaults available through Hemi Earn may be operated by Vetro or by third parties. Hemispheres Service & Support (BVI) Ltd., Hemi Labs, Inc. and their affiliates do not operate, manage, custody or guarantee Hemi Earn or any vault and are not parties to your agreement with Vetro. Hemi Earn is not available to U.S. persons or other restricted persons.",
       "vetro-privacy": "Vetro Privacy Policy",
@@ -240,14 +261,18 @@
           "heading": "Transaction failed"
         },
         "remote-failed": {
+          "deposit-cap-exceeded": "This amount exceeds the deposit cap, so return your funds to your wallet for now.",
+          "deposit-cap-unavailable": "We couldn't check the deposit cap. Retrying…",
           "deposits-paused": "New deposits are paused, so return your funds to your wallet for now.",
+          "deposits-unavailable": "Deposits of this token are temporarily unavailable, so return your funds to your wallet for now.",
           "heading": "Your withdrawal is stuck on Ethereum",
           "heading-deposit": "Your deposit is stuck on Ethereum",
           "heading-slippage": "Your withdrawal didn't complete",
           "heading-slippage-deposit": "Your deposit didn't complete",
           "restricted-location": "Hemi Earn isn't available in your location, so return your funds to your wallet.",
           "sanctioned-wallet": "This wallet can't deposit into Hemi Earn, so return your funds to your wallet.",
-          "vault-delisted": "This vault no longer accepts deposits, so return your funds to your wallet."
+          "vault-delisted": "This vault no longer accepts deposits, so return your funds to your wallet.",
+          "vault-not-found": "This vault is no longer available, so return your funds to your wallet."
         },
         "transfer-incomplete": "This transfer hasn't completed yet. Hemi can't access, move or recover assets in Hemi Earn. Please contact Vetro support and include your transaction hash:",
         "withdraw": {
@@ -369,6 +394,7 @@
         "funds-to-recover": "Funds to recover",
         "get-share-tokens": "Get share tokens",
         "in-transit": "Your transfer is in progress between networks. This usually takes {duration} but can take longer. You can close this page; the status will update in My earn transactions.",
+        "insufficient-native-fee": "You don't have enough {symbol} on Hemi to pay the bridging fee. Add more {symbol} and try again.",
         "receive-token": "Receive {symbol}",
         "review-fallback": "Review the details below before you confirm in your wallet.",
         "shares-returned": "Shares returned",
@@ -441,7 +467,9 @@
       "vault-contract": "Vault contract",
       "your-deposits": "Your deposits"
     },
-    "vetro-data-disclaimer": "Data provided by Vetro. Figures may be delayed and have not been verified by Hemi."
+    "vault-not-found": "This vault is no longer available.",
+    "vetro-data-disclaimer": "Data provided by Vetro. Figures may be delayed and have not been verified by Hemi.",
+    "view-fees": "View fees"
   },
   "hemi-stake": {
     "amount": "Amount",
@@ -664,6 +692,7 @@
       "position-delegated-to-you": "Position delegated to you",
       "rewards": "Rewards",
       "rewards-available": "{count} Available",
+      "transaction-in-progress": "A transaction for this lockup is in progress",
       "unlock": "Unlock",
       "unlocks-on": "Unlocks on {date}",
       "you-delegated-this-position": "You delegated this position",
@@ -678,34 +707,73 @@
     "unlock-successful": "Unlock successful",
     "voting-power": "Voting Power"
   },
+  "home": {
+    "go-to": {
+      "explore": {
+        "description": "DEXs, bridges and demos.",
+        "title": "Explore"
+      },
+      "stake": {
+        "description": "Stake HEMI and claim rewards.",
+        "title": "Stake"
+      },
+      "tunnel": {
+        "description": "Move assets to and from Hemi.",
+        "title": "Tunnel"
+      }
+    },
+    "heading": "Home",
+    "hemi-price": "HEMI price",
+    "sections": {
+      "full-analytics": "See our full analytics",
+      "go-to": "Go to",
+      "numbers": "Hemi in numbers"
+    },
+    "sub-heading": "Your stake and Hemi's numbers.",
+    "your-stake": {
+      "available-to-claim": "Available to claim",
+      "connect": "Connect a wallet to see your stake and rewards.",
+      "open-stake": "Open Stake",
+      "title": "Your stake"
+    }
+  },
   "metadata": {
     "title": "Hemi Portal"
   },
   "navbar": {
+    "account": "Account",
     "agree-to-terms-and-policy": "By using this application, you agree to the <terms>Terms of Use</terms> and <policy>Privacy Policy</policy>",
+    "back": "Back",
     "bitcoinkit": "Hemi Bitcoin Kit",
     "boost-staking": "Boost staking",
-    "by-vetro": "by Vetro",
+    "build": "Build",
+    "by-vetro": "by <logo></logo>",
+    "community": "Community",
+    "connect": "Connect",
     "data-attribution": "Data provided by <link>CoinMarketCap.com</link>",
-    "dex": {
-      "aggregators": "Aggregators",
-      "subtitle": "DEXs",
-      "title": "DEXs"
-    },
     "docs": "Documentation",
-    "ecosystem": "Demos",
+    "earn": "Earn",
+    "explore": "Explore",
     "explorer": "Explorer",
-    "follow-us": "Follow us",
     "get-started": "Get started",
     "help": {
       "language": "Language",
       "legal-and-privacy": "Legal and Privacy"
     },
+    "help-group": "Help",
     "hemi-earn": "Hemi Earn",
     "hemi-stake": "Hemi Stake",
+    "home": "Home",
+    "more": "More",
     "network": "Network",
     "network-status": "Network status",
+    "privacy-policy": "Privacy Policy",
+    "settings": "Settings",
+    "stake": "Stake",
+    "terms-of-use": "Terms of Use",
+    "token-addresses": "Token addresses",
     "tunnel": "Tunnel",
+    "tutorials": "Tutorials",
     "tvl": "TVL on Hemi"
   },
   "stake-page": {
@@ -850,6 +918,8 @@
         "tx-hash": "Tx Hash",
         "type": "Type"
       },
+      "could-not-load-all-transactions": "We couldn't load all your transactions",
+      "could-not-load-transactions": "We couldn't load your transactions",
       "deposit": "Deposit",
       "filters": {
         "actions": {

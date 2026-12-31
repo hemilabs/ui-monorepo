@@ -4,7 +4,9 @@ import { type RouteDefinition, routes } from 'utils/routes'
 import { sitemapRoutes } from 'utils/sitemapRoutes'
 import { describe, expect, it } from 'vitest'
 
-const flatten = (definitions: readonly RouteDefinition[]): RouteDefinition[] =>
+const flatten: (
+  definitions: readonly RouteDefinition[],
+) => RouteDefinition[] = definitions =>
   definitions.flatMap(definition => [
     definition,
     ...flatten(definition.children ?? []),
@@ -18,11 +20,14 @@ const excluded: Record<string, string> = {
 
 const localeDir = path.join(import.meta.dirname, '../../app/[locale]')
 
-const pageRoutes = function (dir: string, route = ''): string[] {
+const pageRoutes: (dir: string, route?: string) => string[] = function (
+  dir,
+  route = '',
+) {
   const entries = fs.readdirSync(dir, { withFileTypes: true })
   const own = entries.some(entry => entry.isFile() && entry.name === 'page.tsx')
   return [
-    ...(own && route ? [route] : []),
+    ...(own ? [route] : []),
     ...entries
       .filter(entry => entry.isDirectory() && !entry.name.startsWith('_'))
       .flatMap(entry =>
@@ -59,7 +64,8 @@ describe('utils/sitemapRoutes', function () {
 
   it('should return the routes served today', function () {
     const common = [
-      '/ecosystem',
+      '',
+      '/explore',
       '/get-started',
       '/hemi-stake',
       '/hemi-stake/analytics',
@@ -109,10 +115,10 @@ describe('utils/sitemapRoutes', function () {
       ).toEqual(['/parent', '/parent/nested'])
     })
 
-    it('should skip an index route without a parent path', function () {
+    it('should list the locale index as an empty route', function () {
       expect(
         sitemapRoutes(allOn, withLocale([{ id: 'home', index: true }])),
-      ).toEqual([])
+      ).toEqual([''])
     })
 
     it('should skip paths with a param or a splat', function () {

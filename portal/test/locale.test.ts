@@ -10,7 +10,10 @@ const getFullKeys = function (
   obj: AbstractIntlMessages,
   { sort = false }: { sort?: boolean } = {},
 ) {
-  const collect = (node: AbstractIntlMessages, prefix?: string): string[] =>
+  const collect: (node: AbstractIntlMessages, prefix?: string) => string[] = (
+    node,
+    prefix,
+  ) =>
     (sort ? Object.keys(node).sort() : Object.keys(node)).flatMap(
       function (key) {
         const fullKey = prefix ? `${prefix}.${key}` : key
@@ -22,14 +25,70 @@ const getFullKeys = function (
   return collect(obj)
 }
 
+const getEntries: (
+  node: AbstractIntlMessages,
+  prefix?: string,
+) => [string, string][] = (node, prefix) =>
+  Object.entries(node).flatMap(function ([key, value]) {
+    const fullKey = prefix ? `${prefix}.${key}` : key
+    return typeof value === 'object' && value !== null
+      ? getEntries(value, fullKey)
+      : [[fullKey, String(value)]]
+  })
+
+const informalWords = {
+  es: [
+    'contigo',
+    'te',
+    'ti',
+    'tu',
+    'tú',
+    'tus',
+    'tuya',
+    'tuyas',
+    'tuyo',
+    'tuyos',
+  ],
+  pt: ['contigo', 'te', 'teu', 'teus', 'ti', 'tu', 'tua', 'tuas'],
+}
+
+const findInformalWords = function ({
+  messages,
+  words,
+}: {
+  messages: AbstractIntlMessages
+  words: string[]
+}) {
+  const pattern = new RegExp(`(?<!\\p{L})(${words.join('|')})(?!\\p{L})`, 'giu')
+  return getEntries(messages).flatMap(([key, value]) =>
+    Array.from(value.matchAll(pattern), match => `${key}: ${match[1]}`),
+  )
+}
+
 const dynamicallyReferencedKeys = [
   'connect-wallets.status.connected',
   'connect-wallets.status.connecting',
   'connect-wallets.status.reconnecting',
+  'hemi-earn.blocked.restricted-location.body',
+  'hemi-earn.blocked.restricted-location.heading',
+  'hemi-earn.blocked.sanctioned-wallet.body',
+  'hemi-earn.blocked.sanctioned-wallet.heading',
+  'hemi-earn.deposit-cap-exceeded',
+  'hemi-earn.deposit-cap-unavailable',
   'hemi-earn.deposits-paused',
+  'hemi-earn.deposits-unavailable',
   'hemi-earn.restricted-location',
   'hemi-earn.sanctioned-wallet',
+  'hemi-earn.transactions.banner.remote-failed.deposit-cap-exceeded',
+  'hemi-earn.transactions.banner.remote-failed.deposit-cap-unavailable',
+  'hemi-earn.transactions.banner.remote-failed.deposits-paused',
+  'hemi-earn.transactions.banner.remote-failed.deposits-unavailable',
+  'hemi-earn.transactions.banner.remote-failed.restricted-location',
+  'hemi-earn.transactions.banner.remote-failed.sanctioned-wallet',
+  'hemi-earn.transactions.banner.remote-failed.vault-delisted',
+  'hemi-earn.transactions.banner.remote-failed.vault-not-found',
   'hemi-earn.vault-delisted',
+  'hemi-earn.vault-not-found',
   'hemi-stake.analytics.circulating',
   'hemi-stake.analytics.non-circulating',
   'hemi-stake.analytics.staked',
@@ -53,7 +112,7 @@ const toTemplatePattern = (template: string) =>
       .join('.+')}$`,
   )
 
-const parseSourceFile = function (content: string): SourceFile {
+const parseSourceFile: (content: string) => SourceFile = function (content) {
   const literals = Array.from(
     content.matchAll(/(['"`])([^'"`\s]+)\1/g),
     match => match[2],
@@ -164,5 +223,17 @@ describe('locale messages', function () {
 
       expect(staleKeys).toEqual([])
     })
+  })
+
+  describe('Spanish and Portuguese messages should use the formal register', function () {
+    it.each(Object.entries(informalWords))(
+      'should not use informal pronouns or possessives in %s',
+      async function (locale, words) {
+        const filePath = path.resolve(__dirname, `../messages/${locale}.json`)
+        const messages = JSON.parse(await readFile(filePath, 'utf-8'))
+
+        expect(findInformalWords({ messages, words })).toEqual([])
+      },
+    )
   })
 })

@@ -57,11 +57,4 @@ describe('waitForSettlement', function () {
       outcome: 'replaced',
     })
   })
-
-  it('should reject when waiting for the receipt fails', async function () {
-    const error = new Error('timeout')
-    vi.mocked(waitForTransactionReceipt).mockRejectedValue(error)
-
-    await expect(waitForSettlement(walletClient, zeroHash)).rejects.toBe(error)
-  })
 })

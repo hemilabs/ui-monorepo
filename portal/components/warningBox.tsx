@@ -1,6 +1,7 @@
 import { CloseIcon } from 'components/icons/closeIcon'
 import { WarningIcon } from 'components/icons/warningIcon'
 import { ComponentProps, ReactNode } from 'react'
+import { useTranslations } from 'use-intl'
 
 type Props = {
   children?: ReactNode
@@ -18,11 +19,17 @@ export const WarningBox = function ({
   onClose,
   subheading,
 }: Props) {
+  const t = useTranslations('common')
+
   const close = !!onClose && (
-    <CloseIcon
-      className="size-5 shrink-0 cursor-pointer [&>path]:hover:stroke-neutral-950"
+    <button
+      aria-label={t('close-warning')}
+      className="size-5 shrink-0 cursor-pointer [&>svg>path]:hover:stroke-neutral-950"
       onClick={onClose}
-    />
+      type="button"
+    >
+      <CloseIcon className="size-full" />
+    </button>
   )
 
   return (

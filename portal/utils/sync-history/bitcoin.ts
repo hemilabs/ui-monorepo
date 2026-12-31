@@ -187,6 +187,7 @@ export const createBitcoinSync = function ({
       startVaultArrayIndex === -1 ? 0 : startVaultArrayIndex
     const vaultsToProcess = vaultIndexes.slice(validStartIndex)
 
+    // eslint-disable-next-line no-restricted-syntax -- sequential vault reads preserve sync ordering
     for (const [vaultArrayIndex, vaultIndex] of vaultsToProcess.entries()) {
       debug(
         'Processing vault index %s (%s/%s)',
@@ -247,7 +248,7 @@ export const createBitcoinSync = function ({
         const newDeposits = await pAll(
           bitcoinDeposits.map(
             bitcoinDeposit =>
-              async function (): Promise<BtcDepositOperation> {
+              async function () {
                 const btc = getNativeToken(l1Chain.id)
 
                 // Try to get deposit info from subgraph to get the net amount after fees
@@ -453,10 +454,14 @@ export const createBitcoinSync = function ({
   }
 
   const syncHistory = async function () {
-    await Promise.all([
+    const results = await Promise.allSettled([
       syncDeposits().then(() => debug('Deposits sync finished')),
       syncWithdrawals().then(() => debug('Withdrawals sync finished')),
     ])
+    const failedSync = results.find(result => result.status === 'rejected')
+    if (failedSync) {
+      throw failedSync.reason
+    }
 
     debug('Sync process finished')
   }

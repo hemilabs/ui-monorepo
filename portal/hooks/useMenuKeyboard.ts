@@ -10,11 +10,13 @@ type Props = {
   isOpen: boolean
   menuRef: RefObject<HTMLElement | null>
   setIsOpen: (isOpen: boolean) => void
-  triggerRef: RefObject<HTMLButtonElement | null>
+  triggerRef: RefObject<HTMLElement | null>
 }
 
 const getMenuItems = (menuRef: Props['menuRef']) =>
-  Array.from(menuRef.current?.querySelectorAll<HTMLElement>('button') ?? [])
+  Array.from(
+    menuRef.current?.querySelectorAll<HTMLElement>('a[href], button') ?? [],
+  )
 
 export const useMenuKeyboard = function ({
   isOpen,

@@ -4,8 +4,6 @@ import { getPublicClient } from 'utils/chainClients'
 import { type Address } from 'viem'
 import { balanceOf } from 'viem-erc20/actions'
 
-import { type EarnPosition } from '../types'
-
 import { hemiEarnSharesQueryOptions } from './fetchHemiEarnShares'
 
 export const earnPositionsKeyPrefix = ['hemi-earn', 'positions']
@@ -42,7 +40,7 @@ export const fetchEarnPositions = async function ({
   account: Address
   networkType: string
   queryClient: QueryClient
-}): Promise<EarnPosition[]> {
+}) {
   const shares = await queryClient.ensureQueryData(hemiEarnSharesQueryOptions())
 
   // allSettled so one failing balance read doesn't sink the whole set (escalate only if all fail).

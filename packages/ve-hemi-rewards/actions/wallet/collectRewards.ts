@@ -18,10 +18,7 @@ const canCollectAllRewards = async function ({
 }: {
   tokenId: bigint
   walletClient: WalletClient
-}): Promise<{
-  canCollect: boolean
-  reason?: string
-}> {
+}) {
   if (!walletClient.chain) {
     return {
       canCollect: false,

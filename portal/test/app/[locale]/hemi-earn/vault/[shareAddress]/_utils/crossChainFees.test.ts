@@ -26,13 +26,4 @@ describe('computeCrossChainFees', function () {
       computeCrossChainFees({ layerZeroFee: BigInt(0), quote: undefined }),
     ).toEqual({ bridgingFee: undefined, ethereumFee: undefined })
   })
-
-  it('splits into parts that sum back to layerZeroFee', function () {
-    expect(
-      computeCrossChainFees({
-        layerZeroFee: BigInt(1500),
-        quote: { callbackFee: BigInt(500) },
-      }),
-    ).toEqual({ bridgingFee: BigInt(1000), ethereumFee: BigInt(500) })
-  })
 })

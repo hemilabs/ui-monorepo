@@ -5,10 +5,11 @@ on:
     branches:
       - main
     paths:
-      # portal-backend/api bundles these workspace packages into its image via
-      # `pnpm deploy`, so changes to them must republish it. Ideally this would
-      # be dependency-aware via `pnpm --filter "...[ref]"`, but that needs a
-      # dynamic-matrix rework — tracked for a future PR/issue.
+      # The API and both crons bundle sentry-privacy via `pnpm deploy`; the
+      # API also bundles the ve-hemi packages. Changes must republish images.
+      # Ideally this would be dependency-aware via `pnpm --filter "...[ref]"`,
+      # but that needs a dynamic-matrix rework — tracked for a future PR/issue.
+      - 'packages/sentry-privacy/**'
       - 'packages/ve-hemi-actions/**'
       - 'packages/ve-hemi-epoch-rewards/**'
       - 'portal-backend/**'

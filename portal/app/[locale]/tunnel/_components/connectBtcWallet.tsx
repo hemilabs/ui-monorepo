@@ -9,7 +9,7 @@ export const ConnectBtcWallet = function () {
   const { track } = useUmami()
 
   const onClick = function () {
-    openDrawer?.()
+    openDrawer?.('btc')
     track?.('btc connect')
   }
 

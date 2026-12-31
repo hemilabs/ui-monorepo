@@ -20,6 +20,7 @@ export type DepositStatusType =
 export type DepositOperation = {
   amountIn?: string
   approvalTxHash?: Hash
+  failureReason?: string
   status: DepositStatusType
   transactionHash?: Hash
 }
@@ -49,6 +50,7 @@ export type WithdrawStatusType =
 export type WithdrawOperation = {
   amountIn?: string
   approvalTxHash?: Hash
+  failureReason?: string
   status: WithdrawStatusType
   transactionHash?: Hash
 }

@@ -2,7 +2,7 @@ import { Button } from 'components/button'
 import { SubmitWhenConnectedToChain } from 'components/submitWhenConnectedToChain'
 import { useHemi } from 'hooks/useHemi'
 import { useHemiToken } from 'hooks/useHemiToken'
-import { type FormEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import { type StakingOperationRunning } from 'types/stakingDashboard'
 import { useTranslations } from 'use-intl'
 
@@ -13,13 +13,8 @@ export const RetryStake = function () {
   const [operationRunning, setOperationRunning] =
     useState<Exclude<StakingOperationRunning, 'staked'>>('idle')
 
-  const {
-    autoRelock,
-    input,
-    lockupDays,
-    resetStateAfterOperation,
-    updateStakingDashboardOperation,
-  } = useStakingDashboard()
+  const { autoRelock, input, lockupDays, resetStateAfterOperation } =
+    useStakingDashboard()
 
   const token = useHemiToken()
 
@@ -32,7 +27,12 @@ export const RetryStake = function () {
     input,
     lockupDays,
     on(emitter) {
+      emitter.on('approve-failed', () => setOperationRunning('failed'))
       emitter.on('approve-transaction-reverted', () =>
+        setOperationRunning('failed'),
+      )
+      emitter.on('lock-creation-failed', () => setOperationRunning('failed'))
+      emitter.on('lock-creation-failed-validation', () =>
         setOperationRunning('failed'),
       )
       emitter.on('lock-creation-transaction-reverted', () =>
@@ -51,15 +51,14 @@ export const RetryStake = function () {
       })
     },
     token,
-    updateStakingDashboardOperation,
   })
 
   const isStaking = operationRunning === 'staking'
 
-  const handleRetry = function (e: FormEvent) {
+  const handleRetry = function (e: SubmitEvent) {
     e.preventDefault()
     setOperationRunning('staking')
-    runStake()
+    runStake({ onError: () => setOperationRunning('idle') })
   }
 
   return (

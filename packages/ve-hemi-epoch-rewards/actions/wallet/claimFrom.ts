@@ -31,10 +31,7 @@ const canRunClaimFrom = async function ({
   tokenId,
   tokenStart,
   walletClient,
-}: ClaimFromParameters): Promise<{
-  canClaim: boolean
-  reason?: string
-}> {
+}: ClaimFromParameters) {
   if (!walletClient.chain) {
     return {
       canClaim: false,

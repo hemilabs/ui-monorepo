@@ -1,33 +1,21 @@
 import { featureFlags } from 'app/featureFlags'
-import { lazyWithFallback } from 'components/lazyWithFallback'
 import { ReactNode } from 'react'
 
 import { Badge } from '../badge'
 import { HomeLink } from '../homeLink'
 
-import { BitcoinKitLink } from './_components/bitcoinKitLink'
-import { Dex } from './_components/dex'
-import { DocsLink } from './_components/docsLink'
-import { EcosystemLink } from './_components/ecosystemLink'
+import { AccountPanel } from './_components/account/accountPanel'
+import { EarnLink } from './_components/earnLink'
+import { ExploreLink } from './_components/exploreLink'
 import { GetStarted } from './_components/getStarted'
-import { HelpButton } from './_components/help/helpButton'
-import { HemiEarn } from './_components/hemiEarn'
-import { HemiExplorerLink } from './_components/hemiExplorerLink'
-import { HemiStake } from './_components/hemiStake'
-import { HemiStatusLink } from './_components/hemiStatusLink'
-import { MainnetOnly } from './_components/mainnetOnly'
-import { NetworkSwitch } from './_components/networkSwitch'
-import { SocialLinks } from './_components/socialLinks'
+import { HomePageLink } from './_components/homePageLink'
+import { MorePanel } from './_components/morePanel'
+import { StakeLink } from './_components/stakeLink'
 import { TunnelLink } from './_components/tunnelLink'
 import { Tvl } from './_components/tvl'
 import { VideoAsset } from './_components/videoAsset'
 
 const Separator = () => <div className="my-1 h-px w-full bg-neutral-100" />
-
-const Help = lazyWithFallback(
-  () => import('./_components/help').then(mod => ({ default: mod.Help })),
-  <HelpButton isOpen={false} />,
-)
 
 const PaddedListItem = ({
   children,
@@ -44,48 +32,30 @@ export const NavbarDesktop = () => (
         <HomeLink variant="full" />
         <Badge />
       </div>
-      <Help />
     </div>
     <ul className="z-10 flex h-full flex-col gap-y-0.5 overflow-y-auto overflow-x-hidden [&>li:not(.no-padding)]:px-3">
       <PaddedListItem>
-        <HemiStake />
+        <HomePageLink />
+      </PaddedListItem>
+      <PaddedListItem>
+        <StakeLink />
       </PaddedListItem>
       {featureFlags.enableHemiEarnPage && (
         <PaddedListItem>
-          <HemiEarn />
+          <EarnLink />
         </PaddedListItem>
       )}
       <PaddedListItem>
         <TunnelLink />
       </PaddedListItem>
-      <MainnetOnly>
-        <PaddedListItem>
-          <Dex />
-        </PaddedListItem>
-      </MainnetOnly>
       <PaddedListItem>
-        <Separator />
-      </PaddedListItem>
-      <PaddedListItem>
-        <EcosystemLink />
-      </PaddedListItem>
-      <PaddedListItem>
-        <BitcoinKitLink />
-      </PaddedListItem>
-      <PaddedListItem>
-        <DocsLink />
+        <ExploreLink />
       </PaddedListItem>
       <PaddedListItem>
         <Separator />
       </PaddedListItem>
       <PaddedListItem>
-        <HemiExplorerLink />
-      </PaddedListItem>
-      <PaddedListItem>
-        <HemiStatusLink />
-      </PaddedListItem>
-      <PaddedListItem>
-        <NetworkSwitch />
+        <MorePanel />
       </PaddedListItem>
     </ul>
     <div className="relative w-full px-3">
@@ -101,11 +71,12 @@ export const NavbarDesktop = () => (
         <li>
           <Tvl />
         </li>
-        <li>
-          <div className="flex flex-wrap items-center justify-between overflow-visible p-3">
-            <SocialLinks />
-          </div>
-        </li>
+        <PaddedListItem>
+          <Separator />
+        </PaddedListItem>
+        <PaddedListItem className="mb-3">
+          <AccountPanel />
+        </PaddedListItem>
       </ul>
     </div>
   </div>

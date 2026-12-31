@@ -11,6 +11,7 @@ import {
   useRetryRequest,
 } from '../../../_hooks/useRemoteFailedActions'
 import { useRemoteFailedState } from '../../../_hooks/useRemoteFailedState'
+import { depositBlockReasons } from '../../../_utils/depositGate'
 import { resolveRecoveryActions } from '../../../_utils/recoveryActions'
 import { remoteFailedSettlement } from '../../../_utils/settlement'
 import { type EarnSettlement, type EarnTransaction } from '../../../types'
@@ -73,11 +74,7 @@ export const RemoteFailedCta = function ({
 }) {
   const [, setTxDrawerQueryString] = useTxDrawerQueryString()
   const { category, show } = useRemoteFailedState(transaction)
-  const {
-    canDeposit,
-    isPending: isDepositGatePending,
-    reason,
-  } = useCanDepositForTransaction(transaction)
+  const depositGate = useCanDepositForTransaction(transaction)
 
   const on = redirectOnSign
     ? (emitter: EventEmitter<RetryRequestEvents>) =>
@@ -91,10 +88,9 @@ export const RemoteFailedCta = function ({
 
   const marker = remoteFailedSettlement(transaction.settlement)
   const { cancelOnly, retryBlocked } = resolveRecoveryActions({
-    canDeposit,
     category,
+    gate: depositGate,
     isDeposit: transaction.kind === 'DEPOSIT',
-    reason,
   })
   const retryConfig: RecoveryConfig = {
     idleKey: 'retry',
@@ -119,7 +115,7 @@ export const RemoteFailedCta = function ({
     c => c.mutation.isPending || (marker?.kind === c.kind && !marker.failed),
   )
 
-  if (!show || isDepositGatePending) {
+  if (!show) {
     return <>{fallback}</>
   }
 
@@ -154,22 +150,25 @@ export const RemoteFailedBanner = function ({
   const t = useTranslations('hemi-earn.transactions.banner')
   const tCommon = useTranslations('common')
   const { category, show } = useRemoteFailedState(transaction)
-  const { reason } = useCanDepositForTransaction(transaction)
+  const depositGate = useCanDepositForTransaction(transaction)
 
   if (!show || !transaction) {
     return null
   }
   const blockedDepositReason =
-    transaction.kind === 'DEPOSIT' ? reason : undefined
+    transaction.kind === 'DEPOSIT' && depositGate.kind === 'blocked'
+      ? depositGate.reason
+      : undefined
+  const noteKey =
+    blockedDepositReason && depositBlockReasons[blockedDepositReason].noteKey
   const suffix = transaction.kind === 'DEPOSIT' ? '-deposit' : ''
   const variant = category === 'slippage' ? '-slippage' : ''
   return (
     <TransferIncompleteBanner
       heading={t(`remote-failed.heading${variant}${suffix}`)}
       note={
-        blockedDepositReason === 'screening-unavailable'
-          ? tCommon('unexpected-error')
-          : blockedDepositReason && t(`remote-failed.${blockedDepositReason}`)
+        blockedDepositReason &&
+        (noteKey === undefined ? tCommon('unexpected-error') : t(noteKey))
       }
       requestTxHash={transaction.requestTxHash}
     />

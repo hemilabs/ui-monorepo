@@ -200,9 +200,9 @@ describe('earnRows', function () {
         shareAddress,
       }) as unknown as EarnVault
     const vaults = [makeVault(share, [redeemAsset])]
-    const redeem = (
-      overrides: Partial<EarnTransaction> = {},
-    ): EarnTransaction => ({
+    const redeem: (overrides?: Partial<EarnTransaction>) => EarnTransaction = (
+      overrides = {},
+    ) => ({
       ...baseTx,
       amountIn: '2000000000000000000',
       amountOut: null,

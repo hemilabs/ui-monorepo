@@ -2,6 +2,7 @@ import { Image } from 'components/image'
 import { useBitcoin } from 'hooks/useBitcoin'
 import { useNetworkType } from 'hooks/useNetworkType'
 import { type Token } from 'types/token'
+import { useTranslations } from 'use-intl'
 import { isBtcNetworkId } from 'utils/chain'
 import { getL1LogoURI } from 'utils/l1Logo'
 import { getNativeToken } from 'utils/nativeToken'
@@ -32,6 +33,7 @@ type Props = {
 export function TokenLogo({ size, token, version = 'default' }: Props) {
   const [networkType] = useNetworkType()
   const bitcoinChain = useBitcoin()
+  const t = useTranslations('common')
   const bitcoinToken = getNativeToken(bitcoinChain.id)
 
   // BTC and tBTC have special logo rendering.
@@ -56,7 +58,7 @@ export function TokenLogo({ size, token, version = 'default' }: Props) {
   return logoURI ? (
     <div className={`relative shrink-0 ${sizes[size]}`}>
       <Image
-        alt={`${token.symbol} Logo`}
+        alt={t('token-logo', { symbol: token.symbol })}
         className="w-full"
         height={20}
         src={logoURI}

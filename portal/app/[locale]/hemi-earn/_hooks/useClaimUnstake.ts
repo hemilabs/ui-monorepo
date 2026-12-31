@@ -9,12 +9,10 @@ import {
 import {
   claimUnstake,
   getUnstakeRequest,
-  quoteRedeemFulfillment,
 } from '@vetro-protocol/hemi-earn/actions'
 import { type EventEmitter } from 'events'
 import { useUmami } from 'hooks/useUmami'
 import { mainnet } from 'networks/mainnet'
-import { maxBigInt } from 'utils/bigint'
 import { getEvmL1PublicClient } from 'utils/chainClients'
 import { isAddressEqual, zeroAddress } from 'viem'
 import { useAccount, useWalletClient } from 'wagmi'
@@ -62,17 +60,10 @@ export const useClaimUnstake = function ({ on, transaction }: UseClaimUnstake) {
         })
       }
 
-      const quote = await quoteRedeemFulfillment(client, {
-        address: agentAddress,
-        remoteAsset: unstakeRequest.asset,
-      })
-      const nativeFee = maxBigInt(BigInt(0), quote - unstakeRequest.nativeFee)
-
       await ensureConnectedTo(mainnet.id)
 
       const { emitter, promise } = claimUnstake(l1WalletClient!, {
         address: agentAddress,
-        nativeFee,
         requestId: id,
       })
 
@@ -105,6 +96,7 @@ export const useClaimUnstake = function ({ on, transaction }: UseClaimUnstake) {
       })
       emitter.on('tx-failed', fail)
       emitter.on('tx-failed-validation', fail)
+      emitter.on('quote-failed', fail)
       emitter.on('user-signing-tx-error', markFailed)
       emitter.on('unexpected-error', fail)
 

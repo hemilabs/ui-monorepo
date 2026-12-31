@@ -24,21 +24,16 @@ const weightOf = (weights: ClassWeights, rewardClass: RewardClass) =>
 // Until transferableAfter the contract splits a position across two pots: the
 // weight measured against that instant competes in its own class, and whatever
 // is left of the weight measured against the lock end goes to Transferable.
-export const getClassWeights = function ({
-  amount,
-  at,
-  lockEnd,
-  positionClass,
-}: {
+export const getClassWeights: (params: {
   amount: bigint
   at: number
   lockEnd: number
   positionClass: PositionClass
-}): ClassWeights {
+}) => ClassWeights = function ({ amount, at, lockEnd, positionClass }) {
   const total = getWeightAt({ amount, at, lockEnd })
 
   if (at >= positionClass.transferableAfter) {
-    return { transferable: total }
+    return { transferable: total } satisfies ClassWeights
   }
 
   const own = getWeightAt({
@@ -50,7 +45,7 @@ export const getClassWeights = function ({
   return {
     [positionClass.forfeitable ? 'forfeitable' : 'locked']: own,
     transferable: total - own,
-  }
+  } satisfies ClassWeights
 }
 
 const getPayout = ({

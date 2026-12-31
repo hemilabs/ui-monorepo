@@ -99,40 +99,41 @@ const ReviewContent = function ({
 
   const steps: StepPropsWithoutPosition[] = []
 
-  const getInitiateWithdrawStep = (): StepPropsWithoutPosition => ({
-    description: (
-      <ChainLabel
-        active={
-          withdrawal.status === MessageStatus.UNCONFIRMED_L1_TO_L2_MESSAGE
-        }
-        chainId={fromChain.id}
-        label={t('start-on', { networkName: fromChain.name })}
-      />
-    ),
-    explorerChainId: withdrawal.l2ChainId,
-    fees:
-      withdrawGasFees !== undefined
-        ? {
-            amount: formatUnits(
-              withdrawGasFees,
-              fromChain.nativeCurrency.decimals,
-            ),
-            isError: isWithdrawGasFeesError,
-            token: getNativeToken(fromChain.id),
+  const getInitiateWithdrawStep = () =>
+    ({
+      description: (
+        <ChainLabel
+          active={
+            withdrawal.status === MessageStatus.UNCONFIRMED_L1_TO_L2_MESSAGE
           }
-        : undefined,
-    postAction: {
-      description: <EvmWithdrawalWaitTimeToProve withdrawal={withdrawal} />,
-      status: getWithdrawalStatus(),
-    },
-    status:
-      withdrawal.status === MessageStatus.FAILED_L1_TO_L2_MESSAGE
-        ? ProgressStatus.FAILED
-        : withdrawal.status >= MessageStatus.STATE_ROOT_NOT_PUBLISHED
-          ? ProgressStatus.COMPLETED
-          : ProgressStatus.PROGRESS,
-    txHash: withdrawal.transactionHash,
-  })
+          chainId={fromChain.id}
+          label={t('start-on', { networkName: fromChain.name })}
+        />
+      ),
+      explorerChainId: withdrawal.l2ChainId,
+      fees:
+        withdrawGasFees !== undefined
+          ? {
+              amount: formatUnits(
+                withdrawGasFees,
+                fromChain.nativeCurrency.decimals,
+              ),
+              isError: isWithdrawGasFeesError,
+              token: getNativeToken(fromChain.id),
+            }
+          : undefined,
+      postAction: {
+        description: <EvmWithdrawalWaitTimeToProve withdrawal={withdrawal} />,
+        status: getWithdrawalStatus(),
+      },
+      status:
+        withdrawal.status === MessageStatus.FAILED_L1_TO_L2_MESSAGE
+          ? ProgressStatus.FAILED
+          : withdrawal.status >= MessageStatus.STATE_ROOT_NOT_PUBLISHED
+            ? ProgressStatus.COMPLETED
+            : ProgressStatus.PROGRESS,
+      txHash: withdrawal.transactionHash,
+    }) satisfies StepPropsWithoutPosition
 
   const getClaimStatus = function () {
     if (withdrawal.status === MessageStatus.RELAYED) {
@@ -169,62 +170,66 @@ const ReviewContent = function ({
     return map[operationStatus] ?? ProgressStatus.READY
   }
 
-  const getProveStep = (): StepPropsWithoutPosition => ({
-    description: (
-      <ChainLabel
-        active={withdrawal.status === MessageStatus.READY_TO_PROVE}
-        chainId={toChain.id}
-        label={t('prove-on', { networkName: toChain.name })}
-      />
-    ),
-    explorerChainId: withdrawal.l1ChainId,
-    fees:
-      proveWithdrawalTokenGasFees !== BigInt(0)
-        ? {
-            amount: formatUnits(
-              proveWithdrawalTokenGasFees,
-              toChain.nativeCurrency.decimals,
-            ),
-            isError: isProveWithdrawalTokenGasFeesError,
-            token: getNativeToken(toChain.id),
-          }
-        : undefined,
-    postAction: {
-      description: <EvmWithdrawalWaitTimeToFinalize withdrawal={withdrawal} />,
-      status:
-        withdrawal.status >= MessageStatus.READY_FOR_RELAY
-          ? ProgressStatus.COMPLETED
-          : withdrawal.status === MessageStatus.IN_CHALLENGE_PERIOD
-            ? ProgressStatus.PROGRESS
-            : ProgressStatus.NOT_READY,
-    },
-    status: getProveStatus(),
-    txHash: withdrawal.proveTxHash,
-  })
+  const getProveStep = () =>
+    ({
+      description: (
+        <ChainLabel
+          active={withdrawal.status === MessageStatus.READY_TO_PROVE}
+          chainId={toChain.id}
+          label={t('prove-on', { networkName: toChain.name })}
+        />
+      ),
+      explorerChainId: withdrawal.l1ChainId,
+      fees:
+        proveWithdrawalTokenGasFees !== BigInt(0)
+          ? {
+              amount: formatUnits(
+                proveWithdrawalTokenGasFees,
+                toChain.nativeCurrency.decimals,
+              ),
+              isError: isProveWithdrawalTokenGasFeesError,
+              token: getNativeToken(toChain.id),
+            }
+          : undefined,
+      postAction: {
+        description: (
+          <EvmWithdrawalWaitTimeToFinalize withdrawal={withdrawal} />
+        ),
+        status:
+          withdrawal.status >= MessageStatus.READY_FOR_RELAY
+            ? ProgressStatus.COMPLETED
+            : withdrawal.status === MessageStatus.IN_CHALLENGE_PERIOD
+              ? ProgressStatus.PROGRESS
+              : ProgressStatus.NOT_READY,
+      },
+      status: getProveStatus(),
+      txHash: withdrawal.proveTxHash,
+    }) satisfies StepPropsWithoutPosition
 
-  const getClaimStep = (): StepPropsWithoutPosition => ({
-    description: (
-      <ChainLabel
-        active={withdrawal.status === MessageStatus.READY_FOR_RELAY}
-        chainId={toChain.id}
-        label={t('claim-your-funds', { networkName: toChain.name })}
-      />
-    ),
-    explorerChainId: withdrawal.l1ChainId,
-    fees:
-      claimWithdrawalTokenGasFees !== BigInt(0)
-        ? {
-            amount: formatUnits(
-              claimWithdrawalTokenGasFees,
-              toChain.nativeCurrency.decimals,
-            ),
-            isError: isClaimWithdrawalTokenGasFeesError,
-            token: getNativeToken(toChain.id),
-          }
-        : undefined,
-    status: getClaimStatus(),
-    txHash: withdrawal.claimTxHash,
-  })
+  const getClaimStep = () =>
+    ({
+      description: (
+        <ChainLabel
+          active={withdrawal.status === MessageStatus.READY_FOR_RELAY}
+          chainId={toChain.id}
+          label={t('claim-your-funds', { networkName: toChain.name })}
+        />
+      ),
+      explorerChainId: withdrawal.l1ChainId,
+      fees:
+        claimWithdrawalTokenGasFees !== BigInt(0)
+          ? {
+              amount: formatUnits(
+                claimWithdrawalTokenGasFees,
+                toChain.nativeCurrency.decimals,
+              ),
+              isError: isClaimWithdrawalTokenGasFeesError,
+              token: getNativeToken(toChain.id),
+            }
+          : undefined,
+      status: getClaimStatus(),
+      txHash: withdrawal.claimTxHash,
+    }) satisfies StepPropsWithoutPosition
 
   steps.push(getInitiateWithdrawStep())
   steps.push(getProveStep())

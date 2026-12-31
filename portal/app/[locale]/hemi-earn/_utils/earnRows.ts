@@ -16,7 +16,7 @@ import { findVaultByAsset, findVaultByShare } from './vaults'
 export const pickEarnRowAmount = (
   transaction: EarnTransaction,
   { assetToken, shareToken }: { assetToken?: Token; shareToken?: Token },
-): { rawAmount: string; token: Token | undefined } =>
+) =>
   transaction.kind === 'REDEEM'
     ? {
         rawAmount: transaction.amountOut ?? transaction.amountIn,

@@ -30,10 +30,7 @@ const canFinalizeWithdrawal = async function ({
   l1WalletClient,
   l2PublicClient,
   withdrawalTransactionHash,
-}: FinalizeWithdrawalParams): Promise<{
-  canFinalize: boolean
-  reason?: string
-}> {
+}: FinalizeWithdrawalParams) {
   if (!isHash(withdrawalTransactionHash)) {
     return { canFinalize: false, reason: 'invalid withdrawal transaction hash' }
   }

@@ -25,9 +25,9 @@ import { useIsWithdrawing } from '../_hooks/useWithdraw'
 import { useWithdrawPreview } from '../_hooks/useWithdrawPreview'
 import {
   resolveErrorKey,
+  resolveInsufficientNativeFeeError,
   resolvePreviewIssue,
   resolveValidationError,
-  resolveZeroNativeBalanceError,
 } from '../_utils/formState'
 import {
   applyWithdrawSharesGuard,
@@ -178,11 +178,12 @@ export const Withdraw = function ({
   const nativeToken = getNativeToken(selectedAsset.token.chainId) as EvmToken
   const { data: nativeTokenBalance, isLoading: isNativeBalancePending } =
     useNativeBalance(selectedAsset.token.chainId)
-  const zeroBalanceError = resolveZeroNativeBalanceError({
-    nativeBalance: nativeTokenBalance?.value,
-    zeroBalanceMessage: t('common.insufficient-balance', {
+  const nativeFeeError = resolveInsufficientNativeFeeError({
+    message: t('common.insufficient-balance', {
       symbol: nativeToken.symbol,
     }),
+    nativeBalance: nativeTokenBalance?.value,
+    nativeFee: quote?.nativeFee,
   })
 
   const { assetValue, sharesValue } = resolveWithdrawInputValues({
@@ -204,7 +205,7 @@ export const Withdraw = function ({
   const isRunningOperation = useIsWithdrawing(vault.shareAddress)
 
   const handleWithdraw = function () {
-    if (!canWithdraw || !quote || zeroBalanceError || isRunningOperation) {
+    if (!canWithdraw || !quote || nativeFeeError || isRunningOperation) {
       return
     }
     // Nothing clears a finished operation, so a fresh review has to start from a clean one.
@@ -230,11 +231,11 @@ export const Withdraw = function ({
       validInput,
     })
   const effectiveValidationError = resolveValidationError({
+    nativeFeeError,
     previewIssueMessage: previewIssue
       ? t(`hemi-earn.vault.form.${previewIssue}`)
       : undefined,
     validationError,
-    zeroBalanceError,
   })
   const displayedErrorKey = resolveErrorKey(
     walletIsConnected(status),

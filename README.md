@@ -10,6 +10,7 @@ This monorepo uses pnpm workspaces, and contains the following projects:
   - **packages/btc-wallet**: Components for Bitcoin wallet integration (UniSat and OKX are supported).
   - **packages/hemi-tunnel-actions**: Package that contains viem actions to use the Hemi tunnel.
   - **packages/hemi-viem-stake-actions**: Package that contains viem actions to use the Hemi Stake.
+  - **packages/sentry-privacy**: Sentry privacy settings and identifier redaction.
   - **packages/ve-hemi-actions**: Package that contains functions needed to interact with the staking contract veHEMI.
   - **packages/ve-hemi-epoch-rewards**: Package that contains viem actions to read and claim veHEMI rewards from the epoch rewards contract.
   - **packages/ve-hemi-rewards**: Package that contains functions needed to interact with the veHEMI rewards system.

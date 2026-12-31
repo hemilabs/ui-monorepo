@@ -11,7 +11,7 @@ export const NotFound = function () {
   return (
     <div className="flex h-full">
       <Image
-        alt="404"
+        alt=""
         className="absolute inset-0 -top-64 m-auto w-72 md:w-fit"
         {...error404}
       />

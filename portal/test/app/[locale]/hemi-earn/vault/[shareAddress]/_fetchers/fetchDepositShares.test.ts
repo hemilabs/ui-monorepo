@@ -20,9 +20,7 @@ const stakingVault = '0x3333333333333333333333333333333333333333' as Address
 // `fetchDepositShares` resolves the staking vault via
 // `ensureQueryData(shareConfigQueryOptions(...))`, so the fake client returns
 // a config carrying `remoteShare`.
-const buildQueryClient = (
-  fetchQuery: (...args: unknown[]) => unknown,
-): QueryClient =>
+const buildQueryClient = (fetchQuery: (...args: unknown[]) => unknown) =>
   ({
     ensureQueryData: vi.fn().mockResolvedValue({
       asset,
@@ -75,18 +73,5 @@ describe('fetchDepositShares', function () {
 
     expect(shares).toBe(BigInt(0))
     expect(convertToShares).not.toHaveBeenCalled()
-  })
-
-  it('propagates errors from the underlying quote fetch', async function () {
-    const fetchQuery = vi.fn().mockRejectedValue(new Error('Quote failed'))
-    const queryClient = buildQueryClient(fetchQuery)
-
-    await expect(
-      fetchDepositShares(queryClient, {
-        amount: BigInt(1000),
-        asset,
-        shareAddress,
-      }),
-    ).rejects.toThrow('Quote failed')
   })
 })

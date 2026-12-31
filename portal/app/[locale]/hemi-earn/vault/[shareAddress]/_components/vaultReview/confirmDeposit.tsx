@@ -1,7 +1,7 @@
 import { Button } from 'components/button'
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
 import { Tooltip } from 'components/tooltip'
-import { type FormEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { getExtraApprovalAmount } from 'utils/approval'
 import { parseTokenUnits } from 'utils/token'
@@ -9,11 +9,12 @@ import { parseTokenUnits } from 'utils/token'
 import { applySlippage } from '../../../../_constants/slippage'
 import { useCanDeposit } from '../../../../_hooks/useCanDeposit'
 import { useRefreshTermsStep } from '../../../../_hooks/useRefreshTermsStep'
-import { depositBlockMessageKey } from '../../../../_utils/depositGate'
+import { depositBlockReasons } from '../../../../_utils/depositGate'
 import { percentToBps } from '../../../../_utils/slippage'
 import { useVaultForm } from '../../_context/vaultFormContext'
 import { useDeposit } from '../../_hooks/useDeposit'
 import { useDepositShares } from '../../_hooks/useDepositShares'
+import { useInsufficientNativeFeeError } from '../../_hooks/useInsufficientNativeFeeError'
 import { useQuoteDeposit } from '../../_hooks/useQuoteDeposit'
 import { useSlippage } from '../../_hooks/useSlippage'
 import { type DepositOperationRunning } from '../../_types/operations'
@@ -49,12 +50,16 @@ export const ConfirmDeposit = function () {
   } = useVaultForm()
 
   const t = useTranslations()
-  const depositGate = useCanDeposit(vault)
   const refreshTermsStep = useRefreshTermsStep()
 
+  const amount = parseTokenUnits(input, selectedAsset.token)
+  const depositGate = useCanDeposit({
+    amount,
+    asset: selectedAsset.address,
+    vault: { status: 'success', vault },
+  })
   const slippage = useSlippage('deposit')
   const slippageBps = percentToBps(slippage)
-  const amount = parseTokenUnits(input, selectedAsset.token)
   const { data: quote } = useQuoteDeposit({
     amount,
     asset: selectedAsset.address,
@@ -111,23 +116,38 @@ export const ConfirmDeposit = function () {
   const isApproving = operationRunning === 'approving'
   const isDepositing = operationRunning === 'depositing'
   const isRetry = depositOperation !== undefined
+  const nativeFeeError = useInsufficientNativeFeeError({
+    chainId: selectedAsset.token.chainId,
+    nativeFee: quote?.nativeFee,
+  })
+  const canSubmit =
+    depositGate.kind === 'allowed' &&
+    !!quote &&
+    !!shares &&
+    shares > BigInt(0) &&
+    !nativeFeeError
 
-  const handleSubmit = async function (e: FormEvent) {
+  const getLabel = function () {
+    if (isApproving || isDepositing || !nativeFeeError) {
+      return t(getLabelKey({ isApproving, isDepositing, isRetry }))
+    }
+    return nativeFeeError
+  }
+
+  const handleSubmit = async function (e: SubmitEvent) {
     e.preventDefault()
-    if (
-      isApproving ||
-      isDepositing ||
-      !depositGate.canDeposit ||
-      !quote ||
-      !shares ||
-      shares <= BigInt(0)
-    )
-      return
+    if (isApproving || isDepositing || !canSubmit) return
 
     setOperationRunning('depositing')
-    if ((await refreshTermsStep()) !== 'accepted') {
+    if ((await refreshTermsStep().catch(() => undefined)) !== 'accepted') {
       setOperationRunning('idle')
       return
+    }
+    if (depositOperation) {
+      updateDepositOperation({
+        failureReason: undefined,
+        status: depositOperation.status,
+      })
     }
     runDeposit(undefined, {
       onError: () => setOperationRunning('idle'),
@@ -142,25 +162,19 @@ export const ConfirmDeposit = function () {
       <SubmitWhenConnected
         submitButton={
           <Tooltip
-            disabled={depositGate.canDeposit}
+            disabled={depositGate.kind === 'allowed'}
             text={
-              depositGate.reason &&
-              t(depositBlockMessageKey(depositGate.reason))
+              depositGate.kind === 'blocked'
+                ? t(depositBlockReasons[depositGate.reason].messageKey)
+                : undefined
             }
             variant="simple"
           >
             <Button
-              disabled={
-                !depositGate.canDeposit ||
-                isApproving ||
-                isDepositing ||
-                !quote ||
-                !shares ||
-                shares <= BigInt(0)
-              }
+              disabled={isApproving || isDepositing || !canSubmit}
               size="small"
             >
-              {t(getLabelKey({ isApproving, isDepositing, isRetry }))}
+              {getLabel()}
             </Button>
           </Tooltip>
         }

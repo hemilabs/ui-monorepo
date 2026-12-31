@@ -7,7 +7,6 @@ import { EventEmitter } from 'events'
 import { useHemiWalletClient } from 'hooks/useHemiClient'
 import { useUmami } from 'hooks/useUmami'
 import {
-  type StakingDashboardOperation,
   StakingDashboardStatus,
   type StakingDashboardToken,
 } from 'types/stakingDashboard'
@@ -15,18 +14,27 @@ import { AutoRelockEvents } from 've-hemi-actions'
 import { toggleAutoRelock } from 've-hemi-actions/actions'
 import { useAccount } from 'wagmi'
 
+import { useStakingDashboard } from '../_context/stakingDashboardContext'
+
 import { getPositionDelegationDetailsQueryKey } from './usePositionDelegationDetails'
+import {
+  getPositionOperationMutationKey,
+  isOperatingPosition,
+} from './usePositionOperation'
 import { getPositionsVotingPowerSumQueryKeyPrefix } from './usePositionsVotingPowerSum'
 import { getPositionWeightQueryKeyPrefix } from './usePositionWeight'
+import { type BoundStakingDashboardOperation } from './useStakingDashboardState'
 import { getStakingPositionsQueryKey } from './useStakingPositions'
 import { getTotalVotingPowerQueryKey } from './useTotalVotingPower'
 
 type UseToggleAutoRelock = {
   enable: boolean
-  on?: (emitter: EventEmitter<AutoRelockEvents>) => void
+  on?: (
+    emitter: EventEmitter<AutoRelockEvents>,
+    operation: BoundStakingDashboardOperation,
+  ) => void
   token: StakingDashboardToken
   tokenId: bigint
-  updateStakingDashboardOperation: (payload?: StakingDashboardOperation) => void
 }
 
 export const useToggleAutoRelock = function ({
@@ -34,8 +42,8 @@ export const useToggleAutoRelock = function ({
   on,
   token,
   tokenId,
-  updateStakingDashboardOperation,
 }: UseToggleAutoRelock) {
+  const { bindStakingDashboardOperation } = useStakingDashboard()
   const { track } = useUmami()
   const { address } = useAccount()
   const queryClient = useQueryClient()
@@ -56,8 +64,10 @@ export const useToggleAutoRelock = function ({
 
   const { hemiWalletClient } = useHemiWalletClient()
 
-  return useMutation({
-    mutationFn: async function runToggleAutoRelock() {
+  const mutation = useMutation({
+    mutationFn: async function runToggleAutoRelock(
+      operation: BoundStakingDashboardOperation,
+    ) {
       if (!featureFlags.enableHemiStakeAutoRelock) {
         throw new Error('Auto-relock is not enabled')
       }
@@ -68,7 +78,7 @@ export const useToggleAutoRelock = function ({
         throw new Error('No account connected')
       }
 
-      updateStakingDashboardOperation({
+      operation.update({
         status: StakingDashboardStatus.STAKE_TX_PENDING,
         transactionHash: undefined,
       })
@@ -81,7 +91,7 @@ export const useToggleAutoRelock = function ({
       })
 
       emitter.on('user-signed-auto-relock', function (transactionHash) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_PENDING,
           transactionHash,
         })
@@ -89,28 +99,28 @@ export const useToggleAutoRelock = function ({
         track?.('hemi stake - signed auto relock')
       })
       emitter.on('auto-relock-failed-validation', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - auto relock failed validation')
       })
       emitter.on('user-signing-auto-relock-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - signing auto relock error')
       })
       emitter.on('auto-relock-failed', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - auto relock failed')
       })
       emitter.on('auto-relock-transaction-succeeded', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_CONFIRMED,
         })
 
@@ -119,7 +129,7 @@ export const useToggleAutoRelock = function ({
         track?.('hemi stake - auto relock success')
       })
       emitter.on('auto-relock-transaction-reverted', function (receipt) {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
@@ -128,19 +138,23 @@ export const useToggleAutoRelock = function ({
         track?.('hemi stake - auto relock reverted')
       })
       emitter.on('unexpected-error', function () {
-        updateStakingDashboardOperation({
+        operation.update({
           status: StakingDashboardStatus.STAKE_TX_FAILED,
         })
 
         track?.('hemi stake - unexpected error')
       })
 
-      on?.(emitter)
+      on?.(emitter, operation)
 
       return promise
     },
-    onError() {
-      updateStakingDashboardOperation({
+    mutationKey: getPositionOperationMutationKey({
+      chainId: token.chainId,
+      tokenId,
+    }),
+    onError(_, operation) {
+      operation.update({
         status: StakingDashboardStatus.STAKE_TX_FAILED,
       })
     },
@@ -179,4 +193,17 @@ export const useToggleAutoRelock = function ({
       }
     },
   })
+
+  return {
+    ...mutation,
+    mutate(options?: Parameters<typeof mutation.mutate>[1]) {
+      if (
+        isOperatingPosition(queryClient, { chainId: token.chainId, tokenId })
+      ) {
+        return false
+      }
+      mutation.mutate(bindStakingDashboardOperation(), options)
+      return true
+    },
+  }
 }

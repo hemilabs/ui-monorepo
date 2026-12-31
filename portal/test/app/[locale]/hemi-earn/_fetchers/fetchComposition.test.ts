@@ -29,7 +29,7 @@ const stakingVault = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' as Address
 const tokenA = '0x1111111111111111111111111111111111111111' as Address
 const tokenB = '0x2222222222222222222222222222222222222222' as Address
 
-const makeToken = (address: Address, symbol: string): Token => ({
+const makeToken = (address: Address, symbol: string) => ({
   address,
   chainId: mainnet.id,
   decimals: 6,

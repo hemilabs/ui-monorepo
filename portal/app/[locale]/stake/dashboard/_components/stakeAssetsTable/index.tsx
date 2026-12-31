@@ -56,50 +56,51 @@ type StakeColumnsProps = {
   t: ReturnType<typeof useTranslations<'stake-page'>>
 }
 
-const stakeColumns = ({ t }: StakeColumnsProps): ColumnDef<StakeToken>[] => [
-  {
-    cell: ({ row }) => (
-      <div className="flex items-center space-x-2">
-        <ProtocolImage protocol={row.original.extensions.protocol} />
-      </div>
-    ),
-    header: () => <Header text={t('protocol')} />,
-    id: 'protocol',
-    meta: { className: 'justify-start flex-grow-0', width: 150 },
-  },
-  {
-    cell: ({ row }) => (
-      <div className="flex items-center justify-center space-x-2">
-        <TokenLogo size="small" token={row.original} />
-        <span className="text-neutral-950">{row.original.symbol}</span>
-      </div>
-    ),
-    header: () => <Header text={t('asset')} />,
-    id: 'asset',
-    meta: { className: 'justify-start flex-grow-0', width: 120 },
-  },
-  {
-    cell: ({ row }) => (
-      <TokenBalance
-        balance={<StakedBalance token={row.original} />}
-        balanceUsd={<StakedBalanceUsd token={row.original} />}
-      />
-    ),
-    header: () => <Header text={t('dashboard.staked')} />,
-    id: 'staked',
-    meta: { className: 'justify-start flex-grow-0', width: 100 },
-  },
-  {
-    cell: ({ row }) => (
-      <div className="max-w-24">
-        <CallToAction stake={row.original} />
-      </div>
-    ),
-    header: () => <Header text={t('action')} />,
-    id: 'action',
-    meta: { className: 'justify-start lg:justify-end', width: 100 },
-  },
-]
+const stakeColumns = ({ t }: StakeColumnsProps) =>
+  [
+    {
+      cell: ({ row }) => (
+        <div className="flex items-center space-x-2">
+          <ProtocolImage protocol={row.original.extensions.protocol} />
+        </div>
+      ),
+      header: () => <Header text={t('protocol')} />,
+      id: 'protocol',
+      meta: { className: 'justify-start flex-grow-0', width: 150 },
+    },
+    {
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center space-x-2">
+          <TokenLogo size="small" token={row.original} />
+          <span className="text-neutral-950">{row.original.symbol}</span>
+        </div>
+      ),
+      header: () => <Header text={t('asset')} />,
+      id: 'asset',
+      meta: { className: 'justify-start flex-grow-0', width: 120 },
+    },
+    {
+      cell: ({ row }) => (
+        <TokenBalance
+          balance={<StakedBalance token={row.original} />}
+          balanceUsd={<StakedBalanceUsd token={row.original} />}
+        />
+      ),
+      header: () => <Header text={t('dashboard.staked')} />,
+      id: 'staked',
+      meta: { className: 'justify-start flex-grow-0', width: 100 },
+    },
+    {
+      cell: ({ row }) => (
+        <div className="max-w-24">
+          <CallToAction stake={row.original} />
+        </div>
+      ),
+      header: () => <Header text={t('action')} />,
+      id: 'action',
+      meta: { className: 'justify-start lg:justify-end', width: 100 },
+    },
+  ] satisfies ColumnDef<StakeToken>[]
 
 export const StakeAssetsTable = function () {
   const t = useTranslations('stake-page')

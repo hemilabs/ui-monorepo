@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   computeIsLoading,
   resolveErrorKey,
+  resolveInsufficientNativeFeeError,
   resolvePreviewIssue,
   resolveValidationError,
-  resolveZeroNativeBalanceError,
 } from '../../../../../../../app/[locale]/hemi-earn/vault/[shareAddress]/_utils/formState'
 
 describe('resolvePreviewIssue', function () {
@@ -132,43 +132,73 @@ describe('computeIsLoading', function () {
   })
 })
 
-describe('resolveZeroNativeBalanceError', function () {
+describe('resolveInsufficientNativeFeeError', function () {
   const base = {
-    nativeBalance: BigInt(1),
-    zeroBalanceMessage: 'no-eth',
+    message: 'no-eth',
+    nativeBalance: BigInt(100),
+    nativeFee: BigInt(100),
   }
 
-  it('returns the message when the wallet holds no native token', function () {
+  it('returns the message when the balance is below the cross-chain fee', function () {
     expect(
-      resolveZeroNativeBalanceError({ ...base, nativeBalance: BigInt(0) }),
+      resolveInsufficientNativeFeeError({ ...base, nativeBalance: BigInt(99) }),
     ).toBe('no-eth')
   })
 
-  it('does not block any positive balance, however small', function () {
-    expect(resolveZeroNativeBalanceError(base)).toBeUndefined()
+  it('does not block a balance that exactly covers the fee', function () {
+    expect(resolveInsufficientNativeFeeError(base)).toBeUndefined()
+  })
+
+  it('does not block a balance above the fee', function () {
+    expect(
+      resolveInsufficientNativeFeeError({
+        ...base,
+        nativeBalance: BigInt(101),
+      }),
+    ).toBeUndefined()
+  })
+
+  it('returns the message for an empty wallet before the fee is quoted', function () {
+    expect(
+      resolveInsufficientNativeFeeError({
+        ...base,
+        nativeBalance: BigInt(0),
+        nativeFee: undefined,
+      }),
+    ).toBe('no-eth')
+  })
+
+  it('does not block a positive balance while the fee is not quoted yet', function () {
+    expect(
+      resolveInsufficientNativeFeeError({
+        ...base,
+        nativeBalance: BigInt(1),
+        nativeFee: undefined,
+      }),
+    ).toBeUndefined()
   })
 
   it('does not block while the balance is unknown', function () {
     expect(
-      resolveZeroNativeBalanceError({ ...base, nativeBalance: undefined }),
+      resolveInsufficientNativeFeeError({ ...base, nativeBalance: undefined }),
     ).toBeUndefined()
   })
 })
 
 describe('resolveValidationError', function () {
   const base = {
+    nativeFeeError: undefined,
     previewIssueMessage: undefined,
     validationError: undefined,
-    zeroBalanceError: undefined,
   }
 
   it('returns the previewIssueMessage when set', function () {
     expect(
       resolveValidationError({
         ...base,
+        nativeFeeError: 'no-eth',
         previewIssueMessage: 'preview-msg',
         validationError: 'validation-msg',
-        zeroBalanceError: 'no-eth',
       }),
     ).toBe('preview-msg')
   })
@@ -177,16 +207,16 @@ describe('resolveValidationError', function () {
     expect(
       resolveValidationError({
         ...base,
+        nativeFeeError: 'no-eth',
         validationError: 'validation-msg',
-        zeroBalanceError: 'no-eth',
       }),
     ).toBe('validation-msg')
   })
 
-  it('falls back to the zeroBalanceError last', function () {
-    expect(
-      resolveValidationError({ ...base, zeroBalanceError: 'no-eth' }),
-    ).toBe('no-eth')
+  it('falls back to the nativeFeeError last', function () {
+    expect(resolveValidationError({ ...base, nativeFeeError: 'no-eth' })).toBe(
+      'no-eth',
+    )
   })
 
   it('returns undefined when all are undefined', function () {

@@ -24,12 +24,7 @@ export type BtcWalletData = {
   name: string
 }
 
-type AllWallets = {
-  btcWallets: BtcWalletData[]
-  evmWallets: EvmWalletData[]
-}
-
-export function useAllWallets(): AllWallets {
+export function useAllWallets() {
   const { connectors: evmConnectors } = useConnect()
   const { connectors: btcConnectors } = useBtcConfig()
 

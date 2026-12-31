@@ -209,7 +209,7 @@ describe('getSupplyHistory', function () {
     expect(getPriceHistory).toHaveBeenCalledWith('HEMI')
   })
 
-  it('requires a Base read, except before HEMI existed on Base', async function () {
+  it('queries complete snapshots', async function () {
     requestHemiSupply.mockResolvedValue({
       data: { DailySupplySnapshot: [row] },
     })
@@ -218,8 +218,7 @@ describe('getSupplyHistory', function () {
     await getSupplyHistory('1m')
 
     const [{ query }] = requestHemiSupply.mock.calls[0]
-    expect(query).toContain('baseBlock: { _is_null: false }')
-    expect(query).toContain('date: { _lt: "2025-12-29" }')
+    expect(query).toContain('complete: { _eq: true }')
   })
 
   it('rejects a period it does not know', async function () {
@@ -261,7 +260,7 @@ describe('getCirculatingSupply', function () {
     expect(await getCirculatingSupply()).toBe('-948.000000000000000000')
   })
 
-  it('requires a Base read, except before HEMI existed on Base', async function () {
+  it('queries complete snapshots', async function () {
     requestHemiSupply.mockResolvedValue({
       data: { DailySupplySnapshot: [row] },
     })
@@ -270,8 +269,19 @@ describe('getCirculatingSupply', function () {
     await getCirculatingSupply()
 
     const [{ query }] = requestHemiSupply.mock.calls[0]
-    expect(query).toContain('baseBlock: { _is_null: false }')
-    expect(query).toContain('date: { _lt: "2025-12-29" }')
+    expect(query).toContain('complete: { _eq: true }')
+  })
+
+  it('propagates upstream errors', async function () {
+    requestHemiSupply.mockResolvedValue({
+      errors: [{ message: 'validation failed for another field' }],
+    })
+    const { getCirculatingSupply } = createIndexer('0', 50)
+
+    await expect(getCirculatingSupply()).rejects.toThrow(
+      'validation failed for another field',
+    )
+    expect(requestHemiSupply).toHaveBeenCalledTimes(1)
   })
 
   it('fails when the indexer has no day that every chain has reached', async function () {

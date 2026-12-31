@@ -1,4 +1,5 @@
 import { ErrorBoundary } from 'components/errorBoundary'
+import { CollectRewardsOperationProvider } from 'context/collectRewardsOperationContext'
 import { ConnectWalletDrawerProvider } from 'context/connectWalletDrawerContext'
 import { TunnelHistoryProvider } from 'context/tunnelHistoryContext'
 import { WalletsContext } from 'context/walletsContext'
@@ -30,28 +31,30 @@ const Shell = function ({ locale }: { locale: Locale }) {
     <IntlProvider locale={locale} messages={messages}>
       <DocumentTitleProvider defaultTitle={messages.metadata.title}>
         <SkeletonTheme baseColor="#E5E5E5" highlightColor="#FAFAFA">
-          <WalletsContext locale={locale}>
+          <WalletsContext>
             <ConnectWalletDrawerProvider>
               <Analytics>
                 <TunnelHistoryProvider>
-                  <div className="flex h-dvh flex-nowrap justify-stretch bg-white">
-                    <div className="max-xl:hidden">
-                      <NavbarDesktop />
-                    </div>
-                    <AppLayout>
-                      <ErrorBoundary
-                        fallback={({ reset }) => <RouteError reset={reset} />}
-                      >
-                        {/* Last resort Suspense wrapper usage.
+                  <CollectRewardsOperationProvider>
+                    <div className="flex h-dvh flex-nowrap justify-stretch bg-white">
+                      <div className="max-xl:hidden">
+                        <NavbarDesktop />
+                      </div>
+                      <AppLayout>
+                        <ErrorBoundary
+                          fallback={({ reset }) => <RouteError reset={reset} />}
+                        >
+                          {/* Last resort Suspense wrapper usage.
                       Ideally, Suspense wrappers should be added where needed in each page */}
-                        <Suspense>
-                          <Outlet />
-                        </Suspense>
-                      </ErrorBoundary>
-                      <AppOverlays />
-                      <Workers />
-                    </AppLayout>
-                  </div>
+                          <Suspense>
+                            <Outlet />
+                          </Suspense>
+                        </ErrorBoundary>
+                        <AppOverlays />
+                        <Workers />
+                      </AppLayout>
+                    </div>
+                  </CollectRewardsOperationProvider>
                 </TunnelHistoryProvider>
               </Analytics>
             </ConnectWalletDrawerProvider>

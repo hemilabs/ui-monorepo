@@ -9,6 +9,8 @@ import { Hash } from 'viem'
 
 import { analyzeBitcoinWithdrawalPolling } from './pollings/analyzeBitcoinWithdrawalPolling'
 
+const debug = debugConstructor('watch-bitcoin-withdrawals-worker')
+
 type WatchBtcWithdrawal = {
   focusedWithdrawalHash?: Hash
   type: 'watch-btc-withdrawal'
@@ -56,7 +58,17 @@ function watchWithdrawal({
   })
 
   return hemiQueue.add(
-    () => watchBitcoinWithdrawal(withdrawal).then(postUpdates(withdrawal)),
+    () =>
+      watchBitcoinWithdrawal(withdrawal)
+        .then(postUpdates(withdrawal))
+        .catch(function (error) {
+          debug(
+            'Polling failed for withdrawal %s: %O',
+            withdrawal.transactionHash,
+            error,
+          )
+          postUpdates(withdrawal)()
+        }),
     {
       priority,
     },

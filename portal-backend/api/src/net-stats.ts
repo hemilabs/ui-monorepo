@@ -16,7 +16,7 @@ async function getTotalTransactions() {
 
 export type NetStatsOptions = { hemi: string }
 
-function createNetStats(rpcUrl: NetStatsOptions) {
+export function createNetStats(rpcUrl: NetStatsOptions) {
   async function getNetStats() {
     const [blockNumber, totalTransactions] = await Promise.all([
       getBlockNumber(rpcUrl.hemi),
@@ -33,5 +33,3 @@ function createNetStats(rpcUrl: NetStatsOptions) {
     getNetStats,
   }
 }
-
-export { createNetStats }

@@ -1,5 +1,5 @@
+import { SubLogoTooltip } from 'app/[locale]/hemi-stake/_components/subLogoTooltip'
 import { DisplayAmount } from 'components/displayAmount'
-import { SubLogoTooltip } from 'components/subLogoTooltip'
 import { TokenLogo } from 'components/tokenLogo'
 import { TxLink } from 'components/txLink'
 import { useHemiToken } from 'hooks/useHemiToken'
@@ -41,14 +41,14 @@ export const Amount = function ({ operation }: Props) {
   }
 
   return (
-    <div className="flex items-center gap-x-5 text-neutral-950">
+    <div className="flex items-center gap-x-2 text-neutral-950">
       <SubLogoTooltip tooltipText={delegationTooltip}>
         <div className="relative inline-flex items-center justify-center">
           <TokenLogo size="medium" token={token} version="L1" />
         </div>
       </SubLogoTooltip>
       <div className="flex flex-col">
-        <div className="flex items-center gap-x-1.5">
+        <div className="flex items-center gap-x-1">
           <DisplayAmount
             amount={formatUnits(BigInt(amount), token.decimals)}
             logoVersion="L1"

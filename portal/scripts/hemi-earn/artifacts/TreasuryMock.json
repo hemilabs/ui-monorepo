@@ -1,0 +1,105 @@
+{
+  "abi": [
+    {
+      "type": "function",
+      "name": "setTokenConfig",
+      "inputs": [
+        {
+          "name": "token_",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "vault_",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "oracle_",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "stalePeriod_",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "depositActive_",
+          "type": "bool",
+          "internalType": "bool"
+        },
+        {
+          "name": "withdrawActive_",
+          "type": "bool",
+          "internalType": "bool"
+        },
+        {
+          "name": "decimals_",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "tokenConfig",
+      "inputs": [
+        {
+          "name": "token_",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vault",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "oracle",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "stalePeriod",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "depositActive",
+          "type": "bool",
+          "internalType": "bool"
+        },
+        {
+          "name": "withdrawActive",
+          "type": "bool",
+          "internalType": "bool"
+        },
+        {
+          "name": "decimals",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "whitelistedTokens",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address[]",
+          "internalType": "address[]"
+        }
+      ],
+      "stateMutability": "view"
+    }
+  ],
+  "bytecode": "0x6080806040523460155761040f908161001a8239f35b5f80fdfe6080806040526004361015610012575f80fd5b5f3560e01c9081635e1762a0146102d157508063e1804fcf146100f85763fe136c4e1461003d575f80fd5b346100f45760203660031901126100f4576001600160a01b0361005e6103a7565b165f52600160205260c060405f2060a06040519161007b836103bd565b600180831b0381541692838152600180841b0360018301541691826020830152600360028201549182604085015201549260ff841615159283606082015260ff808660081c1615159586608084015260101c169586910152604051958652602086015260408501526060840152608083015260a0820152f35b5f80fd5b346100f45760e03660031901126100f4576101116103a7565b6024356001600160a01b03811691908290036100f4576044356001600160a01b03811692908390036100f457608435918215158093036100f45760a435908115158092036100f45760c4359260ff84168094036100f45760039160405191610178836103bd565b825260208083019788526064356040808501918252606085019889526080850196875260a085019788526001600160a01b039384165f8181526001808652838220975188546001600160a01b03199081169189169190911789559c519088018054909d16961695909517909a55905160028086019190915597519490930180549551965162ffffff1990961660ff95151586161796151560081b61ff00169690961760109590951b62ff000016949094179094559390915291902054161561023c57005b5f818152600260205260408120805460ff1916600117905554680100000000000000008110156102bd5760018101805f558110156102a9577f290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e5630180546001600160a01b0319169091179055005b634e487b7160e01b5f52603260045260245ffd5b634e487b7160e01b5f52604160045260245ffd5b346100f4575f3660031901126100f4575f548082526020820180915f80527f290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563905f5b81811061038857505050829003601f01601f1916820167ffffffffffffffff8111838210176102bd5760408181526020808352845190830181905291928392918301915f5b818110610366575050500390f35b82516001600160a01b0316845285945060209384019390920191600101610358565b82546001600160a01b0316845260209093019260019283019201610313565b600435906001600160a01b03821682036100f457565b60c0810190811067ffffffffffffffff8211176102bd5760405256fea2646970667358221220ad484bc93ccafb0d6a7c28b6a4048bdb187a4c3a5a39bb823b8b7b7e259fc12f64736f6c634300081d0033"
+}

@@ -48,7 +48,7 @@ const getSubgraphUrl = function ({
   return `${subgraphConfig.apiUrl}/subgraphs/id/${subgraphId}`
 }
 
-const request = <TResponse>(url: string, schema: Schema): Promise<TResponse> =>
+const request = <TResponse>(url: string, schema: Schema) =>
   postJson(url, schema, {
     headers: {
       ...(subgraphConfig.apiKey && {
@@ -658,9 +658,7 @@ export const getLockStats = function () {
 // Envio HyperIndex uses Bearer-token auth. Header is only added when an
 // API key is configured so local dev against an unauthenticated indexer
 // (Hasura at `localhost:8080`) keeps working.
-export function requestHemiSupply<TResponse>(
-  schema: Schema,
-): Promise<TResponse> {
+export function requestHemiSupply<TResponse>(schema: Schema) {
   const { apiKey, apiUrl } = subgraphConfig.hemiSupply
   if (!apiUrl) {
     throw new UpstreamGraphQLError(

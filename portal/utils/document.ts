@@ -3,5 +3,5 @@ export const getPortalContainer = () =>
     ? document.getElementById('app-layout-container') || document.body
     : null
 
-export const getDrawerPortalContainer = (): HTMLElement | null =>
+export const getDrawerPortalContainer = () =>
   typeof document !== 'undefined' ? document.body : null

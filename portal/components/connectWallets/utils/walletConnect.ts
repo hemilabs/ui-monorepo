@@ -1,6 +1,6 @@
 import { type Connector } from 'wagmi'
 
-export const getWalletConnectUri = (connector: Connector): Promise<string> =>
+export const getWalletConnectUri = (connector: Connector) =>
   new Promise(function (resolve) {
     connector
       .getProvider()
@@ -22,4 +22,4 @@ export const getWalletConnectUri = (connector: Connector): Promise<string> =>
       .catch(function () {
         resolve('')
       })
-  })
+  }) satisfies Promise<string>

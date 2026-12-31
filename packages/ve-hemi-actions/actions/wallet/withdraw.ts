@@ -28,10 +28,7 @@ const canRunWithdraw = async function ({
   autoRelockSupported: boolean
   tokenId: bigint
   walletClient: WalletClient
-}): Promise<{
-  canWithdraw: boolean
-  reason?: string
-}> {
+}) {
   if (!walletClient.chain) {
     return {
       canWithdraw: false,

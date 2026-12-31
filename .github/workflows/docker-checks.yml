@@ -3,10 +3,11 @@ name: Docker Checks
 on:
   pull_request:
     paths:
-      # portal-backend/api bundles these workspace packages into its image via
-      # `pnpm deploy`, so changes to them must re-run its checks. Ideally this
-      # would be dependency-aware via `pnpm --filter "...[ref]"`, but that needs
-      # a dynamic-matrix rework — tracked for a future PR/issue.
+      # The API and both crons bundle sentry-privacy via `pnpm deploy`; the
+      # API also bundles the ve-hemi packages. Changes must re-run image checks.
+      # Ideally this would be dependency-aware via `pnpm --filter "...[ref]"`,
+      # but that needs a dynamic-matrix rework — tracked for a future PR/issue.
+      - 'packages/sentry-privacy/**'
       - 'packages/ve-hemi-actions/**'
       - 'packages/ve-hemi-epoch-rewards/**'
       - 'pnpm-lock.yaml'
@@ -14,6 +15,7 @@ on:
       - 'vex.json'
   push:
     paths:
+      - 'packages/sentry-privacy/**'
       - 'packages/ve-hemi-actions/**'
       - 'packages/ve-hemi-epoch-rewards/**'
       - 'pnpm-lock.yaml'

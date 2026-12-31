@@ -3,8 +3,10 @@ import { hemiEarnRouterAddress } from '@vetro-protocol/hemi-earn'
 import { SetMaxEvmBalance } from 'components/setMaxBalance'
 import { TokenInput } from 'components/tokenInput'
 import { TokenInputBalance } from 'components/tokenInput/balance'
+import { TokenInputError } from 'components/tokenInput/error'
 import { WarningBox } from 'components/warningBox'
 import { useTokenBalance } from 'hooks/useBalance'
+import { useId } from 'react'
 import { type EvmToken } from 'types/token'
 import { useTranslations } from 'use-intl'
 import { getExtraApprovalAmount } from 'utils/approval'
@@ -17,6 +19,11 @@ import { useAccount as useEvmAccount } from 'wagmi'
 import { RenderEarnFiatBalance } from '../../../_components/earnFiatBalance'
 import { useCanDeposit } from '../../../_hooks/useCanDeposit'
 import { useIsCooldownEligible } from '../../../_hooks/useIsCooldownEligible'
+import {
+  depositBlockReasons,
+  type DepositBlockReason,
+  type DepositGate,
+} from '../../../_utils/depositGate'
 import { percentToBps } from '../../../_utils/slippage'
 import { useVaultForm } from '../_context/vaultFormContext'
 import { useIsDepositing } from '../_hooks/useDeposit'
@@ -27,9 +34,9 @@ import { useVetroFee } from '../_hooks/useVetroFee'
 import {
   computeIsLoading,
   resolveErrorKey,
+  resolveInsufficientNativeFeeError,
   resolvePreviewIssue,
   resolveValidationError,
-  resolveZeroNativeBalanceError,
 } from '../_utils/formState'
 
 import { AdvancedSettings } from './advancedSettings'
@@ -39,6 +46,12 @@ import { VaultFormLayout } from './form'
 import { OperationBelowForm } from './operationBelowForm'
 import { SubmitDeposit } from './submitDeposit'
 import { VaultFormContent } from './vaultFormContent'
+
+const shouldShowBlockedDeposit = (reason: DepositBlockReason) =>
+  depositBlockReasons[reason].blocksForm
+
+const isAmountInvalid = (gate: DepositGate) =>
+  gate.kind === 'blocked' && depositBlockReasons[gate.reason].marksAmount
 
 type Props = {
   onSwitchToWithdraw: VoidFunction
@@ -57,9 +70,18 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
   } = useVaultForm()
 
   const { address, status } = useEvmAccount()
-  const depositGate = useCanDeposit(vault)
+  const errorId = useId()
 
   const amount = parseTokenUnits(input, selectedAsset.token)
+  const depositGate = useCanDeposit({
+    amount,
+    asset: selectedAsset.address,
+    vault: { status: 'success', vault },
+  })
+  const gateMessage =
+    depositGate.kind === 'blocked'
+      ? t(depositBlockReasons[depositGate.reason].messageKey)
+      : undefined
   const slippage = useSlippage('deposit')
   const slippageBps = percentToBps(slippage)
   const extraApprovalAmount = getExtraApprovalAmount(amount, approveExtraAmount)
@@ -122,11 +144,12 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
   const nativeToken = getNativeToken(selectedAsset.token.chainId) as EvmToken
   const { data: nativeTokenBalance, isLoading: isNativeBalancePending } =
     useNativeBalance(selectedAsset.token.chainId)
-  const zeroBalanceError = resolveZeroNativeBalanceError({
-    nativeBalance: nativeTokenBalance?.value,
-    zeroBalanceMessage: t('common.insufficient-balance', {
+  const nativeFeeError = resolveInsufficientNativeFeeError({
+    message: t('common.insufficient-balance', {
       symbol: nativeToken.symbol,
     }),
+    nativeBalance: nativeTokenBalance?.value,
+    nativeFee: quote?.nativeFee,
   })
 
   const { setDrawerQueryString } = useDrawerQueryString()
@@ -134,10 +157,10 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
 
   const handleDeposit = function () {
     if (
-      !depositGate.canDeposit ||
+      depositGate.kind !== 'allowed' ||
       !canDeposit ||
       !quote ||
-      zeroBalanceError ||
+      nativeFeeError ||
       isRunningOperation
     ) {
       return
@@ -157,11 +180,11 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
     validInput,
   })
   const effectiveValidationError = resolveValidationError({
+    nativeFeeError,
     previewIssueMessage: previewIssue
       ? t(`hemi-earn.vault.form.${previewIssue}`)
       : undefined,
     validationError,
-    zeroBalanceError,
   })
   const displayedErrorKey = resolveErrorKey(
     walletIsConnected(status),
@@ -175,9 +198,12 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
       isNativeBalancePending,
       isPreviewLoading,
       validInput,
-    }) || depositGate.isChecking
+    }) || depositGate.kind === 'checking'
 
-  if (depositGate.reason !== undefined) {
+  if (
+    depositGate.kind === 'blocked' &&
+    shouldShowBlockedDeposit(depositGate.reason)
+  ) {
     return (
       <VaultFormLayout
         formContent={
@@ -237,14 +263,21 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
               />
             }
             disabled={isRunningOperation}
+            errorId={errorId}
             errorKey={displayedErrorKey}
             fiatBalanceComponent={RenderEarnFiatBalance}
+            footer={
+              <div className="mt-2 text-sm">
+                <TokenInputError id={errorId} message={gateMessage} />
+              </div>
+            }
             headerAction={
               <AdvancedSettings
                 disabled={isRunningOperation}
                 operation="deposit"
               />
             }
+            isInvalid={isAmountInvalid(depositGate)}
             label={t('common.deposit')}
             onChange={updateInput}
             token={selectedAsset.token}
@@ -258,7 +291,7 @@ export const Deposit = function ({ onSwitchToWithdraw }: Props) {
       onSubmit={handleDeposit}
       submitButton={
         <SubmitDeposit
-          canDeposit={canDeposit && hasQuote}
+          canDeposit={depositGate.kind === 'allowed' && canDeposit && hasQuote}
           isAllowanceError={isAllowanceError}
           isLoading={isSubmitLoading}
           isRunningOperation={isRunningOperation}

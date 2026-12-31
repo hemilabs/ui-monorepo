@@ -18,38 +18,20 @@ describe('utils/sentry', function () {
       expect(isWalletNoise(consoleEvent('message', record), {})).toBe(true)
     })
 
-    it('should drop Reown configuration logs', function () {
+    it('should drop WalletConnect server-busy logs without a numeric level', function () {
       expect(
-        isWalletNoise(
-          consoleEvent(
-            '[Reown Config] Failed to fetch remote project configuration.',
-            Object.assign(new Error('Failed to fetch'), { name: 'TypeError' }),
-          ),
-          {},
-        ),
+        isWalletNoise(consoleEvent({ context: 'client' }, 'server-busy'), {}),
       ).toBe(true)
-    })
-
-    it('should keep console events without Reown configuration prefixes', function () {
-      expect(
-        isWalletNoise(
-          consoleEvent('Failed to fetch remote project configuration'),
-          {},
-        ),
-      ).toBe(false)
-    })
-
-    it('should keep objects with a context but no numeric level', function () {
-      expect(isWalletNoise(consoleEvent({ context: 'portal' }), {})).toBe(false)
-      expect(
-        isWalletNoise(consoleEvent({ context: 'portal', level: 'error' }), {}),
-      ).toBe(false)
     })
 
     it('should keep objects with a non string context', function () {
       expect(isWalletNoise(consoleEvent({ context: 1, level: 50 }), {})).toBe(
         false,
       )
+    })
+
+    it('should keep objects without a context', function () {
+      expect(isWalletNoise(consoleEvent({ level: 50 }), {})).toBe(false)
     })
 
     it('should keep console events with only primitive arguments', function () {
@@ -69,6 +51,46 @@ describe('utils/sentry', function () {
       expect(
         isWalletNoise({}, { originalException: { code: 4001, message: '' } }),
       ).toBe(true)
+    })
+
+    it('should drop unauthorized account rejections', function () {
+      expect(
+        isWalletNoise(
+          {},
+          { originalException: { code: 4100, message: 'unauthorized' } },
+        ),
+      ).toBe(true)
+    })
+
+    it('should drop pending wallet permission rejections', function () {
+      const error = {
+        code: -32002,
+        message:
+          "Request of type 'wallet_requestPermissions' already pending for origin https://app.hemi.xyz. Please wait.",
+        stack: '',
+      }
+      expect(isWalletNoise({}, { originalException: error })).toBe(true)
+    })
+
+    it('should keep other wallet resource unavailable rejections', function () {
+      const error = Object.assign(new Error('Resource unavailable'), {
+        code: -32002,
+      })
+      expect(isWalletNoise({}, { originalException: error })).toBe(false)
+    })
+
+    it('should keep other codes with an already pending message', function () {
+      expect(
+        isWalletNoise(
+          {},
+          {
+            originalException: {
+              code: -32603,
+              message: 'Request already pending',
+            },
+          },
+        ),
+      ).toBe(false)
     })
 
     it('should drop errors carrying a wallet provider code', function () {

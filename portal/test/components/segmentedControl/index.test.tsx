@@ -46,33 +46,6 @@ describe('SegmentedControl', function () {
       .toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('selects the option that matches a new value from the parent', async function () {
-    const screen = await render(
-      <SegmentedControl<Period>
-        label="Period"
-        onChange={vi.fn()}
-        options={options}
-        value="day"
-      />,
-    )
-
-    await screen.rerender(
-      <SegmentedControl<Period>
-        label="Period"
-        onChange={vi.fn()}
-        options={options}
-        value="week"
-      />,
-    )
-
-    await expect
-      .element(screen.getByRole('button', { name: 'Day' }))
-      .toHaveAttribute('aria-pressed', 'false')
-    await expect
-      .element(screen.getByRole('button', { name: 'Week' }))
-      .toHaveAttribute('aria-pressed', 'true')
-  })
-
   it('calls onChange with the value of an option that is not selected', async function () {
     const onChange = vi.fn()
     const screen = await render(

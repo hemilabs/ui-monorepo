@@ -18,7 +18,7 @@ export type DepositSharesParams = {
 export async function fetchDepositShares(
   queryClient: QueryClient,
   { amount, asset, shareAddress }: DepositSharesParams,
-): Promise<bigint> {
+) {
   const { queryFn, queryKey } = quoteDepositOptions({
     amount,
     asset,
@@ -51,10 +51,9 @@ const getDepositSharesQueryKey = ({
     amount.toString(),
   ] as const
 
-export const depositSharesOptions = (
-  params: DepositSharesParams,
-): UseQueryOptions<bigint> => ({
-  enabled: params.amount > BigInt(0),
-  queryFn: ({ client }) => fetchDepositShares(client, params),
-  queryKey: getDepositSharesQueryKey(params),
-})
+export const depositSharesOptions = (params: DepositSharesParams) =>
+  ({
+    enabled: params.amount > BigInt(0),
+    queryFn: ({ client }) => fetchDepositShares(client, params),
+    queryKey: getDepositSharesQueryKey(params),
+  }) satisfies UseQueryOptions<bigint>

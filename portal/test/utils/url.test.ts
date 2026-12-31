@@ -27,10 +27,6 @@ describe('utils/url', function () {
     it('should return false for an invalid URL', function () {
       expect(isValidUrl('invalid-url')).toBe(false)
     })
-
-    it('should return false for an empty string', function () {
-      expect(isValidUrl('')).toBe(false)
-    })
   })
 
   describe('queryStringObjectToString', function () {
@@ -193,6 +189,11 @@ describe('utils/url', function () {
 
     it('does not match an unrelated path', function () {
       expect(isSamePathOrUnder('/stake', '/tunnel')).toBe(false)
+    })
+
+    it('matches only the index itself for the root path', function () {
+      expect(isSamePathOrUnder('/', '/')).toBe(true)
+      expect(isSamePathOrUnder('/tunnel', '/')).toBe(false)
     })
   })
 

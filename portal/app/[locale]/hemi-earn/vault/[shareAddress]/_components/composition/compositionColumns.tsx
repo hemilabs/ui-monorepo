@@ -27,7 +27,7 @@ export const useGetCompositionColumns = function (peggedToken: EvmToken) {
                 className="h-3 w-1 shrink-0 rounded-full"
                 style={{ backgroundColor: row.original.color }}
               />
-              <span className="overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium text-neutral-950">
+              <span className="max-w-40 overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium text-neutral-950">
                 {row.original.name}
               </span>
             </div>

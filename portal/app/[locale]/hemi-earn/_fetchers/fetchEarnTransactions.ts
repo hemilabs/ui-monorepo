@@ -11,7 +11,7 @@ export const fetchEarnTransactions = async function ({
 }: {
   account: Address
   apiUrl: string
-}): Promise<EarnTransaction[]> {
+}) {
   const { requests } = (await fetchPlusPlus(
     `${apiUrl}/hemi-earn/requests/${account}`,
     { cache: 'no-store', method: 'GET' },

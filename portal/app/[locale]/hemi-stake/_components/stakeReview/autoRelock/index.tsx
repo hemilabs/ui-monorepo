@@ -18,6 +18,7 @@ import { formatUnits } from 'viem'
 
 import { useStakingDashboard } from '../../../_context/stakingDashboardContext'
 import { useEstimateToggleAutoRelockFees } from '../../../_hooks/useEstimateToggleAutoRelockFees'
+import { useIsOperatingPosition } from '../../../_hooks/usePositionOperation'
 import { useToggleAutoRelock } from '../../../_hooks/useToggleAutoRelock'
 import { Operation } from '../../operation'
 
@@ -29,11 +30,8 @@ type Props = {
 }
 
 export const ReviewAutoRelock = function ({ onClose }: Props) {
-  const {
-    resetStateAfterOperation,
-    stakingDashboardOperation,
-    updateStakingDashboardOperation,
-  } = useStakingDashboard()
+  const { resetStateAfterOperation, stakingDashboardOperation } =
+    useStakingDashboard()
 
   const [operationRunning, setOperationRunning] =
     useState<StakingOperationRunning>('idle')
@@ -76,7 +74,7 @@ export const ReviewAutoRelock = function ({ onClose }: Props) {
     ? tDrawer('disable-auto-relock.subheading')
     : tDrawer('enable-auto-relock.subheading')
 
-  const addToggleStep = function (): StepPropsWithoutPosition {
+  const addToggleStep = function () {
     const statusMap: Partial<
       Record<StakingDashboardStatusType, ProgressStatusType>
     > = {
@@ -98,7 +96,7 @@ export const ReviewAutoRelock = function ({ onClose }: Props) {
       explorerChainId: token.chainId,
       status: statusMap[stakingDashboardStatus] ?? ProgressStatus.NOT_READY,
       txHash: transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getCallToAction = function (callStatus: StakingDashboardStatusType) {
@@ -108,22 +106,27 @@ export const ReviewAutoRelock = function ({ onClose }: Props) {
     return map[callStatus]
   }
 
-  const { isPending: isRunningOperation, mutate: toggleAutoRelock } =
-    useToggleAutoRelock({
-      enable: !autoRelock,
-      on(emitter) {
-        emitter.on('user-signed-auto-relock', () =>
-          setOperationRunning('staking'),
-        )
-        emitter.on('auto-relock-transaction-succeeded', function () {
+  const isRunningOperation = useIsOperatingPosition({
+    chainId: token.chainId,
+    tokenId: tokenId!,
+  })
+
+  const { mutate: toggleAutoRelock } = useToggleAutoRelock({
+    enable: !autoRelock,
+    on(emitter, operation) {
+      emitter.on('user-signed-auto-relock', () =>
+        setOperationRunning('staking'),
+      )
+      emitter.on('auto-relock-transaction-succeeded', function () {
+        if (operation.isCurrent()) {
           resetStateAfterOperation()
-        })
-        emitter.on('auto-relock-settled', () => setOperationRunning('staked'))
-      },
-      token,
-      tokenId: tokenId!,
-      updateStakingDashboardOperation,
-    })
+        }
+      })
+      emitter.on('auto-relock-settled', () => setOperationRunning('staked'))
+    },
+    token,
+    tokenId: tokenId!,
+  })
 
   return (
     <Operation

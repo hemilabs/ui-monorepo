@@ -1,10 +1,5 @@
 import binanceWallet from '@binance/w3w-rainbow-connector-v2'
-import {
-  connectorsForWallets,
-  RainbowKitProvider,
-  lightTheme,
-  type Locale,
-} from '@rainbow-me/rainbowkit'
+import { connectorsForWallets } from '@rainbow-me/rainbowkit'
 import {
   coinbaseWallet,
   metaMaskWallet,
@@ -24,7 +19,6 @@ import { safe, walletConnect } from 'wagmi/connectors'
 
 type Props = {
   children: React.ReactNode
-  locale: Locale
 }
 
 const queryClient = new QueryClient()
@@ -58,9 +52,10 @@ const configuredWallets = [
 // - rabbyWallet: works better with native EIP-6963 injected connector
 // - phantomWallet: works better with native EIP-6963 injected connector
 // - This does not apply to mobile, as wallets there usually need to be explicitly selected
+// WalletConnect is registered through wagmi below. RainbowKit's version also
+// adds a connector with Reown's modal, which sends analytics on page load.
 const walletsForConnectors = [
   binanceWallet,
-  walletConnectWallet,
   okxWallet,
   coinbaseWallet,
   tokenPocketWallet,
@@ -70,12 +65,15 @@ const connectors = connectorsForWallets(
   [
     {
       groupName: 'Wallets',
-      wallets: isMobile ? configuredWallets : walletsForConnectors,
+      wallets: isMobile
+        ? configuredWallets.filter(wallet => wallet !== walletConnectWallet)
+        : walletsForConnectors,
     },
   ],
   {
     appName,
     projectId,
+    walletConnectParameters: { telemetryEnabled: false },
   },
 )
 
@@ -86,6 +84,7 @@ const allEvmNetworksWalletConfig = createConfig({
     walletConnect({
       projectId,
       showQrModal: false,
+      telemetryEnabled: false,
     }),
     ...connectors,
   ],
@@ -96,17 +95,8 @@ export const allWalletConnectors = configuredWallets.map(wallet =>
   wallet({ appName, projectId }),
 )
 
-export const EvmWalletContext = ({ children, locale }: Props) => (
+export const EvmWalletContext = ({ children }: Props) => (
   <WagmiProvider config={allEvmNetworksWalletConfig}>
-    <QueryClientProvider client={queryClient}>
-      <RainbowKitProvider
-        locale={locale as Locale}
-        theme={lightTheme({
-          accentColor: 'black',
-        })}
-      >
-        {children}
-      </RainbowKitProvider>
-    </QueryClientProvider>
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   </WagmiProvider>
 )

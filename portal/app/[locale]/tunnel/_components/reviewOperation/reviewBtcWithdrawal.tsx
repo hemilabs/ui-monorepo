@@ -1,3 +1,4 @@
+import { useSimpleVaultGracePeriod } from 'app/[locale]/tunnel/_hooks/useSimpleVaultGracePeriod'
 import { ChainLabel } from 'components/reviewOperation/chainLabel'
 import { Operation } from 'components/reviewOperation/operation'
 import {
@@ -7,7 +8,6 @@ import {
 import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { WarningBox } from 'components/warningBox'
 import { useChain } from 'hooks/useChain'
-import { useSimpleVaultGracePeriod } from 'hooks/useSimpleVaultGracePeriod'
 import { useToken } from 'hooks/useToken'
 import Skeleton from 'react-loading-skeleton'
 import { EvmToken } from 'types/token'
@@ -99,7 +99,7 @@ const ReviewContent = function ({
 
   const steps: StepPropsWithoutPosition[] = []
 
-  const addWithdrawStep = function (): StepPropsWithoutPosition {
+  const addWithdrawStep = function () {
     const statusMap: Partial<
       Record<BtcWithdrawStatusType, ProgressStatusType>
     > = {
@@ -154,10 +154,10 @@ const ReviewContent = function ({
       },
       status: statusMap[withdrawal.status] ?? ProgressStatus.COMPLETED,
       txHash: withdrawal.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const addChallengeStep = function (): StepPropsWithoutPosition {
+  const addChallengeStep = function () {
     const getChallengeStatus = function () {
       const map = {
         [BtcWithdrawStatus.INITIATE_WITHDRAW_PENDING]: ProgressStatus.NOT_READY,
@@ -194,10 +194,10 @@ const ReviewContent = function ({
       separator: true,
       status: getChallengeStatus(),
       txHash: withdrawal.challengeTxHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const addWithdrawalCompleted = function (): StepPropsWithoutPosition {
+  const addWithdrawalCompleted = function () {
     const status = {
       [BtcWithdrawStatus.CHALLENGE_FAILED]: ProgressStatus.FAILED,
       [BtcWithdrawStatus.CHALLENGE_IN_PROGRESS]: ProgressStatus.FAILED,
@@ -217,7 +217,7 @@ const ReviewContent = function ({
         />
       ),
       status: status[withdrawal.status],
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   steps.push(addWithdrawStep())

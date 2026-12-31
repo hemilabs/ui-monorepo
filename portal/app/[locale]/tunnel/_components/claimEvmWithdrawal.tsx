@@ -1,5 +1,5 @@
 import { Button } from 'components/button'
-import { type FormEvent, useContext } from 'react'
+import { type SubmitEvent, useContext } from 'react'
 import { MessageStatus, ToEvmWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
 
@@ -22,6 +22,10 @@ export const ClaimEvmWithdrawal = function ({ withdrawal }: Props) {
       emitter.on('user-signed-finalize-error', () =>
         setOperationStatus('rejected'),
       )
+      emitter.on('finalize-failed', () => setOperationStatus('failed'))
+      emitter.on('finalize-failed-validation', () =>
+        setOperationStatus('failed'),
+      )
       emitter.on('finalize-transaction-succeeded', () =>
         setOperationStatus('idle'),
       )
@@ -37,10 +41,12 @@ export const ClaimEvmWithdrawal = function ({ withdrawal }: Props) {
 
   const isClaiming = operationStatus === 'claiming'
 
-  const handleClaim = function (e: FormEvent) {
+  const handleClaim = function (e: SubmitEvent) {
     e.preventDefault()
     setOperationStatus('claiming')
-    claimWithdrawal()
+    claimWithdrawal(undefined, {
+      onError: () => setOperationStatus('failed'),
+    })
   }
 
   const getText = function () {

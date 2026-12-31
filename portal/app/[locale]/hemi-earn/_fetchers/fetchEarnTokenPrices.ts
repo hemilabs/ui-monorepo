@@ -17,9 +17,7 @@ const pegToUsdRate = (pegBaseSymbol: string, portal: Prices) =>
 // Portal /prices feed extended with each gateway's oracle prices (converted to USD;
 // oracle wins on symbol collision). Pegged tokens (vetBTC, VUSD) have no oracle —
 // priced via an extensions.priceSymbol alias. Earn-scoped.
-export const fetchEarnTokenPrices = async function (
-  queryClient: QueryClient,
-): Promise<Prices> {
+export const fetchEarnTokenPrices = async function (queryClient: QueryClient) {
   const [portal, gatewaysWithOracle] = await Promise.all([
     queryClient.ensureQueryData(tokenPricesQueryOptions()),
     Promise.all(

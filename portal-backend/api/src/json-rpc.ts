@@ -5,7 +5,11 @@ type JsonRpcResponse = {
   result?: unknown
 }
 
-async function jsonRpc(url: string, method: string, params: unknown[] = []) {
+export async function jsonRpc(
+  url: string,
+  method: string,
+  params: unknown[] = [],
+) {
   const res = (await postJson(url, {
     id: Date.now(),
     jsonrpc: '2.0',
@@ -17,5 +21,3 @@ async function jsonRpc(url: string, method: string, params: unknown[] = []) {
   }
   return res.result
 }
-
-export { jsonRpc }

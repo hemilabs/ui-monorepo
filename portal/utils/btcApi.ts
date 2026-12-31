@@ -4,11 +4,8 @@ import {
   BtcTransaction,
   Satoshis,
 } from 'btc-wallet/unisat'
-import camelCaseKeys from 'camelcase-keys'
 import { NetworkType } from 'hooks/useNetworkType'
-
-const toCamelCase = <T extends Record<string, unknown>>(obj: T) =>
-  camelCaseKeys(obj, { deep: true })
+import { toCamelCase } from 'utils/toCamelCase'
 
 type TransactionStatus = {
   blockTime?: number
@@ -124,7 +121,7 @@ export const createBtcApi = function (network: NetworkType) {
             }
             throw err
           })
-          .then(toCamelCase)
+          .then(tx => toCamelCase(tx) as { txid: string })
           .then(({ txid, ...rest }) => ({
             txId: txid,
             ...rest,

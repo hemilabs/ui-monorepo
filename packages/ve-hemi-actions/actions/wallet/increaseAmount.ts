@@ -35,10 +35,7 @@ const canIncreaseAmount = async function ({
   autoRelockSupported: boolean
   tokenId: bigint
   walletClient: WalletClient
-}): Promise<{
-  canIncrease: boolean
-  reason?: string
-}> {
+}) {
   if (!walletClient.chain) {
     return {
       canIncrease: false,

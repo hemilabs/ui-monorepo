@@ -1,13 +1,14 @@
 import { useNativeBalance } from '@hemilabs/react-hooks/useNativeBalance'
 import { useQueryClient } from '@tanstack/react-query'
+import { useChallengeBitcoinWithdrawal } from 'app/[locale]/tunnel/_hooks/useBtcTunnel'
 import { Button } from 'components/button'
 import { getTokenBalanceQueryKey } from 'hooks/useBalance'
-import { useChallengeBitcoinWithdrawal } from 'hooks/useBtcTunnel'
 import { useTunnelHistory } from 'hooks/useTunnelHistory'
 import { useUmami } from 'hooks/useUmami'
-import { type FormEvent, useEffect, useMemo, useState } from 'react'
+import { type SubmitEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { BtcWithdrawStatus, ToBtcWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
+import { type Hash } from 'viem'
 import { useAccount } from 'wagmi'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
@@ -45,6 +46,7 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
     withdrawal.l2ChainId,
   )
   const queryClient = useQueryClient()
+  const trackedFailureHash = useRef<Hash | null | undefined>(null)
 
   const isChallenging =
     withdrawal.status === BtcWithdrawStatus.CHALLENGE_IN_PROGRESS
@@ -86,13 +88,26 @@ export const ChallengeBtcWithdrawal = function ({ withdrawal }: Props) {
         updateWithdrawal(withdrawal, {
           status: BtcWithdrawStatus.CHALLENGE_FAILED,
         })
-        track?.('btc - challenge failed')
       }
     },
-    [challengeReceiptError, isChallenging, updateWithdrawal, track, withdrawal],
+    [challengeReceiptError, isChallenging, updateWithdrawal, withdrawal],
   )
 
-  const handleChallenge = function (e: FormEvent) {
+  useEffect(
+    function trackTxFailure() {
+      if (
+        !challengeReceiptError ||
+        trackedFailureHash.current === withdrawal.challengeTxHash
+      ) {
+        return
+      }
+      trackedFailureHash.current = withdrawal.challengeTxHash
+      track?.('btc - challenge failed')
+    },
+    [challengeReceiptError, track, withdrawal.challengeTxHash],
+  )
+
+  const handleChallenge = function (e: SubmitEvent) {
     e.preventDefault()
     updateWithdrawal(withdrawal, {
       status: BtcWithdrawStatus.CHALLENGE_IN_PROGRESS,

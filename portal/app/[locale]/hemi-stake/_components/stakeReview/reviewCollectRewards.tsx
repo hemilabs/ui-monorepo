@@ -6,6 +6,7 @@ import {
 } from 'components/reviewOperation/progressStatus'
 import { type StepPropsWithoutPosition } from 'components/reviewOperation/step'
 import { TokenLogo } from 'components/tokenLogo'
+import { useCollectRewardsOperation } from 'context/collectRewardsOperationContext'
 import { useHemi } from 'hooks/useHemi'
 import { useHemiToken } from 'hooks/useHemiToken'
 import {
@@ -18,7 +19,6 @@ import { useTranslations } from 'use-intl'
 import { getNativeToken } from 'utils/nativeToken'
 import { formatUnits, isAddress, isAddressEqual } from 'viem'
 
-import { useStakingDashboard } from '../../_context/stakingDashboardContext'
 import { useEstimateCollectAllRewardsFees } from '../../_hooks/useEstimateCollectAllRewards'
 import { useRewardTokens } from '../../_hooks/useRewardTokens'
 import { Operation } from '../operation'
@@ -76,7 +76,7 @@ const RewardsToClaim = function ({ rewards }: { rewards: ClaimableReward[] }) {
 }
 
 export const ReviewCollectRewards = function ({ onClose }: Props) {
-  const { collectRewardsDashboardOperation } = useStakingDashboard()
+  const { collectRewardsDashboardOperation } = useCollectRewardsOperation()
   const token = useHemiToken()
 
   // collectRewardsDashboardOperation is defined because this component is only rendered in that case
@@ -119,9 +119,7 @@ export const ReviewCollectRewards = function ({ onClose }: Props) {
       : t('drawer.claim-rewards', values)
   }
 
-  const addCollectRewardsStep = function (
-    step: CollectAllRewardsStep,
-  ): StepPropsWithoutPosition {
+  const addCollectRewardsStep = function (step: CollectAllRewardsStep) {
     const stepStatus = step.status
     const isNext = step === nextStep
     const showFees =
@@ -151,7 +149,7 @@ export const ReviewCollectRewards = function ({ onClose }: Props) {
           ? ProgressStatus.NOT_READY
           : statusMap[stepStatus],
       txHash: step.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   return (

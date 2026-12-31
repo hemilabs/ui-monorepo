@@ -9,18 +9,19 @@ type Options = {
   flags: Parameters<typeof sitemapRoutes>[0]
 }
 
-export const sitemap = ({ baseUrl, flags }: Options): Plugin => ({
-  applyToEnvironment: environment => environment.name === 'client',
-  generateBundle() {
-    this.emitFile({
-      fileName: 'sitemap.xml',
-      source: buildSitemap({
-        baseUrl,
-        locales,
-        routes: sitemapRoutes(flags),
-      }),
-      type: 'asset',
-    })
-  },
-  name: 'sitemap',
-})
+export const sitemap = ({ baseUrl, flags }: Options) =>
+  ({
+    applyToEnvironment: environment => environment.name === 'client',
+    generateBundle() {
+      this.emitFile({
+        fileName: 'sitemap.xml',
+        source: buildSitemap({
+          baseUrl,
+          locales,
+          routes: sitemapRoutes(flags),
+        }),
+        type: 'asset',
+      })
+    },
+    name: 'sitemap',
+  }) satisfies Plugin

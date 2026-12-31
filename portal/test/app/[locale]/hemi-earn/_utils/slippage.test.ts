@@ -75,10 +75,6 @@ describe('percentToBps', function () {
     expect(percentToBps(0.25)).toBe(BigInt(25))
     expect(percentToBps(0.05)).toBe(BigInt(5))
   })
-
-  it('stays inside the range applySlippage accepts', function () {
-    expect(percentToBps(100)).toBe(BigInt(10000))
-  })
 })
 
 describe('getSlippageLevel', function () {

@@ -81,6 +81,7 @@ const TopRow = function ({ amount, label, token }: TopRowProps) {
 type Props = {
   bridgingFee: bigint | undefined
   ethereumFee: bigint | undefined
+  feeScheduleUrl: string | undefined
   hemiGasFee: bigint | undefined
   isFeesError: boolean
   nativeToken: EvmToken
@@ -92,6 +93,7 @@ type Props = {
 export const OperationSummary = function ({
   bridgingFee,
   ethereumFee,
+  feeScheduleUrl,
   hemiGasFee,
   isFeesError,
   nativeToken,
@@ -103,7 +105,7 @@ export const OperationSummary = function ({
   return (
     <div className="flex flex-col gap-y-2.5">
       <TopRow {...topRow} />
-      <VetroFeeRow {...vetroFee} />
+      <VetroFeeRow {...vetroFee} feeScheduleUrl={feeScheduleUrl} />
       <div className="h-px w-full bg-neutral-200" />
       <FeeRow
         amount={hemiGasFee}

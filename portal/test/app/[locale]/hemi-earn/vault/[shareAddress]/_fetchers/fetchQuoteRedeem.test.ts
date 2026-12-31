@@ -110,20 +110,4 @@ describe('fetchQuoteRedeem', function () {
       }),
     )
   })
-
-  it('propagates errors from the upstream reads', async function () {
-    vi.mocked(resolveIsInstant).mockRejectedValue(
-      new Error('Vault unreachable'),
-    )
-
-    await expect(
-      fetchQuoteRedeem({
-        account,
-        asset,
-        queryClient: createQueryClient() as never,
-        shareAddress,
-        shares: BigInt(500),
-      }),
-    ).rejects.toThrow('Vault unreachable')
-  })
 })

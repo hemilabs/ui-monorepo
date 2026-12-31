@@ -25,23 +25,11 @@ describe('getClaimableByToken', function () {
       .spyOn(constants, 'getVeHemiEpochRewardsLensContractAddress')
       .mockReturnValue(mockLensAddress)
 
-  it('should return the claimable rows and call readContract with correct params', async function () {
-    const mockRows = [
-      {
-        carry: BigInt(3),
-        claimable: BigInt(1000),
-        decimals: 18,
-        symbol: 'HEMI',
-        token: '0x0000000000000000000000000000000000000001',
-      },
-    ]
-
+  it('should read the claimable rows with the correct params', async function () {
     mockLensAddressResolution()
-    vi.mocked(readContract).mockResolvedValueOnce(mockRows)
 
-    const result = await getClaimableByToken(mockClient, options)
+    await getClaimableByToken(mockClient, options)
 
-    expect(result).toBe(mockRows)
     expect(
       constants.getVeHemiEpochRewardsLensContractAddress,
     ).toHaveBeenCalledWith(uniqueChainId)

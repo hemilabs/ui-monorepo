@@ -10,7 +10,7 @@ const emptyArray: unknown[] = []
  * the empty branch always returns the same module-level reference so consumers
  * don't trip useReactTable's getCoreRowModel memo invalidation.
  */
-export function getSafeData<TData>(data: TData[] | undefined): TData[] {
+export function getSafeData<TData>(data: TData[] | undefined) {
   if (data && data.length > 0) {
     return data
   }

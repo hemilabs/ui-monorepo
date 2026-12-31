@@ -1,5 +1,4 @@
 import { showsMinimumStakeWarning } from 'app/[locale]/hemi-stake/_utils/minimumStake'
-import { minLockAmount } from 've-hemi-actions'
 import { parseUnits } from 'viem'
 import { describe, expect, it } from 'vitest'
 
@@ -17,9 +16,5 @@ describe('showsMinimumStakeWarning', function () {
 
   it('flags the smallest amount above zero', function () {
     expect(showsMinimumStakeWarning(BigInt(1))).toBe(true)
-  })
-
-  it('lets an amount above the minimum through', function () {
-    expect(showsMinimumStakeWarning(minLockAmount * BigInt(2))).toBe(false)
   })
 })

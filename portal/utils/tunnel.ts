@@ -24,9 +24,9 @@ import { findChainById } from './chain'
 // The portal works with the old MessageStatus from the @eth-optimism/sdk
 // so we must map the new status to the old one. See definition of MessageStatus
 // here https://sdk.optimism.io/enums/messagestatus
-const mapStatusToOpMessageStatus = function (
+const mapStatusToOpMessageStatus: (
   status: GetWithdrawalStatusReturnType,
-): MessageStatusType {
+) => MessageStatusType = function (status) {
   switch (status) {
     case 'finalized':
       return MessageStatus.RELAYED
@@ -115,9 +115,7 @@ const evmDepositCompletedActions = [
 
 const evmWithdrawCompletedActions: MessageStatusType[] = [MessageStatus.RELAYED]
 
-const isDepositPendingOperation = function (
-  operation: DepositTunnelOperation,
-): boolean {
+const isDepositPendingOperation = function (operation: DepositTunnelOperation) {
   if (isBtcDeposit(operation)) {
     return !btcDepositCompletedActions.includes(operation.status)
   }
@@ -127,7 +125,7 @@ const isDepositPendingOperation = function (
 
 const isWithdrawPendingOperation = function (
   operation: WithdrawTunnelOperation,
-): boolean {
+) {
   if (isToEvmWithdraw(operation)) {
     return !evmWithdrawCompletedActions.includes(operation.status)
   }
@@ -135,9 +133,7 @@ const isWithdrawPendingOperation = function (
   return !btcWithdrawCompletedActions.includes(operation.status)
 }
 
-export const isPendingOperation = function (
-  operation: TunnelOperation,
-): boolean {
+export const isPendingOperation = function (operation: TunnelOperation) {
   if (isDeposit(operation)) {
     return isDepositPendingOperation(operation)
   }

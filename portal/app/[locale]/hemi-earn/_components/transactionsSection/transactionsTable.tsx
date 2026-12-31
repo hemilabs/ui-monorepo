@@ -1,6 +1,7 @@
 import { DataUnavailable } from 'components/dataUnavailable'
 import { Table } from 'components/table'
 import { TableCard } from 'components/table/tableCard'
+import { TransactionsLoadError } from 'components/transactionsLoadError'
 import { useMemo } from 'react'
 import { screenBreakpoints } from 'styles'
 import { useTranslations } from 'use-intl'
@@ -14,7 +15,6 @@ import { CompactColumn } from './compactColumn'
 import { ConnectWallet } from './connectWallet'
 import { NoTransactions } from './noTransactions'
 import { TransactionDrawer } from './transactionDrawer'
-import { TransactionsLoadError } from './transactionsLoadError'
 
 export const TransactionsTable = function () {
   const t = useTranslations('hemi-earn.transactions')
@@ -54,7 +54,12 @@ export const TransactionsTable = function () {
     }
     return (
       <>
-        {hasLoadError ? <TransactionsLoadError onRetry={reset} /> : null}
+        {hasLoadError ? (
+          <TransactionsLoadError
+            heading={t('could-not-load-all-transactions')}
+            onRetry={reset}
+          />
+        ) : null}
         <Table
           cellComponent={CompactColumn}
           columns={columns}

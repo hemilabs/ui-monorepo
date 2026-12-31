@@ -1,12 +1,15 @@
+import { TEST_PRIVATE_KEY } from '@hemilabs/anvil-fork-setup/utils'
 import { hemi } from 'hemi-viem'
 import {
   createPublicClient,
   createTestClient,
+  createWalletClient,
   type EIP1193RequestFn,
   http,
   toHex,
   type Transport,
 } from 'viem'
+import { privateKeyToAccount } from 'viem/accounts'
 import { getBlock, increaseTime, mine } from 'viem/actions'
 
 export const anvilPort = 8547
@@ -56,3 +59,10 @@ export const walletTransport: Transport = function (params) {
   }
   return { ...transport, request: request as EIP1193RequestFn }
 }
+
+export const createTestWalletClient = () =>
+  createWalletClient({
+    account: privateKeyToAccount(TEST_PRIVATE_KEY),
+    chain: hemi,
+    transport: walletTransport,
+  })

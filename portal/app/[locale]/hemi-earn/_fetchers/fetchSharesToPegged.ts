@@ -23,7 +23,7 @@ export async function fetchSharesToPegged({
 }: {
   shares: bigint
   stakingVault: Address
-}): Promise<SharesToPegged> {
+}) {
   if (shares <= BigInt(0)) {
     return { peggedAmount: BigInt(0) }
   }
@@ -44,13 +44,14 @@ const getSharesToPeggedQueryKey = ({
 export const sharesToPeggedOptions = ({
   shareAddress,
   shares,
-}: SharesToPeggedParams): UseQueryOptions<SharesToPegged> => ({
-  enabled: shares > BigInt(0),
-  async queryFn({ client }) {
-    const { remoteShare } = await client.ensureQueryData(
-      shareConfigQueryOptions(shareAddress),
-    )
-    return fetchSharesToPegged({ shares, stakingVault: remoteShare })
-  },
-  queryKey: getSharesToPeggedQueryKey({ shareAddress, shares }),
-})
+}: SharesToPeggedParams) =>
+  ({
+    enabled: shares > BigInt(0),
+    async queryFn({ client }) {
+      const { remoteShare } = await client.ensureQueryData(
+        shareConfigQueryOptions(shareAddress),
+      )
+      return fetchSharesToPegged({ shares, stakingVault: remoteShare })
+    },
+    queryKey: getSharesToPeggedQueryKey({ shareAddress, shares }),
+  }) satisfies UseQueryOptions<SharesToPegged>

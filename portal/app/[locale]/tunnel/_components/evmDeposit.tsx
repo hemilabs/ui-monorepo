@@ -139,7 +139,7 @@ export const EvmDeposit = function ({ state }: EvmDepositProps) {
   })
 
   const handleDeposit = function () {
-    deposit()
+    deposit(undefined, { onError: () => setOperationRunning('idle') })
     if (needsApproval) {
       setOperationRunning('approving')
     } else {

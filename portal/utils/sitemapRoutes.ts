@@ -5,11 +5,11 @@ type FeatureFlag = NonNullable<RouteDefinition['featureFlag']>
 const join = (parent: string, path: string) =>
   [parent, path].filter(Boolean).join('/')
 
-const collect = (
+const collect: (
   definitions: readonly RouteDefinition[],
   parent: string,
   flags: Record<FeatureFlag, boolean>,
-): string[] =>
+) => string[] = (definitions, parent, flags) =>
   definitions
     .filter(
       ({ featureFlag, redirect }) =>
@@ -29,8 +29,8 @@ export const sitemapRoutes = function (
   return [
     ...new Set(
       collect(locale?.children ?? [], '', flags)
-        .filter(path => path && !/[:*]/.test(path))
-        .map(path => `/${path}`),
+        .filter(path => !/[:*]/.test(path))
+        .map(path => (path ? `/${path}` : '')),
     ),
   ].sort()
 }

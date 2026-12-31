@@ -2,10 +2,9 @@ import { resolveRecoveryActions } from 'app/[locale]/hemi-earn/_utils/recoveryAc
 import { describe, expect, it } from 'vitest'
 
 const deposit = {
-  canDeposit: true,
   category: undefined,
+  gate: { kind: 'allowed' } as const,
   isDeposit: true,
-  reason: undefined,
 }
 
 describe('resolveRecoveryActions', function () {
@@ -23,12 +22,16 @@ describe('resolveRecoveryActions', function () {
   })
 
   it.each([
+    'deposit-cap-exceeded',
     'deposits-paused',
+    'deposits-unavailable',
     'restricted-location',
     'sanctioned-wallet',
+    'vault-delisted',
+    'vault-not-found',
   ] as const)('drops retry while %s blocks deposits', function (reason) {
     expect(
-      resolveRecoveryActions({ ...deposit, canDeposit: false, reason }),
+      resolveRecoveryActions({ ...deposit, gate: { kind: 'blocked', reason } }),
     ).toStrictEqual({ cancelOnly: true, retryBlocked: true })
   })
 
@@ -38,15 +41,23 @@ describe('resolveRecoveryActions', function () {
     expect(
       resolveRecoveryActions({
         ...deposit,
-        canDeposit: false,
-        reason: 'screening-unavailable',
+        gate: { kind: 'blocked', reason: 'screening-unavailable' },
+      }),
+    ).toStrictEqual({ cancelOnly: false, retryBlocked: true })
+  })
+
+  it('keeps the recovery options visible while the cap read has failed', function () {
+    expect(
+      resolveRecoveryActions({
+        ...deposit,
+        gate: { kind: 'blocked', reason: 'deposit-cap-unavailable' },
       }),
     ).toStrictEqual({ cancelOnly: false, retryBlocked: true })
   })
 
   it('keeps retry on screen but disabled while the screening runs', function () {
     expect(
-      resolveRecoveryActions({ ...deposit, canDeposit: false }),
+      resolveRecoveryActions({ ...deposit, gate: { kind: 'checking' } }),
     ).toStrictEqual({ cancelOnly: false, retryBlocked: true })
   })
 
@@ -54,10 +65,18 @@ describe('resolveRecoveryActions', function () {
     expect(
       resolveRecoveryActions({
         ...deposit,
-        canDeposit: false,
+        gate: { kind: 'blocked', reason: 'sanctioned-wallet' },
         isDeposit: false,
-        reason: 'sanctioned-wallet',
       }),
     ).toStrictEqual({ cancelOnly: false, retryBlocked: false })
+  })
+
+  it('keeps retry disabled but visible when vaults are unavailable', function () {
+    expect(
+      resolveRecoveryActions({
+        ...deposit,
+        gate: { kind: 'blocked', reason: 'vaults-unavailable' },
+      }),
+    ).toStrictEqual({ cancelOnly: false, retryBlocked: true })
   })
 })

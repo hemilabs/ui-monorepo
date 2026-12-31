@@ -8,7 +8,7 @@
     "portal/test-results",
     "subgraphs/**/*.ts",
     "!subgraphs/hemi-supply-indexer/src/**/*.ts",
-    "!subgraphs/hemi-supply-indexer/tests/**/*.ts",
+    "!subgraphs/hemi-supply-indexer/test/**/*.ts",
     "!subgraphs/hemi-supply-indexer/*.config.ts"
   ],
   "overrides": [
@@ -36,7 +36,7 @@
     },
     {
       "extends": ["bloq/node", "bloq/typescript", "prettier"],
-      "files": ["portal/scripts/hemi-earn/**/*.ts"],
+      "files": ["portal/scripts/hemi-earn/**/*.ts", "scripts/**/*.mts"],
       "rules": {
         "no-console": "off",
         "no-process-exit": "off",
@@ -110,7 +110,7 @@
     },
     {
       "extends": ["bloq/node", "bloq/typescript", "prettier"],
-      "files": ["subgraphs/hemi-supply-indexer/{src,tests}/**/*.ts"],
+      "files": ["subgraphs/hemi-supply-indexer/{src,test}/**/*.ts"],
       "rules": {
         "arrow-body-style": ["warn", "as-needed"],
         "node/no-unsupported-features/es-syntax": [
@@ -122,7 +122,7 @@
       }
     },
     {
-      "files": ["subgraphs/hemi-supply-indexer/tests/**/*.ts"],
+      "files": ["subgraphs/hemi-supply-indexer/test/**/*.ts"],
       "rules": {
         "node/no-unpublished-import": ["error", { "allowModules": ["vitest"] }]
       }
@@ -198,6 +198,42 @@
         "no-restricted-syntax": [
           "error",
           {
+            "message": "Translate user-visible attributes with use-intl.",
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > Literal[value=/\\S/]:not([value=/^(Hemi|hemi|hemiStake|Merkl|Stake|Testnet|veHEMI|Vetro)$/])"
+          },
+          {
+            "message": "Translate user-visible attributes with use-intl.",
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > Literal[value=/\\S/]:not([value=/^(Hemi|hemi|hemiStake|Merkl|Stake|Testnet|veHEMI|Vetro)$/])"
+          },
+          {
+            "message": "Translate user-visible attributes with use-intl.",
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/\\S/]:not([value=/^(Hemi|hemi|hemiStake|Merkl|Stake|Testnet|veHEMI|Vetro)$/])"
+          },
+          {
+            "message": "Translate user-visible attributes with use-intl.",
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]"
+          },
+          {
+            "message": "Translate user-visible attributes with use-intl.",
+            "selector": "JSXAttribute[name.name=/^(alt|aria-label|placeholder|title)$/] > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]"
+          },
+          {
+            "message": "Translate user-visible text with use-intl.",
+            "selector": ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > Literal[value=/[A-Za-z]/]:not([value=/^(Hemi|hemi|hemiStake|Merkl|Stake|Testnet|veHEMI|Vetro)$/])"
+          },
+          {
+            "message": "Translate user-visible text with use-intl.",
+            "selector": ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/[A-Za-z]/]:not([value=/^(Hemi|hemi|hemiStake|Merkl|Stake|Testnet|veHEMI|Vetro)$/])"
+          },
+          {
+            "message": "Translate user-visible text with use-intl.",
+            "selector": ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]"
+          },
+          {
+            "message": "Translate user-visible text with use-intl.",
+            "selector": ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]"
+          },
+          {
             "message": "Use the locale-bound formatters in utils/format.ts.",
             "selector": "MemberExpression[object.name='Intl'][property.name=/Format$/]"
           },
@@ -212,6 +248,34 @@
           {
             "message": "Use the locale-bound formatters in utils/format.ts.",
             "selector": "MemberExpression[computed=true][property.value=/^toLocale.*String$/]"
+          },
+          {
+            "message": "Export declarations inline with their definitions instead of exporting at the end.",
+            "selector": "ExportNamedDeclaration[declaration=null][source=null]"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForInStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForOfStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "WhileStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "DoWhileStatement"
+          },
+          {
+            "message": "Let TypeScript infer the return type, or use satisfies when it is needed.",
+            "selector": ":function[returnType][returnType.typeAnnotation.type!='TSTypePredicate']"
           }
         ]
       }
@@ -219,7 +283,120 @@
     {
       "files": ["portal/utils/format.ts"],
       "rules": {
-        "no-restricted-syntax": "off"
+        "no-restricted-syntax": [
+          "error",
+          {
+            "message": "Export declarations inline with their definitions instead of exporting at the end.",
+            "selector": "ExportNamedDeclaration[declaration=null][source=null]"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForInStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForOfStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "WhileStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "DoWhileStatement"
+          },
+          {
+            "message": "Let TypeScript infer the return type, or use satisfies when it is needed.",
+            "selector": ":function[returnType][returnType.typeAnnotation.type!='TSTypePredicate']"
+          }
+        ]
+      }
+    },
+    {
+      "files": ["portal/stories/**/*.tsx", "portal/test/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "message": "Use the locale-bound formatters in utils/format.ts.",
+            "selector": "MemberExpression[object.name='Intl'][property.name=/Format$/]"
+          },
+          {
+            "message": "Use the locale-bound formatters in utils/format.ts.",
+            "selector": "MemberExpression[object.name='Intl'][computed=true][property.value=/Format$/]"
+          },
+          {
+            "message": "Use the locale-bound formatters in utils/format.ts.",
+            "selector": "MemberExpression[property.name=/^toLocale.*String$/]"
+          },
+          {
+            "message": "Use the locale-bound formatters in utils/format.ts.",
+            "selector": "MemberExpression[computed=true][property.value=/^toLocale.*String$/]"
+          },
+          {
+            "message": "Export declarations inline with their definitions instead of exporting at the end.",
+            "selector": "ExportNamedDeclaration[declaration=null][source=null]"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForInStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "ForOfStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "WhileStatement"
+          },
+          {
+            "message": "Use map/filter/reduce/find instead of loops.",
+            "selector": "DoWhileStatement"
+          },
+          {
+            "message": "Let TypeScript infer the return type, or use satisfies when it is needed.",
+            "selector": ":function[returnType][returnType.typeAnnotation.type!='TSTypePredicate']"
+          }
+        ]
+      }
+    },
+    {
+      "excludedFiles": ["portal/stories/**", "portal/test/**"],
+      "files": ["portal/**/*.tsx"],
+      "rules": {
+        "react/jsx-no-literals": [
+          "error",
+          {
+            "allowedStrings": [
+              "$",
+              "%",
+              "(",
+              ")",
+              "-",
+              "/",
+              ":",
+              "=",
+              "·",
+              "→",
+              "Hemi",
+              "hemi",
+              "hemiStake",
+              "Merkl",
+              "Stake",
+              "Testnet",
+              "veHEMI",
+              "Vetro"
+            ]
+          }
+        ]
       }
     },
     {
@@ -234,6 +411,16 @@
             }
           }
         ]
+      }
+    },
+    {
+      "excludedFiles": ["packages/*/test/**", "portal/.storybook/**"],
+      "files": ["packages/**/*.{ts,tsx}", "portal/**/*.{ts,tsx}"],
+      "parserOptions": {
+        "projectService": true
+      },
+      "rules": {
+        "@typescript-eslint/no-deprecated": "error"
       }
     },
     {
@@ -252,6 +439,45 @@
       "warn",
       {
         "allow": ["after_txid", "token_holders_count"]
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "message": "The Vitest config already clears mocks; remove vi.clearAllMocks().",
+        "object": "vi",
+        "property": "clearAllMocks"
+      }
+    ],
+    "no-restricted-syntax": [
+      "error",
+      {
+        "message": "Export declarations inline with their definitions instead of exporting at the end.",
+        "selector": "ExportNamedDeclaration[declaration=null][source=null]"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "ForStatement"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "ForInStatement"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "ForOfStatement"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "WhileStatement"
+      },
+      {
+        "message": "Use map/filter/reduce/find instead of loops.",
+        "selector": "DoWhileStatement"
+      },
+      {
+        "message": "Let TypeScript infer the return type, or use satisfies when it is needed.",
+        "selector": ":function[returnType][returnType.typeAnnotation.type!='TSTypePredicate']"
       }
     ]
   },

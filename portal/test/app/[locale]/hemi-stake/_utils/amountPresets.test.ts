@@ -22,7 +22,6 @@ describe('getAmountPresets', function () {
   })
 
   it('compacts the labels for the given locale', function () {
-    // Intl separates the compact suffix with a non-breaking space
     const nbsp = '\u00a0'
     expect(
       presetsFor(undefined, 'es').presets.map(({ label }) => label),

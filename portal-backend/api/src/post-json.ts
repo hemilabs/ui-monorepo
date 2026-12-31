@@ -1,10 +1,10 @@
 type PostJsonOptions = Omit<RequestInit, 'body' | 'method'>
 
-async function postJson(
+export async function postJson(
   resource: string,
   payload: Record<string, unknown>,
   options: PostJsonOptions = {},
-): Promise<unknown> {
+) {
   const res = await fetch(resource, {
     body: JSON.stringify(payload),
     method: 'POST',
@@ -26,5 +26,3 @@ async function postJson(
 
   return res.json()
 }
-
-export { postJson }

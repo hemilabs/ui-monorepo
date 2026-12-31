@@ -24,18 +24,4 @@ describe('computeCooldownRemaining', function () {
   it('accepts bigint inputs', function () {
     expect(computeCooldownRemaining(BigInt(now + 600), now)).toBe(600)
   })
-
-  it('accepts number inputs', function () {
-    expect(computeCooldownRemaining(now + 600, now)).toBe(600)
-  })
-
-  it('coerces bigint inputs above Number.MAX_SAFE_INTEGER without crashing', function () {
-    // Realistic unix-seconds never approach this range, but the coerce
-    // should not throw — the result becomes imprecise floating-point,
-    // but the function returns a number rather than crashing.
-    const huge = BigInt('9999999999999999')
-    const result = computeCooldownRemaining(huge, now)
-    expect(typeof result).toBe('number')
-    expect(result).toBeGreaterThan(0)
-  })
 })

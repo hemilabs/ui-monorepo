@@ -8,7 +8,7 @@ import { AddTokenToWallet } from 'components/addTokenToWallet'
 import { Button } from 'components/button'
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
 import { WarningBox } from 'components/warningBox'
-import { type FormEvent, type ReactNode } from 'react'
+import { type SubmitEvent, type ReactNode } from 'react'
 import { type EvmToken } from 'types/token'
 import { useTranslations } from 'use-intl'
 import { isAddressEqual } from 'viem'
@@ -40,7 +40,7 @@ const SettleForm = ({
   disabled: boolean
   fullWidth: boolean
   label: ReactNode
-  onSubmit: (e: FormEvent) => void
+  onSubmit: (e: SubmitEvent) => void
 }) => (
   <form
     className={fullWidth ? 'flex w-full [&>button]:w-full' : 'flex'}
@@ -117,7 +117,7 @@ export const SettleCta = function ({
   const pending = isPending || (!!own && !own.failed)
   const failed = own?.failed ?? false
 
-  const onSubmit = function (e: FormEvent) {
+  const onSubmit = function (e: SubmitEvent) {
     e.preventDefault()
     if (pending) return
     mutate()

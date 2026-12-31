@@ -70,7 +70,17 @@ function watchWithdrawal({
   // for a specific period of time and depending on load, requests may take up to 5 seconds to complete
   // so this let us to query up to <concurrency> checks for status at the same time
   return queue.add(
-    () => watchEvmWithdrawal(withdrawal).then(postUpdates(withdrawal)),
+    () =>
+      watchEvmWithdrawal(withdrawal)
+        .then(postUpdates(withdrawal))
+        .catch(function (error) {
+          debug(
+            'Polling failed for withdrawal %s: %O',
+            withdrawal.transactionHash,
+            error,
+          )
+          postUpdates(withdrawal)()
+        }),
     {
       // Give more priority to those that require polling and are not ready or are missing information
       // because if ready, after the operation they will change their status automatically and will have

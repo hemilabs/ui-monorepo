@@ -2,6 +2,7 @@
 set -euo pipefail
 
 gh pr create \
+  --assignee @me \
   --base prod \
   --head main \
   --title "Deploy $(date +%F)" \

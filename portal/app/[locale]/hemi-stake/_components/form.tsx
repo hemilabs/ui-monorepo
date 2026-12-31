@@ -4,7 +4,7 @@ import { TokenInput } from 'components/tokenInput'
 import { TokenInputBalance } from 'components/tokenInput/balance'
 import { TokenSelectorReadOnly } from 'components/tokenSelector/readonly'
 import { useHemiToken } from 'hooks/useHemiToken'
-import { FormEvent, ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { useStakingDashboard } from '../_context/stakingDashboardContext'
@@ -92,7 +92,7 @@ export const StakingForm = ({
     <Card>
       <form
         className="flex flex-col p-4 md:p-6"
-        onSubmit={function (e: FormEvent) {
+        onSubmit={function (e) {
           e.preventDefault()
           onSubmit()
         }}

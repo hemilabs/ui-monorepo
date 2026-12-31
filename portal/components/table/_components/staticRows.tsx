@@ -1,19 +1,17 @@
 import { flexRender, Row } from '@tanstack/react-table'
 import { ComponentProps, ComponentType } from 'react'
 
-import { Column } from './column'
-
-const baseRowClassName = 'group/row flex w-full items-center'
+import { StaticCellContent } from './staticCellContent'
 
 type Props<TData> = {
-  CellComponent?: ComponentType<ComponentProps<'td'>>
+  CellComponent: ComponentType<ComponentProps<'td'>>
   onRowClick?: (row: TData) => void
   onRowHover?: (index: number | null) => void
   rows: Row<TData>[]
 }
 
 export const StaticRows = <TData,>({
-  CellComponent = Column,
+  CellComponent,
   onRowClick,
   onRowHover,
   rows,
@@ -21,7 +19,7 @@ export const StaticRows = <TData,>({
   <>
     {rows.map(row => (
       <tr
-        className={baseRowClassName}
+        className="group/row"
         key={row.id}
         onClick={onRowClick ? () => onRowClick(row.original) : undefined}
         onMouseEnter={onRowHover ? () => onRowHover(row.index) : undefined}
@@ -29,13 +27,12 @@ export const StaticRows = <TData,>({
       >
         {row.getVisibleCells().map(cell => (
           <CellComponent
-            className={cell.column.columnDef.meta?.className ?? 'justify-start'}
             key={cell.id}
-            style={{
-              width: cell.column.columnDef.meta?.width,
-            }}
+            style={{ width: cell.column.columnDef.meta?.width }}
           >
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <StaticCellContent meta={cell.column.columnDef.meta}>
+              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            </StaticCellContent>
           </CellComponent>
         ))}
       </tr>

@@ -106,7 +106,7 @@ async function getAllVaultsData(client: PublicClient) {
   )
 }
 
-async function getBtcVaultsData(chainId: string) {
+export async function getBtcVaultsData(chainId: string) {
   const client = getHemiClient(Number(chainId))
   const isTestnet = client.chain!.testnet
   const [bitcoinChainData, tunnelManagerData, vaultsData] = await Promise.all([
@@ -116,5 +116,3 @@ async function getBtcVaultsData(chainId: string) {
   ])
   return { bitcoinChainData, isTestnet, tunnelManagerData, vaultsData }
 }
-
-export { getBtcVaultsData }

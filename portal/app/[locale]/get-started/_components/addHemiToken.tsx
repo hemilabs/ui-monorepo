@@ -1,11 +1,11 @@
 import { ColumnDef } from '@tanstack/react-table'
+import { useHemiTokens } from 'app/[locale]/get-started/_hooks/useHemiTokens'
 import { Card } from 'components/card'
 import { SearchInput } from 'components/inputText'
 import { Table } from 'components/table'
 import { Column } from 'components/table/_components/column'
 import { Header } from 'components/table/_components/header'
 import { useHemi } from 'hooks/useHemi'
-import { useHemiTokens } from 'hooks/useHemiTokens'
 import { useNetworks } from 'hooks/useNetworks'
 import { ComponentProps, useMemo, useState } from 'react'
 import { RemoteChain } from 'types/chain'
@@ -38,44 +38,42 @@ type TokenTableColumnsProps = {
   t: ReturnType<typeof useTranslations<'get-started'>>
 }
 
-const tokenTableColumns = ({
-  remoteNetworks,
-  t,
-}: TokenTableColumnsProps): ColumnDef<EvmToken>[] => [
-  {
-    cell: ({ row }) => <TokenTableTokenCell token={row.original} />,
-    header: () => <Header text={t('token')} />,
-    id: 'token',
-    meta: { width: 200 },
-  },
-  {
-    cell: ({ row }) => (
-      <TokenTableL1AddressCell
-        remoteNetworks={remoteNetworks}
-        token={row.original}
-      />
-    ),
-    header: () => <Header text={t('l1-address')} />,
-    id: 'l1-address',
-    meta: { width: 147 },
-  },
-  {
-    cell: ({ row }) => <HemiAddressCell token={row.original} />,
-    header: () => <Header text={t('l2-address')} />,
-    id: 'l2-address',
-    meta: { width: 147 },
-  },
-  {
-    cell: ({ row }) => (
-      <div className="flex w-full justify-start lg:justify-end">
-        <AddTokenTableButton token={row.original} />
-      </div>
-    ),
-    header: () => <Header text={t('action')} />,
-    id: 'action',
-    meta: { className: 'justify-start lg:justify-end', width: 116 },
-  },
-]
+const tokenTableColumns = ({ remoteNetworks, t }: TokenTableColumnsProps) =>
+  [
+    {
+      cell: ({ row }) => <TokenTableTokenCell token={row.original} />,
+      header: () => <Header text={t('token')} />,
+      id: 'token',
+      meta: { width: 200 },
+    },
+    {
+      cell: ({ row }) => (
+        <TokenTableL1AddressCell
+          remoteNetworks={remoteNetworks}
+          token={row.original}
+        />
+      ),
+      header: () => <Header text={t('l1-address')} />,
+      id: 'l1-address',
+      meta: { width: 147 },
+    },
+    {
+      cell: ({ row }) => <HemiAddressCell token={row.original} />,
+      header: () => <Header text={t('l2-address')} />,
+      id: 'l2-address',
+      meta: { width: 147 },
+    },
+    {
+      cell: ({ row }) => (
+        <div className="flex w-full justify-start lg:justify-end">
+          <AddTokenTableButton token={row.original} />
+        </div>
+      ),
+      header: () => <Header text={t('action')} />,
+      id: 'action',
+      meta: { className: 'justify-start lg:justify-end', width: 116 },
+    },
+  ] satisfies ColumnDef<EvmToken>[]
 
 const filterTokensBySearch = function (tokens: EvmToken[], searchText: string) {
   const trimmed = searchText.trim()
@@ -129,7 +127,7 @@ export const AddHemiToken = function () {
   }
 
   return (
-    <Section card={false} step={{ position: 2 }}>
+    <Section card={false} id="token-addresses" step={{ position: 2 }}>
       <Card>
         <div className="p-4 font-medium lg:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

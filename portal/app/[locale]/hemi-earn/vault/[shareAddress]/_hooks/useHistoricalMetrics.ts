@@ -3,11 +3,7 @@ import fetch from 'fetch-plus-plus'
 import { type EvmToken } from 'types/token'
 import { type Address, formatUnits } from 'viem'
 
-import {
-  type MetricDataPoint,
-  type MetricPeriod,
-  type MetricType,
-} from '../../../types'
+import { type MetricPeriod, type MetricType } from '../../../types'
 
 type ApyHistory = { apy: number; timestamp: number }[]
 
@@ -17,7 +13,7 @@ const fetchApyHistory = async function ({
 }: {
   period: MetricPeriod
   stakingVault: Address
-}): Promise<MetricDataPoint[]> {
+}) {
   const history = (await fetch(
     `${import.meta.env.VITE_VETRO_API_URL}/variable-stake/apy-history/${stakingVault}/${period}`,
   )) as ApyHistory
@@ -34,7 +30,7 @@ const fetchTotalDeposits = async function ({
   peggedToken: EvmToken
   period: MetricPeriod
   stakingVault: Address
-}): Promise<MetricDataPoint[]> {
+}) {
   const history = (await fetch(
     `${import.meta.env.VITE_VETRO_API_URL}/variable-stake/total-deposits-history/${stakingVault}/${period}`,
   )) as TotalDepositsHistory
@@ -60,7 +56,7 @@ export const useHistoricalMetrics = ({
   stakingVault,
 }: UseHistoricalMetrics) =>
   useQuery({
-    queryFn: (): Promise<MetricDataPoint[]> =>
+    queryFn: () =>
       metricType === 'apy'
         ? fetchApyHistory({ period, stakingVault })
         : fetchTotalDeposits({ peggedToken, period, stakingVault }),

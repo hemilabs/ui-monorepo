@@ -6,11 +6,14 @@ import { type StakingPositionApiResult } from 'utils/subgraph'
 import { privateKeyToAccount } from 'viem/accounts'
 import { revert, snapshot } from 'viem/actions'
 
+import { restrictedLocationMetaName } from '../../utils/restrictions'
 import { createAnvilTestClient, walletTransport } from '../anvil'
 
 export const portalApiUrl = 'http://localhost:5555'
 
-const getStubs = (stakingPositions: StakingPositionApiResult[]) => [
+export const vetroApiUrl = 'http://localhost:5556'
+
+const getPortalApiStubs = (stakingPositions: StakingPositionApiResult[]) => [
   {
     json: { locksCount: 0, totalStaked: '0', walletsStaking: 0 },
     pattern: /^\/hemi-stake$/,
@@ -32,12 +35,32 @@ const getStubs = (stakingPositions: StakingPositionApiResult[]) => [
   { json: { tvl: 0 }, pattern: /^\/tvl$/ },
 ]
 
+const vetroApiStubs = [
+  { json: { costBasis: {} }, pattern: /^\/hemi-earn\/cost-basis\/0x\w+$/ },
+  { json: { requests: [] }, pattern: /^\/hemi-earn\/requests\/0x\w+$/ },
+  { json: { termsVersion: '1' }, pattern: /^\/hemi-earn\/terms$/ },
+  {
+    json: { acceptedVersion: '1' },
+    pattern: /^\/hemi-earn\/terms\/acceptance\/0x\w+$/,
+  },
+  { json: {}, pattern: /^\/variable-stake\/apy$/ },
+  {
+    json: [],
+    pattern:
+      /^\/variable-stake\/(apy-history|total-deposits-history)\/0x\w+\/(1w|1m|3m|1y)$/,
+  },
+  {
+    json: { items: [], total: '0' },
+    pattern: /^\/variable-stake\/composition\/0x\w+$/,
+  },
+]
+
 type Fixtures = {
   stakingPositions: StakingPositionApiResult[]
 }
 
 export const test = base.extend<Fixtures>({
-  async page({ page, stakingPositions }, use) {
+  async page({ baseURL, page, stakingPositions }, use) {
     await installMockWallet({
       account: privateKeyToAccount(TEST_PRIVATE_KEY),
       chain: hemi,
@@ -45,17 +68,54 @@ export const test = base.extend<Fixtures>({
       transports: { [hemi.id]: walletTransport },
     })
 
-    const stubs = getStubs(stakingPositions)
-    const unstubbedApiCalls: string[] = []
-    await page.route(`${portalApiUrl}/**`, function (route: Route) {
-      const { pathname } = new URL(route.request().url())
-      const stub = stubs.find(({ pattern }) => pattern.test(pathname))
-      if (stub) {
-        return route.fulfill({ json: stub.json })
-      }
-      unstubbedApiCalls.push(pathname)
-      return route.fulfill({ status: 404 })
+    if (!baseURL) {
+      throw new Error('E2E tests require a base URL')
+    }
+    const portalOrigin = new URL(baseURL).origin
+    // Fulfilled documents need permission to reach the local Anvil fork.
+    await page.context().grantPermissions(['local-network-access'], {
+      origin: portalOrigin,
     })
+    await page.route(
+      url => url.origin === portalOrigin,
+      async function (route) {
+        if (route.request().resourceType() !== 'document') {
+          return route.fallback()
+        }
+
+        const response = await route.fetch()
+        const html = await response.text()
+        const meta = new RegExp(
+          `<meta name="${restrictedLocationMetaName}" content="(?:true|false)"\\s*/?>`,
+          'g',
+        )
+        expect(html.match(meta)).toHaveLength(1)
+        const body = html.replace(
+          meta,
+          `<meta name="${restrictedLocationMetaName}" content="false">`,
+        )
+        return route.fulfill({ body, response })
+      },
+    )
+
+    const unstubbedApiCalls: string[] = []
+    const routeStubs = (
+      apiUrl: string,
+      stubs: { json: unknown; pattern: RegExp }[],
+    ) =>
+      page.route(`${apiUrl}/**`, function (route: Route) {
+        const { origin, pathname } = new URL(route.request().url())
+        const stub = stubs.find(({ pattern }) => pattern.test(pathname))
+        if (stub) {
+          return route.fulfill({ json: stub.json })
+        }
+        unstubbedApiCalls.push(`${origin}${pathname}`)
+        return route.fulfill({ status: 404 })
+      })
+    await Promise.all([
+      routeStubs(portalApiUrl, getPortalApiStubs(stakingPositions)),
+      routeStubs(vetroApiUrl, vetroApiStubs),
+    ])
 
     // The fork is shared by every test, so each one starts from the funded
     // baseline. Otherwise an allowance from one test would skip the next

@@ -1,6 +1,5 @@
-import * as Sentry from '@sentry/react'
-import { EcosystemLayout } from 'app/[locale]/ecosystem/layout'
-import { EcosystemPage } from 'app/[locale]/ecosystem/page'
+import { ExploreLayout } from 'app/[locale]/explore/layout'
+import { ExplorePage } from 'app/[locale]/explore/page'
 import { GetStartedLayout } from 'app/[locale]/get-started/layout'
 import { GetStartedPage } from 'app/[locale]/get-started/page'
 import { HemiEarnLayout } from 'app/[locale]/hemi-earn/layout'
@@ -12,6 +11,7 @@ import { HemiStakeLayout } from 'app/[locale]/hemi-stake/layout'
 import { HemiStakePage } from 'app/[locale]/hemi-stake/page'
 import { LocaleLayout } from 'app/[locale]/layout'
 import { NotFound } from 'app/[locale]/not-found'
+import { HomePage } from 'app/[locale]/page'
 import { TunnelLayout } from 'app/[locale]/tunnel/layout'
 import { TunnelPage } from 'app/[locale]/tunnel/page'
 import { TransactionHistoryPage } from 'app/[locale]/tunnel/transaction-history/page'
@@ -29,12 +29,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router'
-import { landingPage } from 'utils/landingPage'
 import { type RouteDefinition, type RouteId, routes } from 'utils/routes'
-
-// Without this the route tree never reaches Sentry, and every transaction is
-// named after the raw pathname instead of the pattern it matched.
-const SentryRoutes = Sentry.wrapReactRouterRouting(Routes)
 
 const loadStakeDashboardPage = () =>
   import('app/[locale]/stake/dashboard/page').then(mod => ({
@@ -57,21 +52,6 @@ const ToPreferredLocale = function ({ path }: { path: string }) {
     <Navigate
       replace
       to={{ hash, pathname: `/${preferredLocale()}${path}`, search }}
-    />
-  )
-}
-
-const ToLandingPage = function () {
-  const { hash, pathname, search } = useLocation()
-
-  return (
-    <Navigate
-      replace
-      to={{
-        hash,
-        pathname: `${pathname.replace(/\/+$/, '')}${landingPage}`,
-        search,
-      }}
     />
   )
 }
@@ -106,7 +86,7 @@ const ToStakeDashboard = function () {
   )
 }
 
-const ToEcosystem = function () {
+const ToExplore = function () {
   const { hash, pathname, search } = useLocation()
 
   return (
@@ -114,7 +94,7 @@ const ToEcosystem = function () {
       replace
       to={{
         hash,
-        pathname: pathname.replace(/\/demos\/?$/, '/ecosystem'),
+        pathname: pathname.replace(/\/(demos|ecosystem)\/?$/i, '/explore'),
         search,
       }}
     />
@@ -123,9 +103,10 @@ const ToEcosystem = function () {
 
 // A Record, so a route added to utils/routes.ts without an element fails typecheck.
 const elements: Record<RouteId, ReactElement> = {
-  demosRedirect: <ToEcosystem />,
-  ecosystemLayout: <EcosystemLayout />,
-  ecosystemPage: <EcosystemPage />,
+  demosRedirect: <ToExplore />,
+  ecosystemRedirect: <ToExplore />,
+  exploreLayout: <ExploreLayout />,
+  explorePage: <ExplorePage />,
   getStartedLayout: <GetStartedLayout />,
   getStartedPage: <GetStartedPage />,
   hemiEarnLayout: <HemiEarnLayout />,
@@ -135,10 +116,10 @@ const elements: Record<RouteId, ReactElement> = {
   hemiStakeLayout: <HemiStakeLayout />,
   hemiStakePage: <HemiStakePage />,
   hemiStakeRedirect: <ToHemiStake />,
-  landingRedirect: <ToLandingPage />,
+  homePage: <HomePage />,
   localeLayout: <LocaleLayout />,
   notFound: <NotFound />,
-  rootRedirect: <ToPreferredLocale path={landingPage} />,
+  rootRedirect: <ToPreferredLocale path="" />,
   stakeDashboardPage: <StakeDashboardPage />,
   stakeLayout: <StakeLayout />,
   stakePageRedirect: <ToStakeDashboard />,
@@ -150,10 +131,7 @@ const elements: Record<RouteId, ReactElement> = {
   vaultPage: <VaultPage />,
 }
 
-const getEnabledFlags = (): Record<
-  NonNullable<RouteDefinition['featureFlag']>,
-  boolean
-> => ({
+const getEnabledFlags = () => ({
   hemiEarn: featureFlags.enableHemiEarnPage,
   hemiStakeCalculator: featureFlags.enableHemiStakeCalculator,
 })
@@ -187,7 +165,7 @@ export const App = () => (
   >
     <BrowserRouter>
       <NuqsAdapter>
-        <SentryRoutes>{renderRoutes(routes)}</SentryRoutes>
+        <Routes>{renderRoutes(routes)}</Routes>
       </NuqsAdapter>
     </BrowserRouter>
   </ErrorBoundary>

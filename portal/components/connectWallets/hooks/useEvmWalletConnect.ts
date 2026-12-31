@@ -1,4 +1,3 @@
-import { type WalletItemState } from 'components/connectWallets/connectWalletAccordion'
 import { type EvmWalletData } from 'hooks/useAllWallets'
 import { useCallback } from 'react'
 import { isMobile } from 'react-device-detect'
@@ -40,16 +39,10 @@ const getMobileWalletState = () => ({
   showQrCode: false,
 })
 
-export const getEvmWalletState = (wallet: EvmWalletData): WalletItemState =>
+export const getEvmWalletState = (wallet: EvmWalletData) =>
   isMobile ? getMobileWalletState() : getDesktopWalletState(wallet)
 
-// Internal type with additional properties needed for connection logic
-type EvmWalletWithState = EvmWalletData & {
-  canConnectDirectly: boolean
-  needsQRCode: boolean
-}
-
-function getEvmWalletWithState(wallet: EvmWalletData): EvmWalletWithState {
+function getEvmWalletWithState(wallet: EvmWalletData) {
   const hasConnector = !!wallet.connector
   const needsQRCode = wallet.connector?.type
     ? qrCodeConnectorTypes.includes(wallet.connector.type)
@@ -66,12 +59,7 @@ function getEvmWalletWithState(wallet: EvmWalletData): EvmWalletWithState {
   }
 }
 
-type UseEvmWalletConnectReturn = {
-  // Returns true if detail view (QR code) should be shown
-  handleConnect: (wallet: EvmWalletData) => Promise<boolean>
-}
-
-export function useEvmWalletConnect(): UseEvmWalletConnectReturn {
+export function useEvmWalletConnect() {
   const connections = useConnections()
   const { connectAsync, connectors } = useConnect()
   const { disconnectAsync } = useDisconnect()
@@ -80,6 +68,7 @@ export function useEvmWalletConnect(): UseEvmWalletConnectReturn {
   // This is necessary because wagmi v2 allows multiple simultaneous connections
   const disconnectAll = useCallback(
     async function () {
+      // eslint-disable-next-line no-restricted-syntax -- preserve sequential wallet disconnections
       for (const connection of connections) {
         await disconnectAsync({ connector: connection.connector })
       }
@@ -101,7 +90,7 @@ export function useEvmWalletConnect(): UseEvmWalletConnectReturn {
         // Start connection - intentionally not awaited to avoid blocking the UI while user approves
         // This follows RainbowKit's pattern:
         // https://github.com/rainbow-me/rainbowkit/blob/d1c94fbb7a6c5a78a5f618f4bf3061dd074c2807/packages/rainbowkit/src/components/ConnectOptions/DesktopOptions.tsx#L115
-        connectAsync({ connector: wcConnector })
+        void connectAsync({ connector: wcConnector }).catch(() => undefined)
         const uri = await getWalletConnectUri(wcConnector)
 
         if (uri) {
@@ -120,6 +109,7 @@ export function useEvmWalletConnect(): UseEvmWalletConnectReturn {
     [connectAsync, connectors, disconnectAll],
   )
 
+  // Returns true if detail view (QR code) should be shown
   const handleConnect = useCallback(
     async function (wallet: EvmWalletData) {
       const walletWithState = getEvmWalletWithState(wallet)

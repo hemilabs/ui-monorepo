@@ -25,6 +25,7 @@ import { formatUnits } from 'viem'
 import { useStakingDashboard } from '../../../_context/stakingDashboardContext'
 import { useEstimateIncreaseAmountFees } from '../../../_hooks/useEstimateIncreaseAmountFees'
 import { useIncreaseAmount } from '../../../_hooks/useIncreaseAmount'
+import { useIsOperatingPosition } from '../../../_hooks/usePositionOperation'
 import { Operation } from '../../operation'
 
 import { Preview } from './preview'
@@ -126,16 +127,16 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
-      ? {
+      ? ({
           amount: formatUnits(fee, hemi.nativeCurrency.decimals),
           isError,
           token: getNativeToken(hemi.id),
-        }
+        } satisfies StepPropsWithoutPosition['fees'])
       : undefined
 
-  const addApprovalStep = function (): StepPropsWithoutPosition {
+  const addApprovalStep = function () {
     const getStatus = function () {
       if (stakingDashboardStatus === undefined) {
         return ProgressStatus.COMPLETED
@@ -171,10 +172,10 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: approvalTxHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const addIncreaseAmountStep = function (): StepPropsWithoutPosition {
+  const addIncreaseAmountStep = function () {
     const getStatus = function () {
       if (stakingDashboardStatus === undefined) {
         return ProgressStatus.NOT_READY
@@ -218,7 +219,7 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getSteps = function () {
@@ -238,25 +239,28 @@ export const ReviewIncreaseAmount = function ({ onClose }: Props) {
     return map[callStatus]
   }
 
-  const { isPending: isRunningOperation, mutate: increaseAmount } =
-    useIncreaseAmount({
-      input: input!,
-      on(emitter) {
-        emitter.on('user-signed-approve', () => setOperationRunning('staking'))
-        emitter.on('user-signed-increase-amount', () =>
-          setOperationRunning('staking'),
-        )
-        emitter.on('increase-amount-transaction-succeeded', function () {
+  const isRunningOperation = useIsOperatingPosition({
+    chainId: token.chainId,
+    tokenId: tokenId!,
+  })
+
+  const { mutate: increaseAmount } = useIncreaseAmount({
+    input: input!,
+    on(emitter, operation) {
+      emitter.on('user-signed-approve', () => setOperationRunning('staking'))
+      emitter.on('user-signed-increase-amount', () =>
+        setOperationRunning('staking'),
+      )
+      emitter.on('increase-amount-transaction-succeeded', function () {
+        if (operation.isCurrent()) {
           resetStateAfterOperation()
-        })
-        emitter.on('increase-amount-settled', () =>
-          setOperationRunning('staked'),
-        )
-      },
-      token,
-      tokenId: tokenId!,
-      updateStakingDashboardOperation,
-    })
+        }
+      })
+      emitter.on('increase-amount-settled', () => setOperationRunning('staked'))
+    },
+    token,
+    tokenId: tokenId!,
+  })
 
   function handleInput(value: string) {
     updateStakingDashboardOperation({

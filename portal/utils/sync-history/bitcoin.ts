@@ -48,7 +48,6 @@ import {
 
 import { chainConfiguration } from './chainConfiguration'
 import { calculateSkip } from './common'
-import { mapCustodyAddressToNewestVaultIndex } from './custodyAddressVaultIndex'
 import { createSlidingTransactionList } from './slidingTransactionList'
 import { type HistorySyncer } from './types'
 
@@ -194,8 +193,13 @@ export const createBitcoinSync = function ({
       ),
       { concurrency: 3 },
     )
-    const newestVaultIndexByCustodyAddress =
-      mapCustodyAddressToNewestVaultIndex(vaults)
+    // Indexes are sorted ascending, so the newest vault wins for a shared address.
+    const newestVaultIndexByCustodyAddress = new Map(
+      vaults.map(
+        ({ bitcoinCustodyAddress, vaultIndex }) =>
+          [bitcoinCustodyAddress, vaultIndex] as const,
+      ),
+    )
 
     // Process vaults sequentially starting from the last processed vault or the first one
     const startVaultArrayIndex = localDepositSyncInfo.iterationVault
@@ -209,6 +213,7 @@ export const createBitcoinSync = function ({
       startVaultArrayIndex === -1 ? 0 : startVaultArrayIndex
     const vaultsToProcess = vaultIndexes.slice(validStartIndex)
 
+    // eslint-disable-next-line no-restricted-syntax -- sequential vault reads preserve sync ordering
     for (const [vaultArrayIndex, vaultIndex] of vaultsToProcess.entries()) {
       debug(
         'Processing vault index %s (%s/%s)',
@@ -276,7 +281,7 @@ export const createBitcoinSync = function ({
         const newDeposits = await pAll(
           bitcoinDeposits.map(
             bitcoinDeposit =>
-              async function (): Promise<BtcDepositOperation> {
+              async function () {
                 const btc = getNativeToken(l1Chain.id)
 
                 // Try to get deposit info from subgraph to get the net amount after fees
@@ -483,10 +488,14 @@ export const createBitcoinSync = function ({
   }
 
   const syncHistory = async function () {
-    await Promise.all([
+    const results = await Promise.allSettled([
       syncDeposits().then(() => debug('Deposits sync finished')),
       syncWithdrawals().then(() => debug('Withdrawals sync finished')),
     ])
+    const failedSync = results.find(result => result.status === 'rejected')
+    if (failedSync) {
+      throw failedSync.reason
+    }
 
     debug('Sync process finished')
   }

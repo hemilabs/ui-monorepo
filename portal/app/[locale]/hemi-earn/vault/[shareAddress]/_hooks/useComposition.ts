@@ -68,7 +68,7 @@ export const useComposition = function ({
       stakingVault,
     }),
     // Cache is locale-free and ungrouped; translation + grouping happen here at render time.
-    select: (data: CompositionData): CompositionItem[] =>
+    select: (data: CompositionData) =>
       toCompositionItems({
         data,
         reserveBufferLabel: t('reserve-buffer'),

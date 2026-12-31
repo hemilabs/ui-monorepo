@@ -19,7 +19,7 @@ const shareAddress = '0x2222222222222222222222222222222222222222' as Address
 const remoteAsset = '0x3333333333333333333333333333333333333333' as Address
 const gateway = '0x6666666666666666666666666666666666666666' as Address
 
-const createQueryClient = (): QueryClient =>
+const createQueryClient = () =>
   ({
     ensureQueryData: vi.fn(function ({ queryKey }) {
       switch (queryKey[1]) {

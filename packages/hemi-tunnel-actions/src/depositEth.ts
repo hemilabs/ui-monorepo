@@ -31,10 +31,7 @@ const canDepositEth = async function ({
   l1PublicClient: PublicClient
   l2Chain: Chain
   to: Address
-}): Promise<{
-  canDeposit: boolean
-  reason?: string
-}> {
+}) {
   const reason = validateInputs({
     account,
     amount,

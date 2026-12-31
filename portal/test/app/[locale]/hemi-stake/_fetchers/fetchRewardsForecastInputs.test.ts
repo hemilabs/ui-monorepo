@@ -71,6 +71,7 @@ const seed = function (queryClient, streamsByEpoch) {
 
 const seedEmptyWindow = function (queryClient, overrides = {}) {
   const streamsByEpoch = {}
+  // eslint-disable-next-line no-restricted-syntax -- fixture setup mirrors descending epoch grids
   for (
     let epoch = currentEpoch;
     epoch >= currentEpoch - maxEpochsBack;

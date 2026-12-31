@@ -31,12 +31,12 @@ export const getNearestPreset = ({ days, presets }: GetNearestPresetProps) =>
   )
 
 // To ensure the lock duration is at least the minimum, we clamp the value after calculation
-const clampMin = <T extends number | bigint>(value: T, min: T): T =>
+const clampMin = <T extends number | bigint>(value: T, min: T) =>
   value < min ? min : value
 
 export function daysToSeconds(days: number): number
 export function daysToSeconds(days: bigint): bigint
-export function daysToSeconds(days: number | bigint): number | bigint {
+export function daysToSeconds(days: number | bigint) {
   if (typeof days === 'bigint') {
     return clampMin(
       days * BigInt(secondsPerDay),

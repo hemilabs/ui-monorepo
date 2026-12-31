@@ -20,6 +20,7 @@ import { formatUnits } from 'viem'
 import { useStakingDashboard } from '../../../_context/stakingDashboardContext'
 import { useEstimateIncreaseUnlockTimeFees } from '../../../_hooks/useEstimateIncreaseUnlockTimeFees'
 import { useIncreaseUnlockTime } from '../../../_hooks/useIncreaseUnlockTime'
+import { useIsOperatingPosition } from '../../../_hooks/usePositionOperation'
 import {
   getMinExtensionDays,
   getUnlockInfo,
@@ -85,16 +86,16 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
-      ? {
+      ? ({
           amount: formatUnits(fee, hemi.nativeCurrency.decimals),
           isError,
           token: getNativeToken(hemi.id),
-        }
+        } satisfies StepPropsWithoutPosition['fees'])
       : undefined
 
-  const addIncreaseUnlockTimeStep = function (): StepPropsWithoutPosition {
+  const addIncreaseUnlockTimeStep = function () {
     const getStatus = function () {
       if (stakingDashboardStatus === undefined) {
         return ProgressStatus.NOT_READY
@@ -135,7 +136,7 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
       }),
       status: getStatus(),
       txHash: transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const getSteps = () => [addIncreaseUnlockTimeStep()]
@@ -148,24 +149,29 @@ export const ReviewIncreaseUnlockTime = function ({ onClose }: Props) {
     return map[callStatus]
   }
 
-  const { isPending: isRunningOperation, mutate: increaseUnlockTime } =
-    useIncreaseUnlockTime({
-      lockupDays: lockupDays!,
-      on(emitter) {
-        emitter.on('user-signed-increase-unlock-time', () =>
-          setOperationRunning('staking'),
-        )
-        emitter.on('increase-unlock-time-transaction-succeeded', function () {
+  const isRunningOperation = useIsOperatingPosition({
+    chainId: token.chainId,
+    tokenId: tokenId!,
+  })
+
+  const { mutate: increaseUnlockTime } = useIncreaseUnlockTime({
+    lockupDays: lockupDays!,
+    on(emitter, operation) {
+      emitter.on('user-signed-increase-unlock-time', () =>
+        setOperationRunning('staking'),
+      )
+      emitter.on('increase-unlock-time-transaction-succeeded', function () {
+        if (operation.isCurrent()) {
           resetStateAfterOperation()
-        })
-        emitter.on('increase-unlock-time-settled', () =>
-          setOperationRunning('staked'),
-        )
-      },
-      token,
-      tokenId: tokenId!,
-      updateStakingDashboardOperation,
-    })
+        }
+      })
+      emitter.on('increase-unlock-time-settled', () =>
+        setOperationRunning('staked'),
+      )
+    },
+    token,
+    tokenId: tokenId!,
+  })
 
   const getMinLocked = function () {
     if (effectiveLockEnd === undefined) {

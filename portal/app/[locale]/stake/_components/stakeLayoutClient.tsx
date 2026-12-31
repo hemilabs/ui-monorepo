@@ -1,5 +1,5 @@
+import { useStakeTokens } from 'app/[locale]/stake/_hooks/useStakeTokens'
 import { useDocumentTitle } from 'hooks/useDocumentTitle'
-import { useStakeTokens } from 'hooks/useStakeTokens'
 import { Suspense } from 'react'
 import { useTranslations } from 'use-intl'
 

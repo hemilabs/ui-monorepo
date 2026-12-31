@@ -10,7 +10,7 @@ const settings = {
         .split(',')
         .map(pair => pair.split(':')),
     ) as Record<string, string>,
-    slugs: env('COIN_MARKET_CAP_SLUGS', 'bitcoin'),
+    slugs: env('COIN_MARKET_CAP_SLUGS', 'bitcoin,ethereum,hemi'),
   },
   redis: {
     url: env('REDIS_URL', 'redis://localhost:6379'),

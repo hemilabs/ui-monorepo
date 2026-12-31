@@ -21,7 +21,7 @@ const reward = (
   token: Address,
   amount: bigint,
   overrides: Partial<ClaimableReward> = {},
-): ClaimableReward => ({
+) => ({
   amount,
   decimals: 18,
   source: RewardSource.EPOCH,

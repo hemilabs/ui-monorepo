@@ -64,7 +64,7 @@ export const AddChain = function ({ chain, children }: Props) {
       return
     }
     if (!isConnected) {
-      openDrawer?.()
+      openDrawer?.('evm')
       return
     }
     if (!isChainAdded && !isConnectedToChain) {

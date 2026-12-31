@@ -1,0 +1,106 @@
+{
+  "abi": [
+    {
+      "type": "constructor",
+      "inputs": [
+        {
+          "name": "answer_",
+          "type": "int256",
+          "internalType": "int256"
+        },
+        {
+          "name": "decimals_",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "decimals",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "latestAnswer",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "int256",
+          "internalType": "int256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "latestRoundData",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "roundId",
+          "type": "uint80",
+          "internalType": "uint80"
+        },
+        {
+          "name": "answer",
+          "type": "int256",
+          "internalType": "int256"
+        },
+        {
+          "name": "startedAt",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "updatedAt",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "answeredInRound",
+          "type": "uint80",
+          "internalType": "uint80"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "setAnswer",
+      "inputs": [
+        {
+          "name": "answer_",
+          "type": "int256",
+          "internalType": "int256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "setDecimals",
+      "inputs": [
+        {
+          "name": "decimals_",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    }
+  ],
+  "bytecode": "0x608034606857601f6101b238819003918201601f19168301916001600160401b03831184841017606c578084926040948552833981010312606857602081519101519060ff82168092036068575f5560ff19600154161760015560405161013190816100818239f35b5f80fd5b634e487b7160e01b5f52604160045260245ffdfe60808060405260043610156011575f80fd5b5f3560e01c908163313ce5671460e05750806350d25bcd1460c65780637a1395aa14609b57806399213cd81460855763feaf968c14604d575f80fd5b346081575f36600319011260815760a05f546040519060018252602082015242604082015242606082015260016080820152f35b5f80fd5b3460815760203660031901126081576004355f55005b34608157602036600319011260815760043560ff811680910360815760ff1960015416176001555f80f35b346081575f36600319011260815760205f54604051908152f35b346081575f36600319011260815760209060ff600154168152f3fea2646970667358221220cc481637f6aae768a56900a44997b928bd2b267935790bc614c5a80d9318ef2064736f6c634300081d0033"
+}

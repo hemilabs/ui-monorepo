@@ -5,7 +5,7 @@
     "deps:check": "knip",
     "format:check": "prettier --check --cache --cache-strategy content .",
     "format:write": "prettier --write .",
-    "lint": "eslint --cache --cache-strategy content --max-warnings 0 .",
+    "lint": "eslint --cache --cache-strategy content --max-warnings 0 . && node scripts/checkTestPaths.mts",
     "lint:fix": "eslint --cache --cache-strategy content . --fix",
     "prepare": "husky"
   },

@@ -39,7 +39,7 @@ const aggregatorV3Abi = [
 export const fetchOraclePrices = async function (
   queryClient: QueryClient,
   gatewayAddress: Address,
-): Promise<Record<string, string>> {
+) {
   const client = getEvmL1PublicClient(mainnet.id)
   const treasuryAddress = await getTreasury(client, { address: gatewayAddress })
   const tokenAddresses = await getWhitelistedTokens(client, {
@@ -48,7 +48,7 @@ export const fetchOraclePrices = async function (
 
   const entries = await Promise.all(
     tokenAddresses.map(async function (address) {
-      const [token, [, oracle]] = await Promise.all([
+      const [token, { oracle }] = await Promise.all([
         queryClient.ensureQueryData(
           tokenQueryOptions({ address, chainId: mainnet.id }),
         ),

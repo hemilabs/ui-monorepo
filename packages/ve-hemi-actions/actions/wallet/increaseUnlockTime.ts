@@ -29,10 +29,7 @@ const canIncreaseUnlockTime = async function ({
   lockDurationInSeconds: number
   tokenId: bigint
   walletClient: WalletClient
-}): Promise<{
-  canIncrease: boolean
-  reason?: string
-}> {
+}) {
   if (!walletClient.chain) {
     return {
       canIncrease: false,

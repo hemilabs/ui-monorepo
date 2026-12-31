@@ -17,7 +17,7 @@ const bpsDenominator = BigInt(10000)
 
 // Clamp to 1n so a floor-divided 0n can't become an on-chain "accept zero out";
 // reject out-of-range bps so a misconfigured value can't slip into the same failure mode.
-export function applySlippage(amount: bigint, bps: bigint): bigint {
+export function applySlippage(amount: bigint, bps: bigint) {
   if (bps < BigInt(0) || bps > bpsDenominator) {
     throw new RangeError(
       `applySlippage: bps must be in [0, ${bpsDenominator}], got ${bps}`,

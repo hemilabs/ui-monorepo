@@ -247,7 +247,7 @@ describe('depositErc20', function () {
     expect(onSettled).toHaveBeenCalledOnce()
   })
 
-  it('should emit "approve-transaction-reverted" when approval transaction reverts', async function () {
+  it('should emit "approve-transaction-reverted" and not deposit when approval transaction reverts', async function () {
     vi.mocked(allowance).mockResolvedValue(BigInt(0))
     vi.mocked(balanceOf).mockResolvedValue(BigInt(200))
     vi.mocked(approve).mockResolvedValue(zeroHash)
@@ -259,10 +259,12 @@ describe('depositErc20', function () {
 
     const onApprove = vi.fn()
     const approveTransactionReverted = vi.fn()
+    const onPreDeposit = vi.fn()
     const onSettled = vi.fn()
 
     emitter.on('pre-approve', onApprove)
     emitter.on('approve-transaction-reverted', approveTransactionReverted)
+    emitter.on('pre-deposit', onPreDeposit)
     emitter.on('deposit-settled', onSettled)
 
     await promise
@@ -271,6 +273,8 @@ describe('depositErc20', function () {
     expect(approveTransactionReverted).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ status: 'reverted' }),
     )
+    expect(onPreDeposit).not.toHaveBeenCalled()
+    expect(writeContract).not.toHaveBeenCalled()
     expect(onSettled).toHaveBeenCalledOnce()
   })
 

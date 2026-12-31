@@ -77,11 +77,8 @@ export const useStakeSubmission = function ({
   const [operationRunning, setOperationRunning] =
     useState<Exclude<StakingOperationRunning, 'staked'>>('idle')
 
-  const {
-    resetStateAfterOperation,
-    startStakingDashboardOperation,
-    updateStakingDashboardOperation,
-  } = useStakingDashboard()
+  const { resetStateAfterOperation, startStakingDashboardOperation } =
+    useStakingDashboard()
 
   const { status } = useEvmAccount()
 
@@ -128,12 +125,11 @@ export const useStakeSubmission = function ({
       emitter.on('lock-creation-settled', () => setOperationRunning('idle'))
     },
     token,
-    updateStakingDashboardOperation,
   })
 
   const submit = function () {
     startStakingDashboardOperation({})
-    stake()
+    stake({ onError: () => setOperationRunning('idle') })
     if (needsApproval) {
       setOperationRunning('approving')
     } else {

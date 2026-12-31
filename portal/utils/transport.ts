@@ -7,14 +7,12 @@ import { OrderedChains } from 'types/chain'
 import { withdrawalsStrategy } from 'utils/cacheStrategies'
 import { type Chain, fallback, http, type HttpTransport } from 'viem'
 
-const createHttpClient = function (
+const createHttpClient: (
   ...parameters: Parameters<typeof http>
-): HttpTransport {
+) => HttpTransport = function (...parameters) {
   const transport = http(...parameters)
 
-  return function (
-    ...args: Parameters<HttpTransport>
-  ): ReturnType<HttpTransport> {
+  return function (...args: Parameters<HttpTransport>) {
     const { request, ...rest } = transport(...args)
     // http's transport.request expects 1 argument, being ({ method, params })
     // However, the eth-rpc-cache's request function expects 2 arguments, being (method, params)
@@ -30,8 +28,11 @@ const createHttpClient = function (
       // viem uses "unknown" for params, but eth-rpc-cache uses "unknown[]". While initially I thought "unknown" made more sense
       // the EIP-1993 spec uses "unknown[]" https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1193.md#request
       // so for the time being I'll keep it like that.
-      // @ts-expect-error mismatch between viem and eth-rpc-cache
-      request: ({ method, params }) => cachedRequest(method, params),
+      request: (({ method, params }) =>
+        cachedRequest(
+          method,
+          params as unknown[],
+        )) as ReturnType<HttpTransport>['request'],
       ...rest,
     }
   }

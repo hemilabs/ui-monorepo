@@ -91,7 +91,7 @@ const ReviewContent = function ({
 
   const steps: StepPropsWithoutPosition[] = []
 
-  const getDepositStep = function (): StepPropsWithoutPosition {
+  const getDepositStep = function () {
     const statusMap: Partial<Record<BtcDepositStatusType, ProgressStatusType>> =
       {
         [BtcDepositStatus.BTC_TX_PENDING]: ProgressStatus.PROGRESS,
@@ -137,10 +137,10 @@ const ReviewContent = function ({
       },
       status: statusMap[depositStatus] ?? ProgressStatus.COMPLETED,
       txHash: deposit.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const getDepositFinalizedStep = function (): StepPropsWithoutPosition {
+  const getDepositFinalizedStep = function () {
     const statusMap: Partial<Record<BtcDepositStatusType, ProgressStatusType>> =
       {
         [BtcDepositStatus.READY_TO_MANUAL_CONFIRM]: ProgressStatus.FAILED,
@@ -163,10 +163,10 @@ const ReviewContent = function ({
       explorerChainId: deposit.l2ChainId,
       status: statusMap[depositStatus] ?? ProgressStatus.NOT_READY,
       txHash: deposit.confirmationTransactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const getManualConfirmationStep = function (): StepPropsWithoutPosition {
+  const getManualConfirmationStep = function () {
     const getConfirmDepositStatus = function () {
       if (deposit.status === BtcDepositStatus.BTC_DEPOSITED_MANUALLY) {
         return ProgressStatus.COMPLETED
@@ -200,7 +200,7 @@ const ReviewContent = function ({
       separator: true,
       status: getConfirmDepositStatus(),
       txHash: deposit.confirmationTransactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   steps.push(getDepositStep())

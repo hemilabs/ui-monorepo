@@ -2,9 +2,9 @@ import joi from 'utils/notJoi'
 
 const schema = joi.number().positive().unsafe()
 
-export const sanitizeAmount = function (
+export const sanitizeAmount: (
   input: string,
-): { error: string } | { value: string } {
+) => { error: string } | { value: string } = function (input) {
   // If the user cleared the input, just set it to "0".
   if (!input) {
     return { value: '0' }

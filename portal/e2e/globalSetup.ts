@@ -1,6 +1,8 @@
 import { startAnvilFork } from '@hemilabs/anvil-fork-setup'
 import { TEST_ADDRESS } from '@hemilabs/anvil-fork-setup/utils'
 import { hemi } from 'hemi-viem'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import {
   createTestClient,
   encodeAbiParameters,
@@ -35,6 +37,20 @@ export default async function globalSetup() {
         index: getBalanceSlot(TEST_ADDRESS),
         value: toHex(fundedHemiBalance, { size: 32 }),
       },
+    )
+    execFileSync(
+      process.execPath,
+      [
+        fileURLToPath(
+          new URL('../scripts/hemi-earn/index.ts', import.meta.url),
+        ),
+        'setup',
+        '--address',
+        TEST_ADDRESS,
+        '--fork-url',
+        url,
+      ],
+      { stdio: ['ignore', 'ignore', 'inherit'] },
     )
   } catch (error) {
     await stop()

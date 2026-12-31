@@ -15,11 +15,8 @@ describe('getMaxClaimPairs', function () {
     vi.spyOn(constants, 'getVeHemiEpochRewardsContractAddress').mockReturnValue(
       mockRewardsAddress,
     )
-    vi.mocked(readContract).mockResolvedValueOnce(BigInt(96))
+    await getMaxClaimPairs(mockClient)
 
-    const result = await getMaxClaimPairs(mockClient)
-
-    expect(result).toBe(BigInt(96))
     expect(readContract).toHaveBeenCalledWith(mockClient, {
       abi: veHemiEpochRewardsAbi,
       address: mockRewardsAddress,

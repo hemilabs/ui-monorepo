@@ -22,7 +22,7 @@ const hemiEthLogoURI = 'https://hemilabs.github.io/token-list/logos/eth.svg'
 
 const ethLogoURI = getL1LogoURI({ logoURI: hemiEthLogoURI })
 
-const nativeTokens: Token[] = [
+export const nativeTokens: Token[] = [
   {
     address: mainnet.nativeCurrency.symbol,
     chainId: mainnet.id,
@@ -126,5 +126,3 @@ addBitcoinTokens({
   btcChain: bitcoinMainnet,
   hemiChain: hemiMainnet,
 })
-
-export { nativeTokens }

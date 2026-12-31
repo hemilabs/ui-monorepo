@@ -5,24 +5,24 @@
 # output ships, not the workspace source or dev tooling.
 
 # ---- build: install the workspace, deploy ----
-FROM node:24.22.1-alpine3.24 AS build
+FROM node:24.24.0-alpine3.25 AS build
 RUN corepack enable
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile --filter vaults-monitor-cron...
+RUN pnpm --filter "vaults-monitor-cron^..." run build
 # --legacy: this workspace doesn't set inject-workspace-packages, which pnpm v10's
 # default deploy now requires.
 RUN pnpm deploy --filter=vaults-monitor-cron --prod --legacy /app
 
 # ---- runtime: minimal patched image running the deployed app ----
-FROM node:24.22.1-alpine3.24
+FROM node:24.24.0-alpine3.25
 
 # Patch vulnerabilities
 RUN apk update
-RUN apk add --upgrade openssl=3.5.9-r1
-# https://scout.docker.com/v/CVE-2026-4738
-RUN apk add --upgrade zlib=1.4-r0
+# https://scout.docker.com/v/CVE-2026-124747
+RUN apk add --upgrade busybox=1.38.0-r13
 RUN corepack enable
 # npm is unused at runtime (the app uses pnpm); removing it shrinks the image
 # and eliminates its transitive vulnerabilities (e.g. sigstore).
@@ -38,6 +38,9 @@ ENV pnpm_config_verify_deps_before_run=false
 WORKDIR /app
 
 ENV NODE_ENV=production
+# Workspace packages ship raw .ts by default for local development. Node can't
+# strip types under node_modules, so resolve their compiled JS exports instead.
+ENV NODE_OPTIONS=--conditions=compiled
 
 COPY --from=build --chown=node:node /app .
 

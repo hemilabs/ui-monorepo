@@ -58,7 +58,7 @@ const garbageCollect = function (entries: LocalEarnOperation[]) {
 const matchesExisting = function (
   entry: LocalEarnOperation,
   payload: UpsertPayload,
-): boolean {
+) {
   if (payload.initiateTxHash && entry.initiateTxHash) {
     return hashesMatch(entry.initiateTxHash, payload.initiateTxHash)
   }
@@ -80,11 +80,11 @@ export const LocalEarnOperationsProvider = function ({
       setStore(function (prev) {
         const next: Store = {}
         let mutated = false
-        for (const [account, entries] of Object.entries(prev)) {
+        Object.entries(prev).forEach(function ([account, entries]) {
           const collected = garbageCollect(entries)
           if (collected.length !== entries.length) mutated = true
           if (collected.length > 0) next[account] = collected
-        }
+        })
         return mutated ? next : prev
       })
     },

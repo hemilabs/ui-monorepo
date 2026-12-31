@@ -1,51 +1,35 @@
-import { useOnClickOutside } from '@hemilabs/react-hooks/useOnClickOutside'
-import { useWindowSize } from '@hemilabs/react-hooks/useWindowSize'
 import { CheckMark } from 'components/icons/checkMark'
 import { Chevron } from 'components/icons/chevron'
 import { NetworkIcon } from 'components/icons/networkIcon'
 import { Menu } from 'components/menu'
-import {
-  networkTypes,
-  type NetworkType,
-  useNetworkType,
-} from 'hooks/useNetworkType'
-import { useUmami } from 'hooks/useUmami'
-import { useState, Suspense, useRef, ComponentProps } from 'react'
+import { networkTypes, type NetworkType } from 'hooks/useNetworkType'
+import { useEffect, useState, Suspense, useRef } from 'react'
 import ReactDOM from 'react-dom'
-import { screenBreakpoints } from 'styles'
 import { useTranslations } from 'use-intl'
 
-import { IconContainer as DefaultIconContainer } from './iconContainer'
-import { ItemLink } from './itemLink'
+import { useSelectNetwork } from '../_hooks/useSelectNetwork'
+
+import { IconContainer } from './iconContainer'
 import { ItemContainer, ItemText, Row } from './navItem'
 
-type Props = Pick<
-  ComponentProps<typeof ItemLink>,
-  'iconContainer' | 'itemContainer' | 'row'
->
-
 const SwitchUI = function ({
-  iconContainer: IconContainer = DefaultIconContainer,
   isOpen = false,
   network,
-  row: RowComponent = Row,
-  setIsOpen,
-}: Omit<Props, 'itemContainer'> & {
+}: {
   isOpen?: boolean
   network: NetworkType
-  setIsOpen?: React.Dispatch<React.SetStateAction<boolean>>
 }) {
   const t = useTranslations('navbar')
 
   const getNetworkText = () => network[0].toUpperCase() + network.slice(1)
 
   return (
-    <RowComponent onClick={() => setIsOpen?.(open => !open)}>
+    <Row>
       <IconContainer
         selected={isOpen}
         selectedClassName="[&_svg>path]:fill-neutral-950"
       >
-        <div className="max-md:size-4 md:w-3">
+        <div className="w-3">
           <NetworkIcon />
         </div>
       </IconContainer>
@@ -62,25 +46,46 @@ const SwitchUI = function ({
         />
         <Chevron.Bottom />
       </div>
-    </RowComponent>
+    </Row>
   )
 }
 
-const NetworkSwitchImpl = function ({
-  itemContainer: ContainerComponent = ItemContainer,
-  ...props
-}: Props) {
-  const [networkType, setNetworkType] = useNetworkType()
+const NetworkSwitchImpl = function () {
+  const { networkType, selectNetwork: setNetwork } = useSelectNetwork()
   const [isOpen, setIsOpen] = useState(false)
-  const ref = useOnClickOutside<HTMLDivElement>(() => setIsOpen(false))
+  const dropdownRef = useRef<HTMLDivElement>(null)
   const menuContainerRef = useRef<HTMLDivElement>(null)
-  const { track } = useUmami()
-  const { width } = useWindowSize()
+
+  useEffect(
+    function closeOnPressOutsideOrScroll() {
+      if (!isOpen) {
+        return undefined
+      }
+      const closeOnPressOutside = function (e: Event) {
+        const target = e.target as Node
+        if (
+          dropdownRef.current?.contains(target) ||
+          menuContainerRef.current?.contains(target)
+        ) {
+          return
+        }
+        setIsOpen(false)
+      }
+      const close = () => setIsOpen(false)
+      document.addEventListener('mousedown', closeOnPressOutside, true)
+      document.addEventListener('touchstart', closeOnPressOutside, true)
+      window.addEventListener('scroll', close, true)
+      return function () {
+        document.removeEventListener('mousedown', closeOnPressOutside, true)
+        document.removeEventListener('touchstart', closeOnPressOutside, true)
+        window.removeEventListener('scroll', close, true)
+      }
+    },
+    [isOpen],
+  )
 
   const selectNetwork = function (type: NetworkType) {
-    setNetworkType(type)
-    // @ts-expect-error Typescript fails to generate the correct string interpolation
-    track?.(`nav - ${type === 'mainnet' ? 'testnet' : 'mainnet'} to ${type}`)
+    setNetwork(type)
     setIsOpen(false)
   }
 
@@ -90,49 +95,29 @@ const NetworkSwitchImpl = function ({
     const rect = menuContainerRef.current.getBoundingClientRect()
     // Open just below the trigger so the dropdown does not overlap it.
     const top = rect.bottom + 4
-    if (width < screenBreakpoints.md) {
-      return {
-        // this takes the whole width, so this is the only one that needs "right" set.
-        left: '1.25rem',
-        right: '1.25rem',
-        top,
-      }
-    }
-    if (width < screenBreakpoints.lg) {
-      // menu container is slightly displaced to the right due to the drawer
-      return {
-        left: '1rem',
-        top,
-      }
-    }
-    // menu container here is completely to the left
     return {
-      left: '0.5rem',
+      left: rect.left,
       top,
+      width: rect.width,
     }
   }
 
   return (
-    <ContainerComponent
-      onClick={() => setIsOpen(true)}
+    <ItemContainer
+      onClick={() => setIsOpen(open => !open)}
       ref={menuContainerRef}
       selected={isOpen}
       selectedClassName="bg-neutral-100"
     >
-      <SwitchUI
-        isOpen={isOpen}
-        network={networkType}
-        setIsOpen={setIsOpen}
-        {...props}
-      />
+      <SwitchUI isOpen={isOpen} network={networkType} />
       {isOpen &&
         document.body &&
         ReactDOM.createPortal(
           <div
-            className="absolute z-40 md:w-50 lg:fixed"
+            className="fixed z-40"
             onMouseDown={e => e.stopPropagation()}
             onTouchStart={e => e.stopPropagation()}
-            ref={ref}
+            ref={dropdownRef}
             style={getDropdownPosition()}
           >
             <Menu
@@ -164,17 +149,11 @@ const NetworkSwitchImpl = function ({
           </div>,
           document.body,
         )}
-    </ContainerComponent>
+    </ItemContainer>
   )
 }
 
-export const NetworkSwitch = ({
-  itemContainer: ContainerComponent = ItemContainer,
-  ...props
-}: Pick<
-  ComponentProps<typeof ItemLink>,
-  'iconContainer' | 'itemContainer' | 'row'
->) => (
+export const NetworkSwitch = () => (
   // The Switch component is the same for mainnet|testnet, when it is closed
   // except for the selected network. This will depend on the networkType query string
   // When omitted, it defaults to mainnet. I expect the majority of the users to want to be on mainnet,
@@ -183,11 +162,11 @@ export const NetworkSwitch = ({
   // for mainnet users.
   <Suspense
     fallback={
-      <ContainerComponent>
-        <SwitchUI network="mainnet" {...props} />
-      </ContainerComponent>
+      <ItemContainer>
+        <SwitchUI network="mainnet" />
+      </ItemContainer>
     }
   >
-    <NetworkSwitchImpl itemContainer={ContainerComponent} {...props} />
+    <NetworkSwitchImpl />
   </Suspense>
 )

@@ -28,9 +28,7 @@ const pegBaseToPriceSymbol: Record<string, string> = {
   USD: 'USDT',
 }
 
-export const fetchHemiEarnShares = async function (
-  queryClient: QueryClient,
-): Promise<ShareSkeleton[]> {
+export const fetchHemiEarnShares = async function (queryClient: QueryClient) {
   const configs = await queryClient.ensureQueryData(
     hemiEarnAssetConfigsQueryOptions(),
   )
@@ -39,7 +37,7 @@ export const fetchHemiEarnShares = async function (
   const resolveToken = async function (
     address: Address,
     chainId: RemoteChain['id'],
-  ): Promise<EvmToken | undefined> {
+  ) {
     try {
       return (await queryClient.ensureQueryData(
         tokenQueryOptions({ address, chainId }),

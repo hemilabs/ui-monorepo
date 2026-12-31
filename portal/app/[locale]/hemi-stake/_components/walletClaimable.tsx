@@ -6,21 +6,15 @@ import { StatCard } from 'components/statCard'
 import { TokenLogo } from 'components/tokenLogo'
 import { Tooltip } from 'components/tooltip'
 import { useFormat } from 'hooks/useFormat'
-import { useTokenPrices } from 'hooks/useTokenPrices'
-import { useMemo } from 'react'
-import { type EvmToken, type TokenWithBalance } from 'types/token'
+import { type TokenWithBalance } from 'types/token'
 import { useTranslations } from 'use-intl'
 import { calculateUsdValue } from 'utils/prices'
-import { isDataUnavailable } from 'utils/queryStatus'
 
-import { useClaimablePositions } from '../_hooks/useClaimablePositions'
-import { useRewardTokens } from '../_hooks/useRewardTokens'
-import { useStakingPositions } from '../_hooks/useStakingPositions'
-import { findRewardToken } from '../_utils/rewardToken'
+import { useWalletClaimable } from '../_hooks/useWalletClaimable'
 
 import { RewardAmount } from './rewardsDisplay'
 
-const ClaimableFiat = function ({
+export const ClaimableFiat = function ({
   prices,
   tokens,
 }: {
@@ -33,51 +27,8 @@ const ClaimableFiat = function ({
 
 export const WalletClaimable = function () {
   const t = useTranslations('hemi-stake.stats')
-
-  const positionsQuery = useStakingPositions()
-  const pricesQuery = useTokenPrices()
-  const { hasError, isPending: areTokensPending, tokens } = useRewardTokens()
-
-  const tokenIds = useMemo(
-    () => positionsQuery.data?.map(({ tokenId }) => tokenId) ?? [],
-    [positionsQuery.data],
-  )
-  const rewardsQuery = useClaimablePositions(tokenIds)
-
-  const claimable = rewardsQuery.rewards
-    .filter(({ amount }) => amount > BigInt(0))
-    .map(reward => ({ reward, token: findRewardToken(tokens, reward.token) }))
-    .filter(
-      (entry): entry is typeof entry & { token: EvmToken } =>
-        entry.token !== undefined,
-    )
-
-  const withBalance = claimable.map(({ reward, token }) => ({
-    ...token,
-    address: reward.token,
-    balance: reward.amount,
-  }))
-
-  const needsPrices = withBalance.length > 0
-
-  const pricesUnavailable = isDataUnavailable({
-    fetchStatus: pricesQuery.fetchStatus,
-    status: pricesQuery.status,
-  })
-
-  const isError = [
-    positionsQuery.isLoadingError,
-    needsPrices && pricesUnavailable,
-    rewardsQuery.isLoadingError,
-    hasError,
-  ].some(Boolean)
-
-  const isLoading = [
-    positionsQuery.status === 'pending' && !positionsQuery.isError,
-    needsPrices && pricesQuery.isPending && !pricesUnavailable,
-    rewardsQuery.isPending,
-    areTokensPending,
-  ].some(Boolean)
+  const { claimable, isError, isLoading, prices, withBalance } =
+    useWalletClaimable()
 
   const renderBadge = function () {
     if (withBalance.length === 0) {
@@ -123,7 +74,7 @@ export const WalletClaimable = function () {
       label={t('your-claimable')}
       value={
         <ErrorBoundary fallback="-">
-          <ClaimableFiat prices={pricesQuery.data ?? {}} tokens={withBalance} />
+          <ClaimableFiat prices={prices ?? {}} tokens={withBalance} />
         </ErrorBoundary>
       }
     />

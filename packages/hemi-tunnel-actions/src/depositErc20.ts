@@ -34,10 +34,7 @@ const canDepositErc20 = async function ({
   l2Chain: Chain
   to: Address
   tokenAddress: Address
-}): Promise<{
-  canDeposit: boolean
-  reason?: string
-}> {
+}) {
   const reason = validateInputs({
     account,
     amount,
@@ -145,6 +142,10 @@ const runDepositErc20 = ({
             : 'approve-transaction-reverted',
           approveReceipt,
         )
+
+        if (approveReceipt.status !== 'success') {
+          return
+        }
       }
 
       emitter.emit('pre-deposit')

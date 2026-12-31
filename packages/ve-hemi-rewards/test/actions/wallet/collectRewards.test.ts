@@ -1,0 +1,296 @@
+import { toPromiseEvent } from 'to-promise-event'
+import {
+  type Address,
+  decodeFunctionData,
+  TransactionReceipt,
+  type WalletClient,
+} from 'viem'
+import { waitForTransactionReceipt, writeContract } from 'viem/actions'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+import { veHemiRewardsAbi } from '../../../abi'
+import {
+  collectAllRewards,
+  encodeCollectAllRewards,
+} from '../../../actions/wallet/collectRewards'
+import { getVeHemiRewardsContractAddress } from '../../../constants'
+
+vi.mock('to-promise-event')
+vi.mock('viem/actions')
+vi.mock('../../../constants')
+
+describe('collectAllRewards', function () {
+  const mockAccount: Address = '0xabcdefabcdefabcdefabcdefabcdefabcdefabcd'
+  const mockTokenId = 1n
+  const mockHash: Address = '0xhash1234567890123456789012345678901234567890'
+
+  let mockWalletClient: WalletClient
+  let mockEmitter: {
+    emit: ReturnType<typeof vi.fn>
+    on: ReturnType<typeof vi.fn>
+  }
+
+  beforeEach(function () {
+    mockWalletClient = {
+      account: { address: mockAccount },
+      chain: { id: 743111 },
+    } as unknown as WalletClient
+
+    mockEmitter = {
+      emit: vi.fn(),
+      on: vi.fn(),
+    }
+
+    vi.mocked(getVeHemiRewardsContractAddress).mockReturnValue(
+      '0x1234567890123456789012345678901234567890',
+    )
+    vi.mocked(toPromiseEvent).mockImplementation(fn => fn)
+  })
+
+  describe('canCollectRewards validation', function () {
+    it('should fail if wallet client chain is not defined', async function () {
+      const walletClientNoChain = { chain: undefined } as WalletClient
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: walletClientNoChain,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'collect-all-rewards-failed-validation',
+        'wallet client chain is not defined',
+      )
+    })
+
+    it('should fail if tokenId is 0', async function () {
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: 0n,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'collect-all-rewards-failed-validation',
+        'invalid token id',
+      )
+    })
+
+    it('should pass validation with valid inputs', async function () {
+      vi.mocked(writeContract).mockResolvedValue(mockHash)
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith('pre-collect-all-rewards')
+    })
+  })
+
+  describe('collectAllRewards execution', function () {
+    it('should emit pre-collect-all-rewards event', async function () {
+      vi.mocked(writeContract).mockResolvedValue(mockHash)
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith('pre-collect-all-rewards')
+    })
+
+    it('should call writeContract with correct parameters', async function () {
+      vi.mocked(writeContract).mockResolvedValue(mockHash)
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        addToPositionBPS: 0n,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(writeContract).toHaveBeenCalledWith(
+        mockWalletClient,
+        expect.objectContaining({
+          account: mockAccount,
+          args: [mockTokenId, 0n],
+          functionName: 'collectAllRewards',
+        }),
+      )
+    })
+
+    it('should emit user-signed-collect-all-rewards with hash', async function () {
+      vi.mocked(writeContract).mockResolvedValue(mockHash)
+      vi.mocked(waitForTransactionReceipt).mockResolvedValue({
+        status: 'success',
+      } as TransactionReceipt)
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'user-signed-collect-all-rewards',
+        mockHash,
+      )
+    })
+
+    it('should emit user-signing-collect-all-rewards-error on signing error', async function () {
+      const mockError = new Error('User rejected')
+      vi.mocked(writeContract).mockRejectedValue(mockError)
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'user-signing-collect-all-rewards-error',
+        mockError,
+      )
+    })
+  })
+
+  describe('transaction receipt handling', function () {
+    it('should emit collect-all-rewards-transaction-succeeded on success', async function () {
+      const mockReceipt = { status: 'success' } as { status: 'success' }
+
+      vi.mocked(writeContract).mockResolvedValue(mockHash)
+      vi.mocked(waitForTransactionReceipt).mockResolvedValue(mockReceipt)
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'collect-all-rewards-transaction-succeeded',
+        mockReceipt,
+      )
+    })
+
+    it('should emit collect-all-rewards-transaction-reverted on revert', async function () {
+      const mockReceipt = { status: 'reverted' } as { status: 'reverted' }
+
+      vi.mocked(writeContract).mockResolvedValue(mockHash)
+      vi.mocked(waitForTransactionReceipt).mockResolvedValue(mockReceipt)
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'collect-all-rewards-transaction-reverted',
+        mockReceipt,
+      )
+    })
+
+    it('should emit collect-all-rewards-failed on receipt error', async function () {
+      const mockError = new Error('Receipt failed')
+
+      vi.mocked(writeContract).mockResolvedValue(mockHash)
+      vi.mocked(waitForTransactionReceipt).mockRejectedValue(mockError)
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'collect-all-rewards-failed',
+        mockError,
+      )
+    })
+
+    it('should always emit collect-all-rewards-settled', async function () {
+      vi.mocked(writeContract).mockResolvedValue(mockHash)
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'collect-all-rewards-settled',
+      )
+    })
+  })
+
+  describe('encodeCollectAllRewards', function () {
+    it('should encode arguments that decode back correctly', function () {
+      const encoded = encodeCollectAllRewards({
+        addToPositionBPS: 1000n,
+        tokenId: 5n,
+      })
+
+      expect(
+        decodeFunctionData({
+          abi: veHemiRewardsAbi,
+          data: encoded,
+        }),
+      ).toEqual({
+        args: [5n, 1000n],
+        functionName: 'collectAllRewards',
+      })
+    })
+  })
+
+  describe('error handling', function () {
+    it('should emit unexpected-error for unhandled exceptions', async function () {
+      const unexpectedError = new Error('Unexpected error')
+
+      vi.mocked(writeContract).mockImplementation(function () {
+        throw unexpectedError
+      })
+
+      const runFn = await collectAllRewards({
+        account: mockAccount,
+        tokenId: mockTokenId,
+        walletClient: mockWalletClient,
+      })
+
+      await runFn(mockEmitter)
+
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'unexpected-error',
+        unexpectedError,
+      )
+      expect(mockEmitter.emit).toHaveBeenCalledWith(
+        'collect-all-rewards-settled',
+      )
+    })
+  })
+})

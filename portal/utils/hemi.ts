@@ -192,7 +192,7 @@ const getInitiatedWithdrawalStatus = async function ({
     : BtcWithdrawStatus.WITHDRAWAL_FAILED
 }
 
-const getUuid = function (withdrawal: ToBtcWithdrawOperation): bigint {
+const getUuid = function (withdrawal: ToBtcWithdrawOperation) {
   if (!withdrawal.uuid) {
     throw new Error(`Missing uuid for withdrawal ${withdrawal.transactionHash}`)
   }
@@ -200,7 +200,7 @@ const getUuid = function (withdrawal: ToBtcWithdrawOperation): bigint {
   return BigInt(withdrawal.uuid)
 }
 
-const getVault = function (withdrawal: ToBtcWithdrawOperation): Address {
+const getVault = function (withdrawal: ToBtcWithdrawOperation) {
   if (!withdrawal.vault) {
     throw new Error(
       `Missing vault for withdrawal ${withdrawal.transactionHash}`,
@@ -259,12 +259,12 @@ export const getHemiStatusOfBtcWithdrawal = async function ({
     }
   }
   if (
-    withdrawal.status === BtcWithdrawStatus.READY_TO_CHALLENGE &&
+    withdrawal.status === BtcWithdrawStatus.CHALLENGE_IN_PROGRESS &&
     withdrawal.challengeTxHash
   ) {
     const hash = withdrawal.challengeTxHash
 
-    const handleReadyToChallenge = async function () {
+    const getChallengeStatus = async function () {
       const receipt = await hemiClient
         .getTransactionReceipt({ hash })
         .catch(function (err) {
@@ -282,7 +282,7 @@ export const getHemiStatusOfBtcWithdrawal = async function ({
         : BtcWithdrawStatus.CHALLENGE_FAILED
     }
 
-    return handleReadyToChallenge()
+    return getChallengeStatus()
   }
   // if we reach this point, return the same status as before
   return withdrawal.status

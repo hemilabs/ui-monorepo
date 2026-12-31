@@ -53,7 +53,7 @@ export function VaultFormProvider({
   )
 }
 
-export function useVaultForm(): VaultFormContextValue {
+export function useVaultForm() {
   const ctx = useContext(VaultFormContext)
   if (!ctx) {
     throw new Error('useVaultForm must be used inside <VaultFormProvider>')

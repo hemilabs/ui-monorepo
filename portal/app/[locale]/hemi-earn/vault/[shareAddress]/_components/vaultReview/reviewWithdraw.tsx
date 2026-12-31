@@ -93,6 +93,7 @@ import { VetroFeeRow } from '../vetroFeeRow'
 
 import { ConfirmWithdraw } from './confirmWithdraw'
 import { deriveCooldownPostAction } from './cooldownPostAction'
+import { InsufficientNativeFeeBanner } from './insufficientNativeFeeBanner'
 import { ReviewIntro } from './reviewIntro'
 
 type Props = {
@@ -111,7 +112,7 @@ const resolveReceiveStatus = ({
   isFinalized: boolean
   settlement: EarnSettlement | undefined
   settlementTxHash: Hash | undefined
-}): ProgressStatusType =>
+}) =>
   resolveSettleStepStatus({
     awaitingAction: awaitingClaim,
     fallback: crossChainInFlight
@@ -138,7 +139,7 @@ function resolveReceiveProgress({
   settlement: EarnSettlement | undefined
   settlementTxHash: Hash | undefined
   withdrawMined: boolean
-}): ProgressStatusType {
+}) {
   const finalizeInFlight = isFinalizeInFlight(row)
   const matureAwaitingFinalize =
     row?.status === 'PENDING' &&
@@ -170,7 +171,7 @@ function buildReceiveStep({
   row: EarnTransaction | undefined
   t: ReturnType<typeof useTranslations<'hemi-earn.vault.drawer'>>
   withdrawStatus: WithdrawStatusType
-}): StepPropsWithoutPosition {
+}) {
   // Only FINALIZED delivers the asset; RECOVERED returns shares (rendered by addRecoverStep).
   const isFinalized = row?.status === 'FINALIZED'
   const claimTxHash = isFinalized ? (row?.claimTxHash ?? undefined) : undefined
@@ -201,7 +202,7 @@ function buildReceiveStep({
       withdrawMined,
     }),
     txHash: deliveryHash,
-  }
+  } satisfies StepPropsWithoutPosition
 }
 
 const failedStatuses: WithdrawStatusType[] = [
@@ -220,7 +221,7 @@ const resolveRecoverStepStatus = ({
   needsRecoverAction: boolean
   settlementFailed: boolean
   settlementTxHash: Hash | undefined
-}): ProgressStatusType =>
+}) =>
   resolveSettleStepStatus({
     awaitingAction: needsRecoverAction,
     fallback: ProgressStatus.PROGRESS,
@@ -414,16 +415,16 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
     fee: bigint
     isError: boolean
     show: boolean
-  }): StepPropsWithoutPosition['fees'] =>
+  }) =>
     show
-      ? {
+      ? ({
           amount: formatUnits(fee, nativeDecimals),
           isError,
           token: getNativeToken(chainId),
-        }
+        } satisfies StepPropsWithoutPosition['fees'])
       : undefined
 
-  const addApprovalStep = function (): StepPropsWithoutPosition {
+  const addApprovalStep = function () {
     const showFees = mayNeedApproval
 
     const statusMap: Partial<Record<WithdrawStatusType, ProgressStatusType>> = {
@@ -452,10 +453,10 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
           ? ProgressStatus.READY
           : ProgressStatus.COMPLETED),
       txHash: withdrawOperation?.approvalTxHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const addWithdrawStep = function (): StepPropsWithoutPosition {
+  const addWithdrawStep = function () {
     const statusMap: Record<WithdrawStatusType, ProgressStatusType> = {
       [WithdrawStatus.APPROVAL_TX_PENDING]: ProgressStatus.NOT_READY,
       [WithdrawStatus.APPROVAL_TX_FAILED]: ProgressStatus.NOT_READY,
@@ -504,10 +505,10 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
         ? (statusMap[withdrawStatus] ?? ProgressStatus.NOT_READY)
         : unsignedStepStatus(mayNeedApproval),
       txHash: withdrawOperation?.transactionHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
-  const addRecoverStep = function (): StepPropsWithoutPosition {
+  const addRecoverStep = function () {
     // Drop the CANCEL marker so it doesn't pose as this step's transaction.
     const settleMarker = claimRecoverSettlement(settlement)
     const settlementTxHash =
@@ -530,7 +531,7 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
         settlementTxHash,
       }),
       txHash: deliveryHash,
-    }
+    } satisfies StepPropsWithoutPosition
   }
 
   const isAboutToSign = showsReview({
@@ -551,6 +552,7 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
   const getBelowAmount = () =>
     isAboutToSign ? (
       <VetroFeeRow
+        feeScheduleUrl={vaultMetadata?.feeScheduleUrl}
         isError={isVetroFeeError}
         label={tSuccess('form.vetro-withdrawal-fee')}
         percentage={vetroFee}
@@ -662,6 +664,10 @@ export const ReviewWithdraw = function ({ onClose }: Props) {
       aboveAmount={getAboveAmount()}
       aboveCallToAction={
         <>
+          <InsufficientNativeFeeBanner
+            chainId={chainId}
+            failureReason={withdrawOperation?.failureReason}
+          />
           <SettleBanner transaction={settledRow} />
           <ClaimFromVaultBanner transaction={settledRow} />
           <RemoteFailedBanner transaction={settledRow} />

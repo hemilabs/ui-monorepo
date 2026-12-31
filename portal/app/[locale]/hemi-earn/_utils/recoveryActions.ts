@@ -1,21 +1,19 @@
-import { type DepositBlockReason } from './depositGate'
+import { depositBlockReasons, type DepositGate } from './depositGate'
 
 export const resolveRecoveryActions = function ({
-  canDeposit,
   category,
+  gate,
   isDeposit,
-  reason,
 }: {
-  canDeposit: boolean
   category: string | undefined
+  gate: DepositGate
   isDeposit: boolean
-  reason: DepositBlockReason | undefined
 }) {
   const blockedPermanently =
-    reason !== undefined && reason !== 'screening-unavailable'
+    gate.kind === 'blocked' && !depositBlockReasons[gate.reason].retryable
 
   return {
     cancelOnly: category === 'slippage' || (isDeposit && blockedPermanently),
-    retryBlocked: isDeposit && !canDeposit,
+    retryBlocked: isDeposit && gate.kind !== 'allowed',
   }
 }

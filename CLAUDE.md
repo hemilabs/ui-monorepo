@@ -50,7 +50,8 @@ in tests as the vitest config will automatically clear the mocks.
 - Use `camelCase` for variable and function names, as well as file names. If reading a variable from another package does not follow this convention, it is preferred to convert it into a new variable that does follow it, and use the new variable instead.
 - When defining parameters for a function, prefer using an object if 3 or more parameters are required. Some exceptions are when the function is a facade/adapter of another known function, and in those cases it may be preferable to maintain a similar signature.
 - If changes into a config file are needed, ask before executing them. Config files are sensible changes and may impact many places, so they need to be careful reviewed.
-- Each workspace should have a README, which shall be read as part of the context when working on the workspace.
+- Each workspace should have a README: an overview of what the workspace is, how to set it up and use it, and its contract.
+- Update documentation only when someone using the workspace (a caller, an operator, a developer running it) needs to know about the change to keep using it correctly, e.g. a renamed export, a new env var or a field that can now be null. Leave out what the code at the place of change already shows and bug fixes keep changing: fallbacks, mirrored UI logic and why a line is written a certain way. Keep how components connect (which workspace, service or store feeds which, and the data they share) and what the code can't show: behavior of external contracts and libraries, values mirrored from them and known limitations. Put the non-obvious "why" behind bug fixes and internals in a code comment or TSDoc next to the code, and the rest in the PR description.
 - When adding environment variables, update the README of the project with its name. These env variables may also be added to the workflow files in the [.github](./.github) folder if their values are to be read from GitHub Actions vars and secrets
 - The pnpm version is pinned via the `packageManager` field in `package.json`: once in the root and once in each service that ships in a Docker image (portal-backend/api, portal-backend/cron/\*). When bumping pnpm, update all of them — they must stay in sync. Per-service fields are required because corepack's activation is per-user — without the field in the image, the `node` user would download a default pnpm at runtime instead of the pinned version. All images (portal-backend/api and portal-backend/cron/\*) build from the repo root, so their build stage reads the root field. Each service's own field is carried into the `pnpm deploy` output, so the runtime `pnpm run start` stays pinned. Dockerfiles only run `corepack enable`; the version itself comes from the relevant `package.json`.
 
@@ -60,7 +61,7 @@ _Applies to `**/*.{ts,tsx}`._
 
 Apply the [general rules](#general-rules) to all code as a base guideline, unless there is an exception.
 
-- When adding a `tsconfig.json`, start with an empty version like this:
+- When adding a `tsconfig.json` to a Node.js workspace, start with an empty version like this:
 
 ```json
 {
@@ -74,12 +75,12 @@ Apply the [general rules](#general-rules) to all code as a base guideline, unles
 ```
 
 Note that `@tsconfig/node24` must be installed in the `package.json`. Install the same exact version that is already part of the [lock file](./pnpm-lock.yaml). If multiple versions are found, use the newest.
+This template is for Node.js workspaces; browser workspaces should extend their target-appropriate config, as in `portal/tsconfig.json`.
 
 - Avoid using `any` whenever possible. If a type is not known, prefer using `unknown`
 - When adding or updating tests, don't worry about types not compiling. Tests are excluded from `tsconfig.json`, so feel free to leave errors in the IDE. As long as tests run, it is ok - no need to add `as any` in several places to make types compile in test files. Following that line, prefer using partial objects or the minimum object needed so tests pass, even though it may throw compilation errors. Types in tests should be mostly as a guide.
 - When defining Interfaces, Types, or inline types, the names of the keys should be sorted in alphabetic order.
-- Do not add the return type of a function, unless strictly needed. Let the TypeScript compiler infer automatically the type returned.
-- Imports should be sorted alphabetically in ascending order (A-Z) by module name
+- Do not add the return type of a function. Let the TypeScript compiler infer automatically the type returned. When the type is strictly needed, put it on the returned value with `satisfies`, which is the default for returned objects because it also catches misspelled keys. Put the type on the variable that holds the function (`const f: (x: X) => Y = function (x) {...}`) only for what `satisfies` can't cover, such as recursive functions.
 - Prefer inline exports over exporting at the end. For example, this is correct
 
 ```ts
@@ -111,7 +112,7 @@ export { foo, baz }
 _Applies to `**/*.tsx`._
 
 - Use `tailwind` for any CSS code
-- Prefer using classes defined by `tailwind`, or by theme defined in the root of the project, in file "tailwind.config.ts". Only when many classes need to be used together (For example, an animation) it is acceptable to create a .css file
+- Prefer using classes defined by `tailwind`, or by the theme defined in `portal/tailwind.config.ts`. Only when many classes need to be used together (for example, an animation) is it acceptable to create a .css file.
 - For querying external data sources that are async, we use `react-query`
 - When handling `useQuery` or hooks that use `useQuery`, follow the data-first pattern:
 
@@ -162,10 +163,10 @@ Furthermore, consider the [code structure](./portal/README.md#structure), which 
 
 ### Rules
 
-- Routing is wired with react-router. The route table is plain data in `utils/routes.ts`, and `app.tsx` at the portal root builds the `<Route>` tree from it, mapping each route id to its element. Pages still live below the `app` folder, but a folder holding a `page.tsx` is not a route on its own: it only becomes reachable once it is added to `utils/routes.ts` and given an element in `app.tsx`. The sitemap is derived from the same table. Redirects set `redirect: true` and are left out of the sitemap; every other route is listed. A route id ends in `Redirect` exactly when it is a redirect, and a test enforces it.
-- When creating a new component, hook, or function utility, prefer co-locating these new files in their `_components`, `_hooks` or `_utils` that belong to the page where it is being used. This means that each page will have their own folders for these types of files.
+- Routing is wired with react-router. The route table is plain data in `utils/routes.ts`, and `app.tsx` at the portal root builds the `<Route>` tree from it, mapping each route id to its element. Pages still live below the `app` folder, but a folder holding a `page.tsx` is not a route on its own: it only becomes reachable once it is added to `utils/routes.ts` and given an element in `app.tsx`. The sitemap is derived from the same table and includes enabled, non-redirect static leaf routes; layout routes contribute their child paths rather than appearing themselves, and parameterized or wildcard paths are omitted. A route id ends in `Redirect` exactly when it is a redirect, and a test enforces it.
+- When creating a new component, hook, or function utility, prefer co-locating these new files in the page's private folders, such as `_components`, `_context`, `_fetchers`, `_hooks`, `_types` or `_utils`. This means that each page will have its own folders for these types of files.
   If the component/hook/util is generic enough, they can be created in/moved to their respective folder `components`/`hooks`/`utils` in the root of the portal project.
-- Enforce a gate where the action runs, not by hiding UI. Every entry point to a gated action goes through the same gate: the main form, its confirm step, retries of failed operations (local and remote) in the transaction drawer and history, and direct URL access. For Hemi Earn deposits, that gate is `useCanDeposit` (resolved by `resolveDepositGate` in `hemi-earn/_utils/depositGate.ts`); add new deposit blockers there instead of in a single component.
+- Enforce a gate where the action runs, not by hiding UI. Every entry point to a gated action goes through the same gate: the main form, its confirm step, retries of failed operations (local and remote) in the transaction drawer and history, and direct URL access. For Hemi Earn deposits, `useCanDeposit` (resolved by `resolveDepositGate` in `hemi-earn/_utils/depositGate.ts`) handles deposit blockers such as pause state, restricted location, vault listing, and sanctions screening; add these blockers there instead of in a single component. Terms acceptance is handled separately by the terms review flow and rechecked before deposit submission.
 - When adding new functions to either `utils` or `_utils`, if they contain logic, add tests in the `test` folder. If the function is only code that calls an external source, tests may be skipped.
 - A base component in `components` with interaction logic gets integration tests in the `test` folder. Important components outside `components` can also get them when their interaction logic is worth testing. A `.tsx` test under `test` runs in a real browser (Chromium, with Vitest Browser Mode); a `.ts` test runs in Node. Test behavior (values, roles, focus, callbacks), not class names or styles. Tailwind is not loaded.
 - **ALL strings that are visible to users MUST be translated** depending on the locale. The exceptions are numbers in isolation (when they are rendered on their own and not as a part of a string), and if a string consists of a word that is not translated in any language (For example: "Testnet"). Another exception is temporary texts of pages or sections that are behind a feature flag. This means that when a string rendered to the user is added, its translations to all supported languages must be added to the corresponding files in the [messages](./portal/messages) folder. **Never use hardcoded strings in components - always use the translation functions.**

@@ -29,10 +29,7 @@ const canCreateLock = async function ({
   approvalAmount?: bigint
   lockDurationInSeconds: number
   walletClient: WalletClient
-}): Promise<{
-  canCreate: boolean
-  reason?: string
-}> {
+}) {
   if (!walletClient.chain) {
     return {
       canCreate: false,

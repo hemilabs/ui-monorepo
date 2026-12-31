@@ -3,6 +3,7 @@ import { UmamiAnalyticsProvider } from 'components/umamiAnalyticsProvider'
 import { ComponentProps, useCallback } from 'react'
 import { parsePath } from 'react-router'
 import { useLocale } from 'use-intl'
+import { analyticsAllowedMetaName } from 'utils/analyticsRegion'
 import { unlocalizedPathname } from 'utils/url'
 
 const GlobalTracking = lazyWithFallback(() =>
@@ -25,11 +26,15 @@ export const Analytics = function ({
   return (
     <UmamiAnalyticsProvider
       autoTrack={false}
+      excludeSearch
       processUrl={processUrl}
-      {...(import.meta.env.VITE_ENABLE_ANALYTICS === 'true' && {
-        src: import.meta.env.VITE_ANALYTICS_URL,
-        websiteId: import.meta.env.VITE_ANALYTICS_WEBSITE_ID,
-      })}
+      {...(import.meta.env.VITE_ENABLE_ANALYTICS === 'true' &&
+        document
+          .querySelector(`meta[name="${analyticsAllowedMetaName}"]`)
+          ?.getAttribute('content') === 'true' && {
+          src: import.meta.env.VITE_ANALYTICS_URL,
+          websiteId: import.meta.env.VITE_ANALYTICS_WEBSITE_ID,
+        })}
     >
       <GlobalTracking />
       {children}

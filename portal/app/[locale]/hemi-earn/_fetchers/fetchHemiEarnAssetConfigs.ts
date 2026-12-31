@@ -78,9 +78,7 @@ const findHemiToken = function ({
 
 // Builds the Hemi Earn asset registry on-chain: each gateway's whitelisted
 // Ethereum tokens → their Hemi counterparts → `Router.assetsData`.
-const fetchHemiEarnAssetConfigs = async function (): Promise<
-  HemiEarnAssetConfig[]
-> {
+const fetchHemiEarnAssetConfigs = async function () {
   const hemiClient = getPublicClient(hemi.id)
   const l1Tokens = await fetchWhitelistedL1Tokens(mainnet.id)
 

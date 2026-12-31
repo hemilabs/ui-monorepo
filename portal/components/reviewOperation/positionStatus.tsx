@@ -1,5 +1,6 @@
 import { OrangeCheckIcon } from 'components/icons/orangeCheckIcon'
 import { Image } from 'components/image'
+import { useTranslations } from 'use-intl'
 
 import { ErrorIcon } from './_icons/errorIcon'
 import { gradientLoading } from './_images/gradientLoading'
@@ -11,6 +12,8 @@ type Props = {
 }
 
 export const PositionStatus = function ({ position, status }: Props) {
+  const t = useTranslations('common')
+
   if (status === ProgressStatus.COMPLETED) {
     return <OrangeCheckIcon />
   }
@@ -29,7 +32,7 @@ export const PositionStatus = function ({ position, status }: Props) {
     >
       {isInProgress && (
         <Image
-          alt="Loading icon"
+          alt={t('loading')}
           className="animate-spin"
           {...gradientLoading}
         />

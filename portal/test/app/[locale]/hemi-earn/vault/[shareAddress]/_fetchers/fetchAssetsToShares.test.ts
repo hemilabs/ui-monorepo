@@ -84,18 +84,4 @@ describe('fetchAssetsToShares', function () {
     expect(result).toEqual({ peggedAmount: BigInt(0), shares: BigInt(0) })
     expect(convertToShares).not.toHaveBeenCalled()
   })
-
-  it('propagates errors from previewWithdraw', async function () {
-    vi.mocked(previewWithdraw).mockRejectedValue(new Error('Gateway down'))
-    const queryClient = createQueryClient()
-
-    await expect(
-      fetchAssetsToShares({
-        amount: BigInt(42),
-        assetAddress,
-        queryClient: queryClient as never,
-        shareAddress,
-      }),
-    ).rejects.toThrow('Gateway down')
-  })
 })

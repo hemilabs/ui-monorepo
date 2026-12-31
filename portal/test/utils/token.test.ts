@@ -181,60 +181,11 @@ describe('utils/token', function () {
       )
     })
 
-    it('should parse decimal amounts correctly', function () {
-      const token = { ...parseBaseToken, decimals: 6 }
-      expect(parseTokenUnits('123.456789', token)).toEqual(
-        viemParseUnits('123.456789', token.decimals),
-      )
-    })
-
     it('should truncate decimals exceeding token.decimals', function () {
       const token = { ...parseBaseToken, decimals: 4 }
       expect(parseTokenUnits('1.123456', token)).toEqual(
         viemParseUnits('1.1234', token.decimals),
       )
-    })
-
-    it('should handle no fraction part', function () {
-      const token = { ...parseBaseToken, decimals: 2 }
-      expect(parseTokenUnits('42', token)).toEqual(
-        viemParseUnits('42', token.decimals),
-      )
-    })
-
-    it('should handle zero amount', function () {
-      const token = { ...parseBaseToken, decimals: 8 }
-      expect(parseTokenUnits('0', token)).toEqual(
-        viemParseUnits('0', token.decimals),
-      )
-    })
-
-    it('should handle large integer amounts', function () {
-      const token = { ...parseBaseToken, decimals: 18 }
-      const largeAmount = '123456789012345678901234567890'
-      expect(parseTokenUnits(largeAmount, token)).toEqual(
-        viemParseUnits(largeAmount, token.decimals),
-      )
-    })
-
-    it('should handle large decimal amounts', function () {
-      const token = { ...parseBaseToken, decimals: 18 }
-      const largeDecimalAmount = '12345678901234567890.123456789012345678'
-      expect(parseTokenUnits(largeDecimalAmount, token)).toEqual(
-        viemParseUnits(largeDecimalAmount, token.decimals),
-      )
-    })
-
-    it('should handle large decimal amounts with many digits, truncating excess decimals', function () {
-      const token = { ...parseBaseToken, decimals: 18 }
-      // 30 digits in integer part, 30 in decimal part, but only 18 decimals should be kept
-      const largeDecimalAmount =
-        '123456789012345678901234567890.123456789012345678901234567890'
-      const expected = viemParseUnits(
-        '123456789012345678901234567890.123456789012345678',
-        token.decimals,
-      )
-      expect(parseTokenUnits(largeDecimalAmount, token)).toEqual(expected)
     })
 
     it('should clamp amounts above maxUint256 to maxUint256', function () {

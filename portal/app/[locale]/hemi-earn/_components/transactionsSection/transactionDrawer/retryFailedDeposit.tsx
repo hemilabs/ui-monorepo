@@ -1,7 +1,7 @@
 import { Button } from 'components/button'
 import { SubmitWhenConnected } from 'components/submitWhenConnected'
 import { Tooltip } from 'components/tooltip'
-import { type FormEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { formatUnits } from 'viem'
 
@@ -11,7 +11,7 @@ import {
 } from '../../../_constants/slippage'
 import { useCanDeposit } from '../../../_hooks/useCanDeposit'
 import { useRefreshTermsStep } from '../../../_hooks/useRefreshTermsStep'
-import { depositBlockMessageKey } from '../../../_utils/depositGate'
+import { depositBlockReasons } from '../../../_utils/depositGate'
 import { percentToBps, resolveRetrySlippage } from '../../../_utils/slippage'
 import { type TermsStep } from '../../../_utils/termsGate'
 import {
@@ -21,6 +21,7 @@ import {
 } from '../../../types'
 import { useDeposit } from '../../../vault/[shareAddress]/_hooks/useDeposit'
 import { useDepositShares } from '../../../vault/[shareAddress]/_hooks/useDepositShares'
+import { useInsufficientNativeFeeError } from '../../../vault/[shareAddress]/_hooks/useInsufficientNativeFeeError'
 import { useQuoteDeposit } from '../../../vault/[shareAddress]/_hooks/useQuoteDeposit'
 import { type DepositOperationRunning } from '../../../vault/[shareAddress]/_types/operations'
 
@@ -47,11 +48,15 @@ export const RetryFailedDeposit = function ({
   const [operationRunning, setOperationRunning] =
     useState<DepositOperationRunning>('idle')
   const t = useTranslations()
-  const depositGate = useCanDeposit(vault)
   const refreshTermsStep = useRefreshTermsStep()
 
   const amount = BigInt(transaction.amountIn)
   const input = formatUnits(amount, asset.token.decimals)
+  const depositGate = useCanDeposit({
+    amount,
+    asset: asset.address,
+    vault: { status: 'success', vault },
+  })
 
   const { data: quote } = useQuoteDeposit({
     amount,
@@ -74,6 +79,11 @@ export const RetryFailedDeposit = function ({
     ? applySlippage(shares, percentToBps(slippage))
     : BigInt(0)
 
+  const nativeFeeError = useInsufficientNativeFeeError({
+    chainId: asset.token.chainId,
+    nativeFee: quote?.nativeFee,
+  })
+
   const { mutate: runDeposit } = useDeposit({
     callbackFee: quote?.callbackFee ?? BigInt(0),
     input,
@@ -88,6 +98,11 @@ export const RetryFailedDeposit = function ({
         setOperationRunning('failed'),
       )
       emitter.on('user-signing-deposit-error', () =>
+        setOperationRunning('failed'),
+      )
+      emitter.on('quote-failed', () => setOperationRunning('failed'))
+      emitter.on('deposit-failed', () => setOperationRunning('failed'))
+      emitter.on('deposit-failed-validation', () =>
         setOperationRunning('failed'),
       )
       emitter.on('unexpected-error', () => setOperationRunning('failed'))
@@ -105,29 +120,35 @@ export const RetryFailedDeposit = function ({
   })
 
   const isDepositing = operationRunning === 'depositing'
+  const canRetry =
+    depositGate.kind === 'allowed' &&
+    !!quote &&
+    !!shares &&
+    shares > BigInt(0) &&
+    !nativeFeeError
 
-  const handleRetry = async function (e: FormEvent) {
+  const getLabel = () =>
+    isDepositing
+      ? t('common.depositing')
+      : (nativeFeeError ?? t('common.try-again'))
+
+  const handleRetry = async function (e: SubmitEvent) {
     e.preventDefault()
-    if (
-      isDepositing ||
-      !depositGate.canDeposit ||
-      !quote ||
-      !shares ||
-      shares <= BigInt(0)
-    )
-      return
+    if (isDepositing || !canRetry) return
     if (termsStep !== 'accepted') {
       onTermsRequired()
       return
     }
 
     setOperationRunning('depositing')
-    if ((await refreshTermsStep()) !== 'accepted') {
+    if ((await refreshTermsStep().catch(() => undefined)) !== 'accepted') {
       setOperationRunning('idle')
       onTermsRequired()
       return
     }
-    runDeposit()
+    runDeposit(undefined, {
+      onError: () => setOperationRunning('idle'),
+    })
   }
 
   return (
@@ -138,25 +159,19 @@ export const RetryFailedDeposit = function ({
       <SubmitWhenConnected
         submitButton={
           <Tooltip
-            disabled={depositGate.canDeposit}
+            disabled={depositGate.kind === 'allowed'}
             text={
-              depositGate.reason &&
-              t(depositBlockMessageKey(depositGate.reason))
+              depositGate.kind === 'blocked'
+                ? t(depositBlockReasons[depositGate.reason].messageKey)
+                : undefined
             }
             variant="simple"
           >
             <Button
-              disabled={
-                !depositGate.canDeposit ||
-                isDepositing ||
-                termsStep === undefined ||
-                !quote ||
-                !shares ||
-                shares <= BigInt(0)
-              }
+              disabled={isDepositing || termsStep === undefined || !canRetry}
               size="small"
             >
-              {t(isDepositing ? 'common.depositing' : 'common.try-again')}
+              {getLabel()}
             </Button>
           </Tooltip>
         }

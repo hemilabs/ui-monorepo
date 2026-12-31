@@ -11,19 +11,21 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { useLocation, useNavigationType } from 'react-router'
 import { screenBreakpoints } from 'styles'
+
+import { useScrollOnNavigation } from '../_hooks/useScrollOnNavigation'
 
 import { AppLayoutContainer } from './appLayoutContainer'
 import { Header } from './header'
 import { MainContainer } from './mainContainer'
 import { MobileBottomBar } from './mobileBottomBar'
-import { NavbarResponsive } from './navbar/navbarResponsive'
+import { NavbarDrawer } from './navbar/navbarDrawer'
 import { NavBarUrlSync } from './navbar/navBarUrlSync'
 import { TestnetIndicator } from './testnetIndicator'
 
 const WalletDrawer = function ({ closeDrawer }: { closeDrawer: VoidFunction }) {
   const { track } = useUmami()
+  const { walletType } = useDrawerContext()
 
   const onClose = useCallback(
     function onWalletDrawerClose() {
@@ -35,7 +37,7 @@ const WalletDrawer = function ({ closeDrawer }: { closeDrawer: VoidFunction }) {
 
   return (
     <Drawer onClose={onClose}>
-      <ConnectWalletsDrawer closeDrawer={closeDrawer} />
+      <ConnectWalletsDrawer closeDrawer={closeDrawer} walletType={walletType} />
     </Drawer>
   )
 }
@@ -49,28 +51,15 @@ export const AppLayout = function ({ children }: Props) {
   const [navbarDrawerMounted, setNavbarDrawerMounted] = useState(false)
   const { width } = useWindowSize()
   const { closeDrawer, isDrawerOpen } = useDrawerContext()
-  const { pathname } = useLocation()
-  const navigationType = useNavigationType()
   const scrollContainer = useRef<HTMLDivElement>(null)
 
-  // Skipped on a pop so the browser's own scroll restoration survives Back.
-  useEffect(
-    function scrollToTopOnNavigation() {
-      if (navigationType === 'POP') {
-        return
-      }
-      scrollContainer.current?.scrollTo({ top: 0 })
-    },
-    [navigationType, pathname],
-  )
+  useScrollOnNavigation(scrollContainer)
 
   const openNavbar = useCallback(function openNavbar() {
     setIsNavbarOpen(true)
     setNavbarDrawerMounted(true)
   }, [])
 
-  // Only changes the button icon — the Drawer handles its own animated close
-  // via useOnClickOutside, then calls closeNavbar after the transition.
   const closeMenu = useCallback(() => setIsNavbarOpen(false), [])
 
   const closeNavbar = useCallback(function closeNavbar() {
@@ -125,8 +114,8 @@ export const AppLayout = function ({ children }: Props) {
           </div>
         </MainContainer>
         {showNavbarDrawer && (
-          <Drawer onClose={closeNavbar} position="left">
-            <NavbarResponsive />
+          <Drawer onClose={closeNavbar} open={isNavbarOpen} position="left">
+            <NavbarDrawer />
           </Drawer>
         )}
         {isDrawerOpen && <WalletDrawer closeDrawer={closeDrawer} />}

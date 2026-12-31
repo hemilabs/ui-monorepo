@@ -19,10 +19,10 @@ export function sortTokens<T extends SortableToken>({
   prioritySymbols = [],
   tokens,
 }: Props<T>) {
-  const hasBalance = (token: T): boolean =>
+  const hasBalance = (token: T) =>
     token.balance !== undefined && token.balance > BigInt(0)
 
-  const getComparableUsdBalance = function (token: T): number {
+  const getComparableUsdBalance = function (token: T) {
     if (!token.balance || token.balance <= BigInt(0)) return 0
 
     try {

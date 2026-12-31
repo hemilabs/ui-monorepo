@@ -92,4 +92,62 @@ describe('Table', function () {
 
     expect(cellRenders).toBe(initialRenders + rows.length)
   })
+
+  describe('static mode', function () {
+    const columns = [
+      {
+        accessorKey: 'name',
+        header: 'Name',
+        id: 'name',
+      },
+    ]
+
+    it('renders the header and the rows in one table', async function () {
+      const screen = await render(
+        <Table columns={columns} data={rows} mode="static" />,
+      )
+
+      await expect.element(screen.getByText('second')).toBeVisible()
+      expect(screen.getByRole('table').elements()).toHaveLength(1)
+      const table = screen.getByRole('table')
+      await expect
+        .element(table.getByRole('columnheader', { name: 'Name' }))
+        .toBeVisible()
+      expect(table.getByRole('cell').elements()).toHaveLength(rows.length)
+    })
+
+    it('shows the placeholder instead of the rows', async function () {
+      const screen = await render(
+        <Table
+          columns={columns}
+          data={rows}
+          mode="static"
+          placeholder={<p>Nothing here</p>}
+        />,
+      )
+
+      await expect.element(screen.getByText('Nothing here')).toBeVisible()
+      expect(screen.getByRole('cell').elements()).toHaveLength(0)
+    })
+
+    it('uses the custom cell component for the rows', async function () {
+      const CellComponent = (props: ComponentProps<'td'>) => (
+        <td {...props} data-testid="custom-cell" />
+      )
+
+      const screen = await render(
+        <Table
+          cellComponent={CellComponent}
+          columns={columns}
+          data={rows}
+          mode="static"
+        />,
+      )
+
+      await expect.element(screen.getByText('second')).toBeVisible()
+      expect(screen.getByTestId('custom-cell').elements()).toHaveLength(
+        rows.length,
+      )
+    })
+  })
 })

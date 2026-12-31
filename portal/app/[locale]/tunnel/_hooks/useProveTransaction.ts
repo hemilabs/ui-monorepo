@@ -52,7 +52,11 @@ export const useProveTransaction = function ({
 
       emitter.on('pre-prove', () => track?.('evm - prove started'))
       emitter.on('user-signed-prove', proveTxHash =>
-        updateWithdrawal(withdrawal, { proveTxHash }),
+        updateWithdrawal({
+          address: account,
+          updates: { proveTxHash },
+          withdrawal,
+        }),
       )
       emitter.on('prove-transaction-reverted', function (receipt) {
         track?.('evm - prove failed')
@@ -60,9 +64,13 @@ export const useProveTransaction = function ({
         updateNativeBalanceAfterFees(receipt)
       })
       emitter.on('prove-transaction-succeeded', function (receipt) {
-        updateWithdrawal(withdrawal, {
-          proveTxHash: receipt.transactionHash,
-          status: MessageStatus.IN_CHALLENGE_PERIOD,
+        updateWithdrawal({
+          address: account,
+          updates: {
+            proveTxHash: receipt.transactionHash,
+            status: MessageStatus.IN_CHALLENGE_PERIOD,
+          },
+          withdrawal,
         })
 
         track?.('evm - prove success')

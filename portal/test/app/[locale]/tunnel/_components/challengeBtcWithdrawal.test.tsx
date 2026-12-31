@@ -6,7 +6,8 @@ import { IntlProvider } from 'use-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
-const { receipt, track, updateWithdrawal } = vi.hoisted(() => ({
+const { address, receipt, track, updateWithdrawal } = vi.hoisted(() => ({
+  address: '0x1234567890123456789012345678901234567890',
   receipt: { error: new Error('reverted') },
   track: vi.fn(),
   updateWithdrawal: vi.fn(),
@@ -27,7 +28,7 @@ vi.mock('hooks/useTunnelHistory', () => ({
 vi.mock('hooks/useUmami', () => ({ useUmami: () => ({ track }) }))
 vi.mock('wagmi', async importOriginal => ({
   ...(await importOriginal()),
-  useAccount: () => ({}),
+  useAccount: () => ({ address }),
 }))
 
 const queryClient = new QueryClient()
@@ -54,9 +55,12 @@ describe('ChallengeBtcWithdrawal', function () {
 
     await expect
       .poll(() => updateWithdrawal)
-      .toHaveBeenCalledWith(expect.anything(), {
-        status: BtcWithdrawStatus.CHALLENGE_FAILED,
-      })
+      .toHaveBeenCalledWith(
+        expect.objectContaining({
+          address,
+          updates: { status: BtcWithdrawStatus.CHALLENGE_FAILED },
+        }),
+      )
     expect(track).toHaveBeenCalledWith('btc - challenge failed')
   })
 

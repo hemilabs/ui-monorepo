@@ -76,7 +76,7 @@ const WatchEvmWithdrawal = function ({
 
             queryClient.invalidateQueries({ queryKey: balanceQueryKey })
           }
-          updateWithdrawal(withdrawal, updates)
+          updateWithdrawal({ address, updates, withdrawal })
         }
       }
 
@@ -116,6 +116,7 @@ const WatchEvmWithdrawal = function ({
       }
     },
     [
+      address,
       erc20BalanceQueryKey,
       nativeTokenBalanceQueryKey,
       queryClient,

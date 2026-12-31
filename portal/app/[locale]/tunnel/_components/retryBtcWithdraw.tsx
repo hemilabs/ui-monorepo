@@ -3,6 +3,7 @@ import { Button } from 'components/button'
 import { type SubmitEvent, useEffect, useState } from 'react'
 import { ToBtcWithdrawOperation } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
+import { useAccount } from 'wagmi'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
@@ -15,6 +16,7 @@ type Props = {
 export const RetryBtcWithdraw = function ({ withdrawal }: Props) {
   const [operation, setOperationStatus] = useState<OperationStatus>('idle')
 
+  const { address } = useAccount()
   const t = useTranslations('tunnel-page.submit-button')
 
   const { withdrawBitcoin, withdrawError } = useWithdrawBitcoin()
@@ -42,6 +44,7 @@ export const RetryBtcWithdraw = function ({ withdrawal }: Props) {
     withdrawBitcoin({
       amount: BigInt(grossAmount),
       btcAddress: to,
+      hemiAddress: address!,
       l1ChainId,
       l2ChainId,
     })

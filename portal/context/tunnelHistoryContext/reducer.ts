@@ -24,10 +24,24 @@ export const initialState: HistoryReducerState = {
   withdrawals: [],
 }
 
+const isFromAnotherAccount = (
+  state: HistoryReducerState,
+  action: HistoryActions,
+) =>
+  (action.type === 'add-deposit' ||
+    action.type === 'add-withdraw' ||
+    action.type === 'update-deposit' ||
+    action.type === 'update-withdraw') &&
+  action.payload.address !== state.address
+
 export const historyReducer = function (
   state: HistoryReducerState,
   action: HistoryActions,
 ) {
+  if (isFromAnotherAccount(state, action)) {
+    return state
+  }
+
   // Disabling "complexity" rule as this comes from being many actions for the reducer.
   // I don't think using an object mapping (which would pass the rule) would make this more readable.
   // eslint-disable-next-line complexity
@@ -35,8 +49,8 @@ export const historyReducer = function (
     const { type } = action
     switch (type) {
       case 'add-deposit': {
-        const { payload: newDeposit } = action
-        const deposits = addOperation(state.deposits, newDeposit)
+        const { deposit } = action.payload
+        const deposits = addOperation(state.deposits, deposit)
 
         return {
           ...state,
@@ -44,8 +58,8 @@ export const historyReducer = function (
         } satisfies Omit<HistoryReducerState, 'status'>
       }
       case 'add-withdraw': {
-        const { payload: newWithdrawal } = action
-        const withdrawals = addOperation(state.withdrawals, newWithdrawal)
+        const { withdrawal } = action.payload
+        const withdrawals = addOperation(state.withdrawals, withdrawal)
         return {
           ...state,
           withdrawals,
@@ -134,9 +148,9 @@ export const historyReducer = function (
         } satisfies Omit<HistoryReducerState, 'status'>
       }
       case 'update-withdraw': {
-        const { updates, withdraw } = action.payload
+        const { updates, withdrawal } = action.payload
         const withdrawals = updateOperation(state.withdrawals, {
-          operation: withdraw,
+          operation: withdrawal,
           updates,
         })
 

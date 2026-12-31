@@ -7,6 +7,7 @@ import { useUmami } from 'hooks/useUmami'
 import { type SubmitEvent, useEffect, useState } from 'react'
 import { type BtcDepositOperation, BtcDepositStatus } from 'types/tunnel'
 import { useTranslations } from 'use-intl'
+import { useAccount } from 'wagmi'
 
 import { DrawerCallToAction } from './reviewOperation/drawerCallToAction'
 
@@ -27,6 +28,7 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
   const [operationStatus, setOperationStatus] =
     useState<OperationStatus>('idle')
   const t = useTranslations()
+  const { address } = useAccount()
   const { updateDeposit } = useTunnelHistory()
   const { track } = useUmami()
   const { queryKey: btcBalanceQueryKey } = useBitcoinBalance()
@@ -59,13 +61,18 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
   useEffect(
     function handleTransactionFailure() {
       if (confirmBitcoinDepositReceiptError && isConfirming) {
-        updateDeposit(deposit, {
-          status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED,
+        updateDeposit({
+          address,
+          deposit,
+          updates: {
+            status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMATION_TX_FAILED,
+          },
         })
         track?.('btc - confirm dep failed')
       }
     },
     [
+      address,
       confirmBitcoinDepositReceiptError,
       deposit,
       isConfirming,
@@ -84,10 +91,14 @@ export const ConfirmBtcDeposit = function ({ deposit }: Props) {
     if (!isReadyToConfirm) {
       return
     }
-    updateDeposit(deposit, {
-      // clear any past confirmation transaction hashes, in case user is retrying.
-      confirmationTransactionHash: undefined,
-      status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMING,
+    updateDeposit({
+      address,
+      deposit,
+      updates: {
+        // clear any past confirmation transaction hashes, in case user is retrying.
+        confirmationTransactionHash: undefined,
+        status: BtcDepositStatus.DEPOSIT_MANUAL_CONFIRMING,
+      },
     })
     confirmBitcoinDeposit()
 

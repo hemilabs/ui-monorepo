@@ -35,9 +35,25 @@ type Action<T extends string> = {
   type: T
 }
 
-type AddDepositAction = Action<'add-deposit'> & Payload<DepositTunnelOperation>
-type AddWithdrawAction = Action<'add-withdraw'> &
-  Payload<WithdrawTunnelOperation>
+// Account that started the operation. It may no longer be the connected one
+// when the write arrives, so the reducer ignores writes for another account.
+type StartedBy = { address: Address | undefined }
+
+export type AddDepositPayload = StartedBy & { deposit: DepositTunnelOperation }
+export type AddWithdrawalPayload = StartedBy & {
+  withdrawal: WithdrawTunnelOperation
+}
+export type UpdateDepositPayload = StartedBy & {
+  deposit: DepositTunnelOperation
+  updates: Partial<DepositTunnelOperation>
+}
+export type UpdateWithdrawalPayload = StartedBy & {
+  updates: Partial<WithdrawTunnelOperation>
+  withdrawal: WithdrawTunnelOperation
+}
+
+type AddDepositAction = Action<'add-deposit'> & Payload<AddDepositPayload>
+type AddWithdrawAction = Action<'add-withdraw'> & Payload<AddWithdrawalPayload>
 
 type ResetAction = Action<'reset'> & NoPayload
 
@@ -75,16 +91,10 @@ type SyncWithdrawalsAction<
   Payload<SyncContentPayload<TOperation, TSyncType>>
 
 type UpdateDepositAction = Action<'update-deposit'> &
-  Payload<{
-    deposit: DepositTunnelOperation
-    updates: Partial<DepositTunnelOperation>
-  }>
+  Payload<UpdateDepositPayload>
 
 type UpdateWithdrawAction = Action<'update-withdraw'> &
-  Payload<{
-    updates: Partial<WithdrawTunnelOperation>
-    withdraw: WithdrawTunnelOperation
-  }>
+  Payload<UpdateWithdrawalPayload>
 
 export type HistoryActions =
   | AddDepositAction

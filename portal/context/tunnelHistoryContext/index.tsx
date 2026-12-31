@@ -13,31 +13,29 @@ import {
 } from 'types/tunnel'
 
 import { historyReducer, initialState } from './reducer'
-import { HistoryActions, type HistoryReducerState } from './types'
+import {
+  type AddDepositPayload,
+  type AddWithdrawalPayload,
+  HistoryActions,
+  type HistoryReducerState,
+  type UpdateDepositPayload,
+  type UpdateWithdrawalPayload,
+} from './types'
 
 const HistoryLoader = lazyWithFallback(() =>
   import('./historyLoader').then(mod => ({ default: mod.HistoryLoader })),
 )
 
 type TunnelHistoryContext = {
-  addDepositToTunnelHistory: (deposit: DepositTunnelOperation) => void
-  addWithdrawalToTunnelHistory: (
-    withdrawal: WithdrawTunnelOperation &
-      Partial<Pick<WithdrawTunnelOperation, 'timestamp'>>,
-  ) => void
+  addDepositToTunnelHistory: (payload: AddDepositPayload) => void
+  addWithdrawalToTunnelHistory: (payload: AddWithdrawalPayload) => void
   deposits: DepositTunnelOperation[]
   dispatch: Dispatch<HistoryActions>
   history: HistoryReducerState
   resyncHistory: () => void
   syncStatus: HistoryReducerState['status']
-  updateDeposit: (
-    deposit: DepositTunnelOperation,
-    updates: Partial<DepositTunnelOperation>,
-  ) => void
-  updateWithdrawal: (
-    withdrawal: WithdrawTunnelOperation,
-    updates: Partial<WithdrawTunnelOperation>,
-  ) => void
+  updateDeposit: (payload: UpdateDepositPayload) => void
+  updateWithdrawal: (payload: UpdateWithdrawalPayload) => void
   withdrawals: WithdrawTunnelOperation[]
 }
 
@@ -66,31 +64,19 @@ export const TunnelHistoryProvider = function ({ children }: Props) {
 
   const historyContext = useMemo(
     () => ({
-      addDepositToTunnelHistory: (deposit: DepositTunnelOperation) =>
-        dispatch({ payload: deposit, type: 'add-deposit' }),
-      addWithdrawalToTunnelHistory: (withdrawal: WithdrawTunnelOperation) =>
-        dispatch({ payload: withdrawal, type: 'add-withdraw' }),
+      addDepositToTunnelHistory: (payload: AddDepositPayload) =>
+        dispatch({ payload, type: 'add-deposit' }),
+      addWithdrawalToTunnelHistory: (payload: AddWithdrawalPayload) =>
+        dispatch({ payload, type: 'add-withdraw' }),
       deposits: history.deposits.flatMap(d => d.content),
       dispatch,
       history,
       resyncHistory: () => setForceResync(true),
       syncStatus: history.status,
-      updateDeposit: (
-        deposit: DepositTunnelOperation,
-        updates: Partial<DepositTunnelOperation>,
-      ) =>
-        dispatch({
-          payload: { deposit, updates },
-          type: 'update-deposit',
-        }),
-      updateWithdrawal: (
-        withdraw: WithdrawTunnelOperation,
-        updates: Partial<WithdrawTunnelOperation>,
-      ) =>
-        dispatch({
-          payload: { updates, withdraw },
-          type: 'update-withdraw',
-        }),
+      updateDeposit: (payload: UpdateDepositPayload) =>
+        dispatch({ payload, type: 'update-deposit' }),
+      updateWithdrawal: (payload: UpdateWithdrawalPayload) =>
+        dispatch({ payload, type: 'update-withdraw' }),
       withdrawals: history.withdrawals.flatMap(w => w.content),
     }),
     [dispatch, history],

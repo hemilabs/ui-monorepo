@@ -177,7 +177,7 @@ export const useDeposit = function ({
             ...updates,
           }
         }
-        addDepositToTunnelHistory(deposit)
+        addDepositToTunnelHistory({ address, deposit })
         // add hash to query string. If a hash was in place before, it should be replaced.
         updateTxHash(transactionHash, {
           history: currentTxHash ? 'replace' : 'push',
@@ -188,9 +188,13 @@ export const useDeposit = function ({
       emitter.on('deposit-transaction-succeeded', function (receipt) {
         const { blockNumber } = receipt
         // timestamp will be loaded by background workers
-        updateDeposit(deposit!, {
-          blockNumber: Number(blockNumber),
-          status: EvmDepositStatus.DEPOSIT_TX_CONFIRMED,
+        updateDeposit({
+          address,
+          deposit: deposit!,
+          updates: {
+            blockNumber: Number(blockNumber),
+            status: EvmDepositStatus.DEPOSIT_TX_CONFIRMED,
+          },
         })
         track?.('evm - dep success')
         // update balances, they will be revalidated on background.
@@ -209,8 +213,10 @@ export const useDeposit = function ({
         }
       })
       emitter.on('deposit-transaction-reverted', function (receipt) {
-        updateDeposit(deposit!, {
-          status: EvmDepositStatus.DEPOSIT_TX_FAILED,
+        updateDeposit({
+          address,
+          deposit: deposit!,
+          updates: { status: EvmDepositStatus.DEPOSIT_TX_FAILED },
         })
 
         track?.('evm - dep failed')

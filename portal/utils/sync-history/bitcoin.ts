@@ -175,6 +175,32 @@ export const createBitcoinSync = function ({
       vaultIndexes.join(', '),
     )
 
+    const vaults = await pAll(
+      vaultIndexes.map(
+        vaultIndex =>
+          async function () {
+            const vaultAddress = await getVaultAddressByIndex(
+              hemiClient,
+              vaultIndex,
+            )
+            const bitcoinCustodyAddress = await getBitcoinCustodyAddress(
+              hemiClient,
+              vaultAddress,
+            )
+
+            return { bitcoinCustodyAddress, vaultIndex }
+          },
+      ),
+      { concurrency: 3 },
+    )
+    // Indexes are sorted ascending, so the newest vault wins for a shared address.
+    const newestVaultIndexByCustodyAddress = new Map(
+      vaults.map(
+        ({ bitcoinCustodyAddress, vaultIndex }) =>
+          [bitcoinCustodyAddress, vaultIndex] as const,
+      ),
+    )
+
     // Process vaults sequentially starting from the last processed vault or the first one
     const startVaultArrayIndex = localDepositSyncInfo.iterationVault
       ? vaultIndexes.findIndex(
@@ -201,6 +227,13 @@ export const createBitcoinSync = function ({
         hemiClient,
         vaultAddress,
       )
+      const depositVaultIndex =
+        newestVaultIndexByCustodyAddress.get(bitcoinCustodyAddress) ??
+        vaultIndex
+      const depositVaultAddress =
+        depositVaultIndex === vaultIndex
+          ? vaultAddress
+          : await getVaultAddressByIndex(hemiClient, depositVaultIndex)
 
       debug(
         'Found custody address %s for vault %s',
@@ -301,12 +334,13 @@ export const createBitcoinSync = function ({
                     : undefined,
                   to: bitcoinCustodyAddress,
                   transactionHash: bitcoinDeposit.txId,
+                  vaultIndex: depositVaultIndex,
                 }
                 const status = bitcoinDeposit.status.confirmed
                   ? await getHemiStatusOfBtcDeposit({
                       deposit: partialDeposit,
                       hemiClient,
-                      vaultAddress,
+                      vaultAddress: depositVaultAddress,
                     })
                   : BtcDepositStatus.BTC_TX_PENDING
                 return { ...partialDeposit, status }

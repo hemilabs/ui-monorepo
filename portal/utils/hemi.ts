@@ -37,6 +37,7 @@ import {
   getBitcoinVaultGracePeriod,
   getBitcoinVaultStateAddress,
   getVaultAddressByIndex,
+  getVaultIndexByBTCAddress,
 } from './hemiMemoized'
 
 // Max Sanchez note: looks like if we pass in all lower-case hex, Unisat publishes the bytes instead of the string.
@@ -45,10 +46,17 @@ import {
 export const hemiAddressToBitcoinOpReturn = (hemiAddress: Address) =>
   hemiAddress.toUpperCase().slice(2)
 
-export const getDepositVaultAddress = (hemiClient: PublicClient) =>
-  getBitcoinDepositVaultIndex(hemiClient).then(vaultIndex =>
-    getVaultAddressByIndex(hemiClient, vaultIndex),
-  )
+export const getBitcoinDepositVault = (
+  hemiClient: PublicClient,
+  deposit: Pick<BtcDepositOperation, 'to' | 'vaultIndex'>,
+) =>
+  (deposit.vaultIndex === undefined
+    ? getVaultIndexByBTCAddress(hemiClient, deposit.to)
+    : Promise.resolve(deposit.vaultIndex)
+  ).then(async vaultIndex => ({
+    vaultAddress: await getVaultAddressByIndex(hemiClient, vaultIndex),
+    vaultIndex,
+  }))
 
 const BitcoinConfirmationsOnHemi = 6
 
@@ -299,22 +307,23 @@ export const initiateBtcDeposit = function ({
     )
   }
 
-  return (
-    getBitcoinDepositVaultIndex(hemiClient)
+  return getBitcoinDepositVaultIndex(hemiClient).then(
+    async function (vaultIndex) {
       // get vault address which will custody the btc
-      .then(vaultIndex => getVaultAddressByIndex(hemiClient, vaultIndex))
+      const vaultAddress = await getVaultAddressByIndex(hemiClient, vaultIndex)
       // get the bitcoin address which the vault uses
-      .then(vaultAddress => getBitcoinCustodyAddress(hemiClient, vaultAddress))
-      .then(bitcoinCustodyAddress =>
-        walletConnector
-          .sendBitcoin(bitcoinCustodyAddress, satoshis, {
-            memo,
-          })
-          .then(txHash => ({
-            bitcoinCustodyAddress,
-            txHash,
-          })),
+      const bitcoinCustodyAddress = await getBitcoinCustodyAddress(
+        hemiClient,
+        vaultAddress,
       )
+      const txHash = await walletConnector.sendBitcoin(
+        bitcoinCustodyAddress,
+        satoshis,
+        { memo },
+      )
+
+      return { bitcoinCustodyAddress, txHash, vaultIndex }
+    },
   )
 }
 
@@ -330,14 +339,20 @@ export const confirmBtcDeposit = ({
   hemiWalletClient: HemiWalletClient
 }) =>
   Promise.all([
-    getBitcoinDepositVaultIndex(hemiClient),
-    getDepositVaultAddress(hemiClient).then(vaultAddress =>
-      getHemiStatusOfBtcDeposit({ deposit, hemiClient, vaultAddress }),
+    getBitcoinDepositVault(hemiClient, deposit).then(
+      async ({ vaultAddress, vaultIndex }) => ({
+        currentStatus: await getHemiStatusOfBtcDeposit({
+          deposit,
+          hemiClient,
+          vaultAddress,
+        }),
+        vaultIndex,
+      }),
     ),
     createBtcApi(mapBitcoinNetwork(deposit.l1ChainId))
       .getTransactionReceipt(deposit.transactionHash)
       .then(receipt => calculateDepositOutputIndex(receipt!, deposit.to)),
-  ]).then(function ([vaultIndex, currentStatus, outputIndex]) {
+  ]).then(function ([{ currentStatus, vaultIndex }, outputIndex]) {
     if (currentStatus === BtcDepositStatus.BTC_DEPOSITED) {
       throw new Error('Bitcoin Deposit already confirmed')
     }

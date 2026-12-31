@@ -337,6 +337,7 @@ describe('createBitcoinSync', function () {
           timestamp: blockTime,
           to: custodyOf(1),
           transactionHash: 'deposit',
+          vaultIndex: 1,
         },
       ])
     })
@@ -449,6 +450,28 @@ describe('createBitcoinSync', function () {
       ])
     })
 
+    it('stores the newest vault for a shared custody address and checks status there', async function () {
+      const { run, saveHistory } = createSync({
+        batches: { [custodyOf(1)]: [[transaction('shared')], []] },
+        vaults: [1, 2],
+      })
+      vi.mocked(getBitcoinCustodyAddress).mockResolvedValue(custodyOf(1))
+
+      await run()
+
+      expect(savedOf(saveHistory, 'sync-deposits')[0].content[0]).toEqual(
+        expect.objectContaining({ transactionHash: 'shared', vaultIndex: 2 }),
+      )
+      expect(getHemiStatusOfBtcDeposit).toHaveBeenCalledWith({
+        deposit: expect.objectContaining({
+          transactionHash: 'shared',
+          vaultIndex: 2,
+        }),
+        hemiClient,
+        vaultAddress: '0xvault2',
+      })
+    })
+
     it('resumes the saved vault from its pivot and starts the next vaults fresh', async function () {
       const { run } = createSync({
         depositsSyncInfo: { iterationVault: 2, txPivot: 'pivot' },
@@ -457,7 +480,6 @@ describe('createBitcoinSync', function () {
 
       await run()
 
-      expect(getVaultAddressByIndex).not.toHaveBeenCalledWith(hemiClient, 1)
       expect(afterTxIdsOf()).toEqual([
         [custodyOf(2), 'pivot'],
         [custodyOf(3), undefined],

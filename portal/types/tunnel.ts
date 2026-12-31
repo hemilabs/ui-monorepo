@@ -168,6 +168,8 @@ export type BtcDepositOperation = CommonOperation &
   DepositDirection &
   BtcTransactionHash & {
     status: BtcDepositStatusType
+    // Older history entries do not include this field and resolve it by address.
+    vaultIndex?: number
   } & {
     l1ChainId: BtcChain['id']
     l2ChainId: Chain['id']
